@@ -294,13 +294,17 @@
 
 .sd-notes i {
   font-style: normal;
-  font-size: calc(var(--size, 320px) / 36);
+  font-size: calc(var(--size, 320px) / 30);
   font-weight: 800;
   color: #9aa3c4;
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
+}
+
+.sd-cell.sel .sd-notes i {
+  color: #e6eeff;
 }
 
 .sd-notes i.on-same {
