@@ -19,4 +19,4 @@ window.PUZZLINN_FIREBASE_CONFIG = {
 
 /* 관리자 모드를 쓸 수 있는 구글 계정 이메일 (여러 개 가능)
    예: ['myname@gmail.com', 'teammate@gmail.com'] */
-window.PUZZLINN_ADMIN_EMAILS = [jjunge1013@gmail.com];
+window.PUZZLINN_ADMIN_EMAILS = ['jjunge1013@gmail.com'];
