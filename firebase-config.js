@@ -9,14 +9,14 @@
      로그인 없이 열립니다. (설정 전 배포해도 사이트가 막히지 않도록)
 ========================================================= */
 window.PUZZLINN_FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: ''
+  apiKey: 'AIzaSyBzFe3Gbqmy21U6x9NDIreB9luzW_Ku-xs',
+  authDomain: 'puzzlinn-3a129.firebaseapp.com',
+  projectId: 'puzzlinn-3a129',
+  storageBucket: 'puzzlinn-3a129.firebasestorage.app',
+  messagingSenderId: '544392280140',
+  appId: '1:544392280140:web:b7c703bd28e96bfc411ce9'
 };
 
 /* 관리자 모드를 쓸 수 있는 구글 계정 이메일 (여러 개 가능)
    예: ['myname@gmail.com', 'teammate@gmail.com'] */
-window.PUZZLINN_ADMIN_EMAILS = [];
+window.PUZZLINN_ADMIN_EMAILS = [jjunge1013@gmail.com];
