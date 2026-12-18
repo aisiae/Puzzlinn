@@ -12,10 +12,14 @@
   const Validator = window.StageValidator;
 
   const CELL = 16;
-  const MAX_MISTAKES = 3;
+  const MAX_MISTAKES = 5; // 실수 허용 횟수 (5번째 실수에서 실패)
   const MAX_ITEMS_PER_STAGE = 2;
   const UPCOMING_COUNT = 10;
   const STORAGE_KEY = 'arrow_escape_save_v3';
+  const GAME_ID = 'arrow-escape'; // 클라우드 저장 시 게임 구분용 (게임마다 다르게)
+  const GUEST_STAGE_LIMIT = 1; // 로그인 없이 플레이할 수 있는 스테이지 수
+  const ADMIN_UNLOCK_KEY = 'puzzlinn_admin_unlock_all';
+  const Auth = window.PuzzlinnAuth || null;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const ITEM_META = {
@@ -37,7 +41,7 @@
     return `${y}-${m}-${day}`;
   }
 
-  function loadSave() {
+  function normalizeSave(raw) {
     const fallback = {
       stages: {},
       items: { magnifier: 2, scissors: 1, rewind: 1, xray: 1 },
@@ -45,7 +49,6 @@
       sound: true
     };
     try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (raw && typeof raw === 'object') {
         const items = { ...fallback.items };
         if (raw.items && typeof raw.items === 'object') {
@@ -64,12 +67,79 @@
     return fallback;
   }
 
+  /* 로그인하지 않았을 때는 STORAGE_KEY, 로그인하면 계정별 키에 캐시 + 클라우드 저장 */
+  let currentUid = null;
+  function localKey() {
+    return currentUid ? `${STORAGE_KEY}__${currentUid}` : STORAGE_KEY;
+  }
+
+  function readLocal(key) {
+    try {
+      return JSON.parse(localStorage.getItem(key));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function loadSave() {
+    return normalizeSave(readLocal(localKey()));
+  }
+
   let saveData = loadSave();
 
   function persistSave() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+      localStorage.setItem(localKey(), JSON.stringify(saveData));
     } catch (_) {}
+    if (currentUid && Auth) {
+      Auth.saveGame(GAME_ID, {
+        stages: saveData.stages,
+        items: saveData.items,
+        lastLoginDate: saveData.lastLoginDate
+      });
+    }
+  }
+
+  /* 게스트로 깬 기록과 계정 기록을 합칩니다 (더 좋은 기록을 남김) */
+  function mergeSaves(base, extra) {
+    const out = normalizeSave(base);
+    const add = normalizeSave(extra);
+    Object.keys(add.stages).forEach(k => {
+      const a = out.stages[k];
+      const b = add.stages[k];
+      if (!b || !b.cleared) return;
+      if (!a || !a.cleared) {
+        out.stages[k] = b;
+        return;
+      }
+      out.stages[k] = {
+        cleared: true,
+        bestStars: Math.max(a.bestStars || 0, b.bestStars || 0),
+        bestTime: a.bestTime && b.bestTime ? Math.min(a.bestTime, b.bestTime) : a.bestTime || b.bestTime || null
+      };
+    });
+    if ((add.lastLoginDate || '') > (out.lastLoginDate || '')) out.lastLoginDate = add.lastLoginDate;
+    return out;
+  }
+
+  /* 로그인 관련 상태 */
+  function authActive() {
+    return !!(Auth && Auth.isConfigured());
+  }
+  function isLoggedIn() {
+    return !!currentUid;
+  }
+  function adminUnlockAll() {
+    if (!Auth || !Auth.isAdmin()) return false;
+    try {
+      return localStorage.getItem(ADMIN_UNLOCK_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+  // 로그인이 필요해서 잠긴 스테이지인지 (Firebase 설정 전에는 잠그지 않음)
+  function needsLoginFor(stageIndex) {
+    return authActive() && !isLoggedIn() && stageIndex >= GUEST_STAGE_LIMIT;
   }
 
   function getStageRecord(stageId) {
@@ -78,6 +148,8 @@
 
   function isStageUnlocked(stageIndex) {
     if (stageIndex <= 0) return true;
+    if (needsLoginFor(stageIndex)) return false;
+    if (adminUnlockAll()) return true;
     for (let i = 0; i < stageIndex; i++) {
       if (!STAGES[i] || !getStageRecord(STAGES[i].id).cleared) return false;
     }
@@ -374,14 +446,164 @@
     document.getElementById('start-star-count').textContent = `★ ${t.totalStars} / ${t.maxStars}`;
 
     const playBtn = document.getElementById('btn-start-play');
+    const nextIdx = getNextPlayableIndex();
+    const nextSt = STAGES[nextIdx];
+    const label = st => `${String(st.id).padStart(2, '0')} ${st.name}`;
     if (t.clearedCount === 0) {
-      playBtn.textContent = '시작하기 · 01 딸기';
+      // 갤러리 순서(섞인 순서)의 첫 판 이름을 그대로 보여 줌
+      playBtn.textContent = `시작하기 · ${label(STAGES[0])}`;
     } else if (t.clearedCount < t.totalStages) {
-      const nextSt = STAGES[getNextPlayableIndex()];
-      playBtn.textContent = `이어서 하기 · ${String(nextSt.id).padStart(2, '0')} ${nextSt.name}`;
+      if (needsLoginFor(nextIdx)) {
+        playBtn.textContent = `로그인하고 이어서 하기 · ${label(nextSt)}`;
+      } else {
+        playBtn.textContent = `이어서 하기 · ${label(nextSt)}`;
+      }
     } else {
-      playBtn.textContent = '갤러리 열기 (50판 모두 완성!)';
+      playBtn.textContent = `갤러리 열기 (${t.totalStages}판 모두 완성!)`;
     }
+    renderAccountUi();
+  }
+
+  /* =========================================================
+     5-1. 로그인 / 회원가입 / 계정 UI
+  ========================================================= */
+  const modalAccount = document.getElementById('modal-account');
+  const modalSignup = document.getElementById('modal-signup');
+
+  function renderAccountUi() {
+    const st = Auth ? Auth.getState() : null;
+    const loginBtn = document.getElementById('btn-start-login');
+    const note = document.getElementById('start-account-note');
+    const accBtn = document.getElementById('btn-account');
+    if (!authActive()) {
+      loginBtn.style.display = 'none';
+      note.style.display = 'none';
+      accBtn.classList.remove('signed-in');
+      accBtn.innerHTML = '<svg width="20" height="20"><use href="#ico-user" /></svg>';
+      return;
+    }
+    if (isLoggedIn() && st && st.user) {
+      loginBtn.style.display = 'none';
+      note.style.display = 'block';
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      note.textContent = `${name}님 · 진행 상황이 계정에 저장되고 있어요${st.isAdmin ? ' · 관리자' : ''}`;
+      accBtn.classList.add('signed-in');
+      accBtn.textContent = name.slice(0, 1).toUpperCase();
+    } else {
+      loginBtn.style.display = 'inline-flex';
+      note.style.display = 'block';
+      note.textContent = `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지를 체험할 수 있어요`;
+      accBtn.classList.remove('signed-in');
+      accBtn.innerHTML = '<svg width="20" height="20"><use href="#ico-user" /></svg>';
+    }
+  }
+
+  function openAccountModal(reason) {
+    const st = Auth ? Auth.getState() : null;
+    const pill = document.getElementById('account-pill');
+    const title = document.getElementById('account-title');
+    const desc = document.getElementById('account-desc');
+    const profileBox = document.getElementById('account-profile');
+    const googleBtn = document.getElementById('btn-account-google');
+    const logoutBtn = document.getElementById('btn-account-logout');
+    const adminBtn = document.getElementById('btn-account-admin');
+
+    if (isLoggedIn() && st && st.user) {
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      pill.textContent = st.isAdmin ? 'ADMIN' : 'MY ACCOUNT';
+      title.textContent = '내 계정';
+      const t = getProgressTotals();
+      desc.textContent = `완성 ${t.clearedCount} / ${t.totalStages} · ★ ${t.totalStars} — 다음에 접속해도 이어서 할 수 있어요`;
+      profileBox.style.display = 'flex';
+      document.getElementById('account-avatar').textContent = name.slice(0, 1).toUpperCase();
+      document.getElementById('account-name').textContent = name;
+      document.getElementById('account-email').textContent = st.user.email;
+      googleBtn.style.display = 'none';
+      logoutBtn.style.display = 'inline-flex';
+      adminBtn.style.display = st.isAdmin ? 'inline-flex' : 'none';
+    } else {
+      pill.textContent = 'LOGIN';
+      title.textContent = reason === 'locked' ? '로그인이 필요해요' : '로그인 / 회원가입';
+      desc.innerHTML =
+        (reason === 'locked'
+          ? `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지까지 체험할 수 있어요.<br />`
+          : '') + '구글 계정으로 로그인하면 모든 스테이지가 열리고<br />깬 곳까지 저장돼서 다음에 이어서 할 수 있어요.<br />처음이라면 바로 회원가입으로 이어져요.';
+      profileBox.style.display = 'none';
+      googleBtn.style.display = 'inline-flex';
+      logoutBtn.style.display = 'none';
+      adminBtn.style.display = 'none';
+    }
+    modalAccount.classList.add('open');
+  }
+
+  async function startGoogleLogin() {
+    if (!authActive()) {
+      showToast('로그인 준비 중이에요 (Firebase 설정 필요)');
+      return;
+    }
+    try {
+      await Auth.signIn();
+      modalAccount.classList.remove('open');
+    } catch (err) {
+      const code = err && err.code;
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+      if (code === 'auth/unauthorized-domain') {
+        showToast('이 주소가 Firebase 승인 도메인에 없어요');
+      } else {
+        showToast('로그인에 실패했어요. 잠시 후 다시 시도해 주세요');
+      }
+      console.error('[login]', err);
+    }
+  }
+
+  // 로그인 상태가 바뀌면 진행 상황을 계정 기준으로 다시 불러옴
+  let authSeq = 0;
+  async function onAuthState(st) {
+    const seq = ++authSeq;
+    const uid = st.user ? st.user.uid : null;
+
+    if (uid && st.needsSignup) {
+      const input = document.getElementById('signup-nickname');
+      if (!input.value) input.value = (st.user.displayName || '').slice(0, 12);
+      modalSignup.classList.add('open');
+    } else {
+      modalSignup.classList.remove('open');
+    }
+
+    if (uid !== currentUid) {
+      if (uid) {
+        const guest = normalizeSave(readLocal(STORAGE_KEY));
+        let cloud = null;
+        try {
+          cloud = await Auth.loadGame(GAME_ID);
+        } catch (err) {
+          console.error('[load]', err);
+        }
+        if (seq !== authSeq) return;
+        currentUid = uid;
+        const cached = readLocal(localKey());
+        let merged = mergeSaves(cloud || cached || { items: guest.items }, guest);
+        if (cloud && cached) merged = mergeSaves(merged, cached);
+        merged.sound = saveData.sound;
+        saveData = merged;
+        persistSave();
+      } else {
+        currentUid = null;
+        const sound = saveData.sound;
+        saveData = loadSave();
+        saveData.sound = sound;
+      }
+      syncSoundButtons();
+      updateItemButtons();
+      if (screens.game.classList.contains('active') && needsLoginFor(currentStageIndex)) {
+        cancelPendingTimers();
+        showScreen('gallery');
+      }
+    }
+    if (screens.start.classList.contains('active')) renderStartScreen();
+    if (screens.gallery.classList.contains('active')) renderGallery();
+    renderAccountUi();
+    if (modalAccount.classList.contains('open') && uid) openAccountModal();
   }
 
   function createStageCard(stage, idx) {
@@ -438,11 +660,15 @@
         <span class="stage-top-badges">${topBadges}</span>
         <div class="stage-thumb" style="color:#464c68;">${stage.silhouetteSvg}</div>
         <div class="stage-meta">
-          <span class="stage-label">???</span>
+          <span class="stage-label">${needsLoginFor(idx) ? '로그인' : '???'}</span>
         </div>
       `;
       card.addEventListener('click', () => {
-        showToast('이전 그림을 완성하면 열려요');
+        if (needsLoginFor(idx)) {
+          openAccountModal('locked');
+        } else {
+          showToast('이전 그림을 완성하면 열려요');
+        }
       });
     }
     return card;
@@ -798,6 +1024,10 @@
   }
 
   function openStage(stageIndex) {
+    if (needsLoginFor(stageIndex)) {
+      openAccountModal('locked');
+      return;
+    }
     currentStageIndex = stageIndex;
     currentStage = Generator.getStageWithBoard(stageIndex);
     startCurrentStage();
@@ -873,15 +1103,8 @@
       const g = createSvgEl('g', { class: 'snake-group', 'data-id': id });
       const outlineEl = createSvgEl('path', { class: 'snake-outline' });
       const headOutlineEl = createSvgEl('polygon', { class: 'snake-head-outline' });
-      const glowEl = createSvgEl('circle', {
-        class: 'snake-glow',
-        r: (curLineW * 1.45).toFixed(2),
-        fill: color,
-        'fill-opacity': '0.26',
-        stroke: color,
-        'stroke-opacity': '0.12',
-        'stroke-width': (curLineW * 0.9).toFixed(2)
-      });
+      // 화살표 머리 번짐(glow) 효과는 방향이 잘 안 보여서 제거함
+      const glowEl = null;
       const lineEl = createSvgEl('path', {
         class: 'snake-line',
         stroke: color,
@@ -892,7 +1115,6 @@
 
       g.appendChild(outlineEl);
       g.appendChild(headOutlineEl);
-      g.appendChild(glowEl);
       g.appendChild(lineEl);
       g.appendChild(headEl);
       g.appendChild(hitEl);
@@ -1264,7 +1486,9 @@
       const nextStage = STAGES[currentStageIndex + 1];
       if (nextStage) {
         btnClearNext.style.display = 'inline-flex';
-        btnClearNext.textContent = `다음 그림 (${String(nextStage.id).padStart(2, '0')} · ${nextStage.name}) →`;
+        btnClearNext.textContent = needsLoginFor(currentStageIndex + 1)
+          ? '로그인하고 다음 그림 열기 →'
+          : `다음 그림 (${String(nextStage.id).padStart(2, '0')} · ${nextStage.name}) →`;
         document.getElementById('clear-desc').textContent =
           itemsUsedThisStage > 0
             ? '아이템 사용으로 최대 ★2로 기록되었어요'
@@ -1319,6 +1543,41 @@
     }
   });
 
+  document.getElementById('btn-start-login').addEventListener('click', () => openAccountModal());
+  document.getElementById('btn-account').addEventListener('click', () => {
+    if (!authActive()) {
+      showToast('로그인 준비 중이에요 (Firebase 설정 필요)');
+      return;
+    }
+    openAccountModal();
+  });
+  document.getElementById('btn-account-google').addEventListener('click', startGoogleLogin);
+  document.getElementById('btn-account-close').addEventListener('click', () => modalAccount.classList.remove('open'));
+  document.getElementById('btn-account-logout').addEventListener('click', async () => {
+    modalAccount.classList.remove('open');
+    await Auth.signOut();
+    showToast('로그아웃했어요');
+  });
+  document.getElementById('signup-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = document.getElementById('btn-signup-submit');
+    btn.disabled = true;
+    try {
+      await Auth.completeSignup(document.getElementById('signup-nickname').value);
+      modalSignup.classList.remove('open');
+      showToast('가입 완료! 모든 스테이지가 열렸어요');
+    } catch (err) {
+      console.error('[signup]', err);
+      showToast('가입에 실패했어요. 다시 시도해 주세요');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  document.getElementById('btn-signup-cancel').addEventListener('click', () => {
+    modalSignup.classList.remove('open');
+    Auth.signOut();
+  });
+
   document.getElementById('btn-start-gallery').addEventListener('click', () => showScreen('gallery'));
   document.getElementById('btn-gallery-back').addEventListener('click', () => showScreen('start'));
 
@@ -1363,7 +1622,14 @@
   });
 
   btnClearNext.addEventListener('click', () => {
-    if (currentStageIndex + 1 < STAGES.length) openStage(currentStageIndex + 1);
+    if (currentStageIndex + 1 >= STAGES.length) return;
+    if (needsLoginFor(currentStageIndex + 1)) {
+      modalClear.classList.remove('open');
+      showScreen('start');
+      openAccountModal('locked');
+      return;
+    }
+    openStage(currentStageIndex + 1);
   });
   document.getElementById('btn-clear-retry').addEventListener('click', () => startCurrentStage());
   document.getElementById('btn-clear-list').addEventListener('click', () => {
@@ -1397,6 +1663,7 @@
   syncSoundButtons();
   renderStartScreen();
   updateItemButtons();
+  if (Auth) Auth.onChange(onAuthState);
 
   // 로컬 테스트 전용(?stage=N): 127.0.0.1/localhost에서만 특정 스테이지 바로 열기 지원
   const isLocalHost = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
