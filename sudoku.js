@@ -385,8 +385,13 @@
     return h + '</span>';
   }
 
+  const DEFAULT_SUB = '칸을 누르고 아래 숫자를 골라 채우세요';
   function renderBoard() {
     const selVal = selected >= 0 ? values[selected] : 0;
+    const subEl = $('game-sub');
+    const memoSel = selected >= 0 && !values[selected] && notes[selected];
+    const sub = memoSel ? '메모 숫자를 한 번 더 누르면 그 숫자로 확정돼요' : DEFAULT_SUB;
+    if (subEl.textContent !== sub) subEl.textContent = sub;
     for (let i = 0; i < 81; i++) {
       const el = cells[i];
       const v = values[i];
@@ -474,10 +479,10 @@
     renderBoard();
   }
 
-  function inputDigit(d) {
+  function inputDigit(d, asAnswer) {
     if (finished || selected < 0 || given[selected]) return;
     const i = selected;
-    if (memoMode) {
+    if (memoMode && !asAnswer) {
       if (values[i]) return;
       undoStack.push(snapshot([i]));
       notes[i] ^= 1 << d;
@@ -595,9 +600,36 @@
     });
   }
 
+  /* 메모 확정: 메모가 있는 칸을 선택한 뒤 한 번 더 누르면
+     누른 자리의 메모 숫자(메모가 하나뿐이면 그 숫자)를 정답으로 넣어요. */
+  function noteDigits(i) {
+    const out = [];
+    for (let d = 1; d <= 9; d++) if (notes[i] & (1 << d)) out.push(d);
+    return out;
+  }
+
+  function confirmNote(i, d) {
+    if (!d) return;
+    selected = i;
+    inputDigit(d, true);
+  }
+
   boardEl.addEventListener('click', e => {
     const b = e.target.closest('.sd-cell');
-    if (b) select(Number(b.dataset.i));
+    if (!b) return;
+    const i = Number(b.dataset.i);
+    if (i === selected && !values[i] && notes[i] && !finished) {
+      const list = noteDigits(i);
+      const r = b.getBoundingClientRect();
+      const col = Math.min(2, Math.floor(((e.clientX - r.left) / r.width) * 3));
+      const row = Math.min(2, Math.floor(((e.clientY - r.top) / r.height) * 3));
+      const tapped = row * 3 + col + 1;
+      if (e.detail !== 0 && list.includes(tapped)) return confirmNote(i, tapped);
+      if (list.length === 1) return confirmNote(i, list[0]);
+      toast('확정할 메모 숫자를 눌러 주세요');
+      return;
+    }
+    select(i);
   });
 
   $('numpad').addEventListener('click', e => {
@@ -623,6 +655,13 @@
     } else if (k === 'Backspace' || k === 'Delete' || k === '0') {
       erase();
       e.preventDefault();
+    } else if (k === 'Enter') {
+      if (selected >= 0 && !values[selected] && notes[selected]) {
+        const list = noteDigits(selected);
+        if (list.length === 1) confirmNote(selected, list[0]);
+        else toast('메모가 하나만 남았을 때 Enter로 확정돼요');
+        e.preventDefault();
+      }
     } else if (k === 'n' || k === 'N' || k === 'ㅜ') {
       memoMode = !memoMode;
       renderHud();
