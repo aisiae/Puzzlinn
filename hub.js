@@ -147,29 +147,41 @@
         : '');
   }
 
+  /* 사이트 소개 배너: 퍼즐린이 어떤 곳인지 + 바로 시작/이어하기 버튼 */
+  const DECO = [
+    // 소개 배너 오른쪽에 떠 있는 퍼즐 조각들 (게임이 늘면 실제 아이콘이 앞에 채워져요)
+    { c: '#5b9bff', svg: '<svg viewBox="0 0 48 48"><g fill="#fff"><rect x="7" y="7" width="15" height="15" rx="3"/><rect x="26" y="7" width="15" height="15" rx="3" opacity=".55"/><rect x="7" y="26" width="15" height="15" rx="3" opacity=".55"/><rect x="26" y="26" width="15" height="15" rx="3"/></g></svg>' },
+    { c: '#3fbf6a', svg: '<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M11 12L36 14L14 36L37 37"/><g fill="#fff" stroke="none"><circle cx="11" cy="12" r="5"/><circle cx="36" cy="14" r="5"/><circle cx="14" cy="36" r="5"/><circle cx="37" cy="37" r="5"/></g></svg>' },
+    { c: '#f4c430', svg: '<svg viewBox="0 0 48 48"><path fill="#fff" d="M24 6l5.3 11.2 12.2 1.5-9 8.4 2.4 12.1L24 33.3 13.1 39.2l2.4-12.1-9-8.4 12.2-1.5z"/></svg>' },
+    { c: '#9b7bff', svg: '<svg viewBox="0 0 48 48"><g fill="#fff"><circle cx="18" cy="19" r="10"/><circle cx="30" cy="19" r="10" opacity=".6"/><circle cx="24" cy="30" r="10" opacity=".8"/></g></svg>' }
+  ];
+
   function renderHero() {
-    const g = GAMES.find(x => x.featured && playable(x)) || GAMES.find(playable);
     const el = $('hero');
-    if (!g) {
-      el.hidden = true;
-      return;
+    const live = GAMES.filter(playable);
+    const g = live.find(x => x.featured) || live[0];
+    const name = authState.profile && authState.profile.nickname;
+    let title, sub, btns;
+    if (loggedIn()) {
+      const s = g ? info(g) : null;
+      title = name ? `${esc(name)}님, 오늘은 어떤 퍼즐을 풀어 볼까요?` : '오늘은 어떤 퍼즐을 풀어 볼까요?';
+      sub = '하던 스테이지는 계정에 저장돼 있어요. 이어서 하거나 새 게임을 골라 보세요.';
+      btns = g
+        ? `<a class="btn btn-berry" href="${esc(g.url)}">${esc(g.name)} · ${esc(s.p.cleared > 0 && !s.done ? `스테이지 ${s.next} 이어하기` : playLabel(g))}</a>` +
+          '<a class="btn btn-ghost" href="#games">게임 목록 보기</a>'
+        : '';
+    } else {
+      title = '퍼즐린, 퍼즐 게임을 한곳에 모았어요';
+      sub = `그림을 풀어내는 퍼즐부터 머리를 쓰는 로직 퍼즐까지, 여러 가지 퍼즐 게임을 즐길 수 있는 곳이에요. 로그인 없이 바로 해보고, 로그인하면 모든 게임의 진행이 저장돼요.`;
+      btns = (g ? `<a class="btn btn-berry" href="${esc(g.url)}">${esc(g.name)} 무료로 해보기</a>` : '') +
+        (authOn() && authState.ready ? '<button type="button" class="btn btn-ghost js-login">Google로 로그인</button>' : '');
     }
-    const s = info(g);
-    el.style.background = `linear-gradient(130deg, ${g.color}, ${g.color2 || '#2b2f45'})`;
-    const sub = s.locked
-      ? `로그인 없이 ${s.free}스테이지를 해볼 수 있어요. 로그인하면 ${g.stages}개 스테이지가 모두 열리고 진행이 저장돼요.`
-      : loggedIn()
-        ? `${s.p.cleared} / ${g.stages} 완성 · 다음에 접속해도 이어서 할 수 있어요`
-        : g.desc;
-    const play = s.guestDone
-      ? `<button type="button" class="btn btn-white js-login">${esc(playLabel(g))}</button>`
-      : `<a class="btn btn-white" href="${esc(g.url)}">${esc(playLabel(g))}</a>`;
-    const second = s.guestDone ? `<a class="btn btn-glass" href="${esc(g.url)}">게임 보기</a>` : '';
+    const tiles = live.map(x => ({ c: x.color, svg: x.icon })).concat(DECO).slice(0, 5);
     el.innerHTML =
-      `<div class="hero-art" aria-hidden="true">${g.art || g.icon}</div>` +
-      `<div class="hero-tags">${g.isNew ? '<span class="tag">NEW</span>' : ''}<span class="tag">${esc(g.category || '')}</span></div>` +
-      `<h1>${esc(g.name)}</h1><p>${esc(sub)}</p>` +
-      `<div class="hero-btns">${play}${second}</div>`;
+      `<div class="intro-text"><span class="eyebrow">퍼즐 게임 사이트 · 게임 ${live.length}개${GAMES.some(x => x.soon) ? '' : ' · 새 게임 준비 중'}</span>` +
+      `<h1>${title}</h1><p>${esc(sub)}</p><div class="hero-btns">${btns}</div></div>` +
+      `<div class="intro-art" aria-hidden="true">${tiles.map((t, i) => `<div class="float f${i}" style="background:${esc(t.c)}">${t.svg}</div>`).join('')}</div>`;
+    $('howto').hidden = loggedIn();
   }
 
   function renderRecent() {

@@ -1573,3 +1573,146 @@ a.icon-btn {
   opacity: 0.6;
   cursor: default;
 }
+
+/* =========================================================
+   PC 가로 배치 (폭 960px 이상)
+   - 휴대폰 화면은 그대로 두고, 넓은 화면에서만 배치를 바꿉니다.
+   - 시작: 왼쪽 큰 그림 + 오른쪽 제목·버튼
+   - 갤러리: 5열 (한 챕터 10판 = 2줄)
+   - 게임: 왼쪽 큰 게임판 + 오른쪽 정보·아이템 패널
+========================================================= */
+@media (min-width: 960px) {
+  .app-shell {
+    max-width: 1240px;
+  }
+
+  .screen {
+    padding: 22px 32px 16px;
+  }
+
+  /* ① 시작 화면 */
+  #screen-start.active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto auto 1fr;
+    grid-template-areas:
+      "top top"
+      "art ."
+      "art title"
+      "art sum"
+      "art act"
+      "art .";
+    column-gap: 56px;
+  }
+
+  #screen-start .start-top {
+    grid-area: top;
+  }
+
+  #screen-start .start-center {
+    display: contents;
+  }
+
+  #screen-start .hero-emblem {
+    grid-area: art;
+    align-self: center;
+    justify-self: end;
+    width: min(400px, 34vw);
+    height: min(400px, 34vw);
+    border-radius: 36px;
+  }
+
+  #screen-start .hero-emblem svg {
+    width: 78%;
+    height: 78%;
+  }
+
+  #screen-start .start-center > div:not(.hero-emblem):not(.summary-pill) {
+    grid-area: title;
+    text-align: left;
+  }
+
+  #screen-start .title-text {
+    font-size: 52px;
+  }
+
+  #screen-start .title-sub {
+    font-size: 16px;
+  }
+
+  #screen-start .summary-pill {
+    grid-area: sum;
+    justify-self: start;
+    margin: 20px 0;
+    font-size: 15px;
+  }
+
+  #screen-start .start-actions {
+    grid-area: act;
+    max-width: 420px;
+  }
+
+  #screen-start .account-note {
+    text-align: left;
+  }
+
+  /* ② 갤러리 */
+  .gallery-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  /* ③ 게임 화면 */
+  #screen-game.active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-areas:
+      "top top"
+      "board hud"
+      "board mode"
+      "board items"
+      "board .";
+    column-gap: 22px;
+  }
+
+  #screen-game .game-top-bar {
+    grid-area: top;
+    margin-bottom: 14px;
+  }
+
+  #screen-game .hud-strip {
+    grid-area: hud;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  #screen-game .hud-box {
+    padding: 12px 16px;
+  }
+
+  #screen-game .mode-banner {
+    grid-area: mode;
+    margin-bottom: 12px;
+  }
+
+  #screen-game .board-stage {
+    grid-area: board;
+    min-height: 0;
+  }
+
+  #screen-game .item-bar-wrap {
+    grid-area: items;
+    padding-top: 0;
+  }
+
+  #screen-game .item-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  #screen-game .item-btn {
+    padding: 14px 6px 12px;
+  }
+}

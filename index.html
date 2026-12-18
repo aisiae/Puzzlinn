@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>퍼즐린 — 그림 퍼즐 게임 모음</title>
-  <meta name="description" content="퍼즐린에서 여러 가지 퍼즐 게임을 즐겨 보세요. 로그인 없이 1스테이지를 해볼 수 있어요." />
+  <title>퍼즐린 — 퍼즐 게임 모음</title>
+  <meta name="description" content="퍼즐린은 여러 가지 퍼즐 게임을 한곳에서 즐기는 퍼즐 게임 사이트예요. 로그인 없이 게임마다 1스테이지를 해볼 수 있고, 로그인하면 진행이 저장돼요." />
   <link rel="stylesheet" href="hub.css" />
 </head>
 <body>
@@ -17,14 +17,24 @@
   </header>
 
   <main class="wrap">
-    <section id="hero" class="hero" aria-label="추천 게임"></section>
+    <section id="hero" class="intro" aria-label="퍼즐린 소개"></section>
+
+    <section id="howto" class="sec howto" aria-labelledby="howto-title">
+      <h2 id="howto-title">이렇게 즐겨요</h2>
+      <ol class="steps">
+        <li><b>게임 고르기</b><span>아래 목록에서 마음에 드는 퍼즐을 눌러요. 게임은 계속 늘어나요.</span></li>
+        <li><b>1스테이지 무료</b><span>로그인 없이 바로 시작해요. 게임마다 첫 스테이지는 누구나 할 수 있어요.</span></li>
+        <li><b>구글로 로그인</b><span>모든 스테이지가 열리고, 깬 스테이지가 계정에 저장돼요.</span></li>
+        <li><b>언제든 이어하기</b><span>다음에 접속하면 메인 화면에서 하던 스테이지부터 바로 이어져요.</span></li>
+      </ol>
+    </section>
 
     <section id="recent-sec" class="sec" hidden>
       <h2>최근 플레이</h2>
       <div id="recent" class="recent"></div>
     </section>
 
-    <section class="sec">
+    <section class="sec" id="games">
       <div class="sec-head">
         <h2>게임</h2>
         <span id="game-count" class="muted"></span>

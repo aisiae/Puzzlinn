@@ -231,43 +231,60 @@ main.wrap {
   margin-bottom: 4px;
 }
 
-/* ---------- 추천 배너 ---------- */
-.hero {
+/* ---------- 사이트 소개 배너 ---------- */
+.intro {
   margin-top: 16px;
   position: relative;
   overflow: hidden;
-  border-radius: 22px;
-  min-height: 210px;
-  padding: 22px;
+  border-radius: 24px;
+  padding: 26px 22px;
+  display: grid;
+  align-items: end;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(91, 155, 255, 0.35), transparent 45%),
+    radial-gradient(circle at 70% 90%, rgba(236, 85, 96, 0.35), transparent 50%),
+    linear-gradient(140deg, #232742, #171a28);
+  border: 1px solid var(--line);
+}
+
+.intro-text {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: 6px;
-  color: #fff;
+  gap: 8px;
+  padding-top: 120px;
 }
 
-.hero-art {
-  position: absolute;
-  right: -34px;
-  top: -26px;
-  width: 190px;
-  height: 190px;
-  opacity: 0.35;
-  pointer-events: none;
+.eyebrow {
+  align-self: flex-start;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--gold);
+  background: rgba(244, 196, 48, 0.12);
+  border-radius: 999px;
+  padding: 4px 11px;
 }
 
-.hero-art svg {
-  width: 100%;
-  height: 100%;
+.intro h1 {
+  margin: 0;
+  font-size: clamp(27px, 4.2vw, 44px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
-.hero > *:not(.hero-art) {
-  position: relative;
+.intro p {
+  margin: 0;
+  max-width: 46ch;
+  color: #c9cbe0;
+  font-size: 15.5px;
 }
 
-.hero-tags {
+.hero-btns {
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .tag {
@@ -279,24 +296,98 @@ main.wrap {
   color: #fff;
 }
 
-.hero h1 {
-  margin: 0;
-  font-size: clamp(28px, 5vw, 46px);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+.btn-berry {
+  background: var(--berry);
+  color: #fff;
 }
 
-.hero p {
-  margin: 0;
-  max-width: 40ch;
-  opacity: 0.92;
+.intro-art {
+  position: absolute;
+  top: 18px;
+  right: 14px;
+  width: 270px;
+  height: 140px;
 }
 
-.hero-btns {
+.float {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+}
+
+.float svg {
+  width: 58%;
+  height: 58%;
+}
+
+.f0 { left: 0; top: 30px; transform: rotate(-8deg); }
+.f1 { left: 64px; top: 0; transform: rotate(6deg); width: 72px; height: 72px; }
+.f2 { left: 146px; top: 34px; transform: rotate(-4deg); }
+.f3 { left: 206px; top: -6px; transform: rotate(10deg); width: 52px; height: 52px; }
+.f4 { left: 214px; top: 62px; transform: rotate(-12deg); width: 46px; height: 46px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .float { animation: bob 5s ease-in-out infinite; }
+  .f1 { animation-delay: -1.2s; }
+  .f2 { animation-delay: -2.4s; }
+  .f3 { animation-delay: -3.1s; }
+  .f4 { animation-delay: -0.6s; }
+}
+
+@keyframes bob {
+  50% { translate: 0 -8px; }
+}
+
+/* ---------- 사용법 ---------- */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  counter-reset: step;
+}
+
+.steps li {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
+  flex-direction: column;
+  gap: 4px;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 14px;
+  background: var(--card-hi);
+  margin-bottom: 4px;
+}
+
+.steps li:nth-child(3)::before {
+  background: var(--berry);
+}
+
+.steps b {
+  font-size: 15px;
+}
+
+.steps span {
+  color: var(--muted);
+  font-size: 13.5px;
 }
 
 /* ---------- 섹션 ---------- */
@@ -583,16 +674,22 @@ main.wrap {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
-  .hero {
-    min-height: 250px;
-    padding: 30px;
+  .intro {
+    padding: 34px;
+    grid-template-columns: minmax(0, 1fr) 270px;
+    align-items: center;
+    gap: 20px;
   }
-  .hero-art {
-    width: 280px;
-    height: 280px;
-    right: 10px;
-    top: -14px;
-    opacity: 0.9;
+  .intro-text {
+    padding-top: 0;
+  }
+  .intro-art {
+    position: relative;
+    top: auto;
+    right: auto;
+  }
+  .steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -613,16 +710,15 @@ main.wrap {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 18px;
   }
-  .hero {
+  .intro {
     margin-top: 28px;
-    min-height: 300px;
-    padding: 40px;
+    min-height: 340px;
+    padding: 48px 56px;
+    grid-template-columns: minmax(0, 1fr) 400px;
   }
-  .hero-art {
-    width: 360px;
-    height: 360px;
-    right: 60px;
-    top: -30px;
+  .intro-art {
+    transform: scale(1.45);
+    justify-self: center;
   }
 }
 
