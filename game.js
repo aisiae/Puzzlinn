@@ -784,7 +784,7 @@
   /* =========================================================
      6. 보드 확대 / 드래그 팬 (빽빽한 고난도 판 대응)
   ========================================================= */
-  // 휴대폰: 두 손가락 벌리기/오므리기로 확대, 한 손가락으로 끌어서 이동
+  // 휴대폰: 브라우저 기본 확대(두 손가락)로 화면 전체를 키움
   // PC: 마우스 휠로 확대, 끌어서 이동 / 공통: 오른쪽 위 −, 1×, + 버튼
   const MIN_ZOOM = 1;
   const MAX_ZOOM = 4;
@@ -859,7 +859,13 @@
     }
   }
 
+  // 휴대폰(터치)은 브라우저 기본 확대로 화면 전체를 키웁니다.
+  // 게임판 자체 확대/끌기는 PC 마우스용이에요.
   boardWrapEl.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') {
+      if (activePointers.size === 0) panMovedDist = 0;
+      return;
+    }
     if (e.target.closest('.zoom-controls')) return;
     if (activePointers.size === 0) panMovedDist = 0;
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -912,10 +918,6 @@
     { passive: false }
   );
 
-  // 일부 iOS 사파리의 화면 전체 확대(제스처)를 게임판 위에서는 막습니다
-  ['gesturestart', 'gesturechange'].forEach(t =>
-    boardWrapEl.addEventListener(t, e => e.preventDefault(), { passive: false })
-  );
 
   /* =========================================================
      7. 게임 플레이 상태 및 보드 렌더링
