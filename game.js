@@ -784,22 +784,32 @@
   /* =========================================================
      6. 보드 확대 / 드래그 팬 (빽빽한 고난도 판 대응)
   ========================================================= */
+  // 휴대폰: 두 손가락 벌리기/오므리기로 확대, 한 손가락으로 끌어서 이동
+  // PC: 마우스 휠로 확대, 끌어서 이동 / 공통: 오른쪽 위 −, 1×, + 버튼
+  const MIN_ZOOM = 1;
+  const MAX_ZOOM = 4;
   let zoomScale = 1;
   let panX = 0;
   let panY = 0;
-  let isPanning = false;
-  let panStartX = 0;
-  let panStartY = 0;
-  let panOriginX = 0;
-  let panOriginY = 0;
-  let panMovedDist = 0;
+  let panMovedDist = 0; // 줄 탭과 끌기를 구분 (6px 넘게 움직였으면 탭 아님)
+
+  const activePointers = new Map(); // pointerId → {x, y}
+  let gesture = null; // 진행 중인 끌기/핀치 시작 상태
+
+  function clampZoom(v) {
+    return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, v));
+  }
 
   function applyZoomTransform() {
-    const maxPan = Math.max(0, (zoomScale - 1) * 165);
-    panX = Math.max(-maxPan, Math.min(maxPan, panX));
-    panY = Math.max(-maxPan, Math.min(maxPan, panY));
+    const w = boardWrapEl.clientWidth || 330;
+    const h = boardWrapEl.clientHeight || 330;
+    const maxX = Math.max(0, ((zoomScale - 1) * w) / 2);
+    const maxY = Math.max(0, ((zoomScale - 1) * h) / 2);
+    panX = Math.max(-maxX, Math.min(maxX, panX));
+    panY = Math.max(-maxY, Math.min(maxY, panY));
     zoomLayerEl.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
-    document.getElementById('btn-zoom-reset').textContent = `${zoomScale.toFixed(zoomScale % 1 === 0 ? 0 : 1)}×`;
+    const label = Math.round(zoomScale * 10) / 10;
+    document.getElementById('btn-zoom-reset').textContent = `${label % 1 === 0 ? label : label.toFixed(1)}×`;
   }
 
   function resetZoom() {
@@ -809,31 +819,103 @@
     applyZoomTransform();
   }
 
+  // 화면의 한 점(clientX/Y)을 게임판 가운데 기준 좌표로
+  function wrapPoint(x, y) {
+    const r = boardWrapEl.getBoundingClientRect();
+    return { x: x - (r.left + r.width / 2), y: y - (r.top + r.height / 2) };
+  }
+
+  // 손가락(커서) 아래 지점이 그대로 있도록 확대 배율을 바꿉니다
+  function zoomAt(newScale, clientX, clientY, fromScale, fromPanX, fromPanY) {
+    const p = wrapPoint(clientX, clientY);
+    const s0 = fromScale == null ? zoomScale : fromScale;
+    const px = fromPanX == null ? panX : fromPanX;
+    const py = fromPanY == null ? panY : fromPanY;
+    const s1 = clampZoom(newScale);
+    panX = p.x - ((p.x - px) / s0) * s1;
+    panY = p.y - ((p.y - py) / s0) * s1;
+    zoomScale = s1;
+    applyZoomTransform();
+  }
+
+  function startGesture() {
+    const pts = [...activePointers.values()];
+    if (pts.length >= 2) {
+      const [a, b] = pts;
+      gesture = {
+        type: 'pinch',
+        dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+        midX: (a.x + b.x) / 2,
+        midY: (a.y + b.y) / 2,
+        scale: zoomScale,
+        panX,
+        panY
+      };
+      panMovedDist = 999; // 핀치 중에 손가락을 떼도 줄이 눌리지 않게
+    } else if (pts.length === 1) {
+      gesture = { type: 'pan', x: pts[0].x, y: pts[0].y, panX, panY };
+    } else {
+      gesture = null;
+    }
+  }
+
   boardWrapEl.addEventListener('pointerdown', e => {
-    if (zoomScale <= 1 || e.target.closest('.zoom-controls')) return;
-    isPanning = true;
-    panMovedDist = 0;
-    panStartX = e.clientX;
-    panStartY = e.clientY;
-    panOriginX = panX;
-    panOriginY = panY;
+    if (e.target.closest('.zoom-controls')) return;
+    if (activePointers.size === 0) panMovedDist = 0;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    startGesture();
   });
 
   window.addEventListener('pointermove', e => {
-    if (!isPanning) return;
-    const dx = e.clientX - panStartX;
-    const dy = e.clientY - panStartY;
-    panMovedDist = Math.max(panMovedDist, Math.hypot(dx, dy));
-    if (panMovedDist > 5) {
-      panX = panOriginX + dx;
-      panY = panOriginY + dy;
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!gesture) return;
+    if (gesture.type === 'pinch' && activePointers.size >= 2) {
+      const [a, b] = [...activePointers.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      const midX = (a.x + b.x) / 2;
+      const midY = (a.y + b.y) / 2;
+      // 처음 두 손가락 가운데 지점을 기준으로 확대하고, 가운데가 움직인 만큼 이동
+      zoomAt(gesture.scale * (dist / gesture.dist), gesture.midX, gesture.midY, gesture.scale, gesture.panX, gesture.panY);
+      panX += midX - gesture.midX;
+      panY += midY - gesture.midY;
       applyZoomTransform();
+    } else if (gesture.type === 'pan') {
+      const dx = e.clientX - gesture.x;
+      const dy = e.clientY - gesture.y;
+      panMovedDist = Math.max(panMovedDist, Math.hypot(dx, dy));
+      if (zoomScale > 1 && panMovedDist > 5) {
+        panX = gesture.panX + dx;
+        panY = gesture.panY + dy;
+        applyZoomTransform();
+      }
     }
   });
 
-  window.addEventListener('pointerup', () => {
-    isPanning = false;
-  });
+  function endPointer(e) {
+    if (!activePointers.delete(e.pointerId)) return;
+    // 두 손가락 중 하나를 떼면 남은 손가락으로 이어서 끌 수 있게
+    startGesture();
+  }
+  // 줄의 pointerup이 stopPropagation 하므로 capture 단계에서 먼저 받습니다
+  window.addEventListener('pointerup', endPointer, true);
+  window.addEventListener('pointercancel', endPointer, true);
+
+  // PC 마우스 휠 확대 (커서 위치 기준)
+  boardWrapEl.addEventListener(
+    'wheel',
+    e => {
+      e.preventDefault();
+      const factor = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0018));
+      zoomAt(zoomScale * factor, e.clientX, e.clientY);
+    },
+    { passive: false }
+  );
+
+  // 일부 iOS 사파리의 화면 전체 확대(제스처)를 게임판 위에서는 막습니다
+  ['gesturestart', 'gesturechange'].forEach(t =>
+    boardWrapEl.addEventListener(t, e => e.preventDefault(), { passive: false })
+  );
 
   /* =========================================================
      7. 게임 플레이 상태 및 보드 렌더링
@@ -1606,11 +1688,11 @@
   });
 
   document.getElementById('btn-zoom-in').addEventListener('click', () => {
-    zoomScale = Math.min(3, +(zoomScale + 0.5).toFixed(1));
+    zoomScale = clampZoom(+(zoomScale + 0.5).toFixed(1));
     applyZoomTransform();
   });
   document.getElementById('btn-zoom-out').addEventListener('click', () => {
-    zoomScale = Math.max(1, +(zoomScale - 0.5).toFixed(1));
+    zoomScale = clampZoom(+(zoomScale - 0.5).toFixed(1));
     applyZoomTransform();
   });
   document.getElementById('btn-zoom-reset').addEventListener('click', () => resetZoom());
