@@ -1,0 +1,604 @@
+/* =========================================================
+   스도쿠 — 스타일 (sudoku.css)
+   - 공통 버튼·모달·상단바·HUD는 style.css 것을 그대로 쓰고,
+     여기에는 스도쿠에만 필요한 것(판, 숫자 패드, 스테이지 목록)만 둡니다.
+   - 대표 색은 파랑(--sd-accent). 게임 목록(games.js)의 color와 같게.
+========================================================= */
+.sudoku-page {
+  --sd-accent: #5b9bff;
+  --sd-accent-soft: rgba(91, 155, 255, 0.16);
+  --sd-cell: #1b1e2c;
+  --sd-given: #eceaf4;
+  --sd-user: #8fbcff;
+  --sd-thin: #2f3449;
+  --sd-thick: #6a7194;
+}
+
+.sudoku-page .title-text span {
+  color: var(--sd-accent);
+  text-shadow: 0 0 18px rgba(91, 155, 255, 0.45);
+}
+
+/* ---------- ① 시작 화면 ---------- */
+.sd-start-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.sd-emblem {
+  width: 206px;
+  height: 206px;
+  background: var(--board-bg);
+  border: 2px solid var(--border);
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sd-emblem-grid {
+  width: 70%;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.sd-emblem-grid span {
+  border-radius: 10px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.sd-emblem-grid span.e {
+  background: var(--sd-cell);
+}
+
+.sd-emblem-grid span.hi {
+  background: var(--sd-accent);
+  border-color: #a9c9ff;
+  color: #06142e;
+  box-shadow: 0 0 18px rgba(91, 155, 255, 0.5);
+}
+
+/* ---------- ② 스테이지 고르기 ---------- */
+.sd-levels-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 14px;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3f58 transparent;
+}
+
+.sd-level-section {
+  margin-bottom: 18px;
+}
+
+.sd-level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.sd-level {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  border: 1.6px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.sd-level:active {
+  transform: scale(0.95);
+}
+
+.sd-level b {
+  font-size: 17px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.sd-level .mini-stars {
+  display: flex;
+  gap: 1px;
+}
+
+.sd-level .mini-stars svg {
+  width: 10px;
+  height: 10px;
+}
+
+.sd-level.next {
+  border-color: var(--sd-accent);
+  background: #1d2a48;
+  box-shadow: 0 0 0 3px var(--sd-accent-soft);
+}
+
+.sd-level.cleared {
+  background: #18281f;
+  border-color: #2d6a44;
+}
+
+.sd-level.locked {
+  background: var(--recess);
+  color: #565b76;
+  cursor: default;
+}
+
+.sd-level.locked svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sd-level .resume {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: var(--accent-gold);
+  color: #2a1f05;
+}
+
+/* ---------- ③ 게임 화면 ---------- */
+.sd-play {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sd-board-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sd-board {
+  /* 크기는 sudoku.js 가 남은 공간에 맞춰 --size 로 정해 줍니다 */
+  width: var(--size, 320px);
+  height: var(--size, 320px);
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  background: var(--sd-thick);
+  border: 2.5px solid var(--sd-thick);
+  border-radius: 12px;
+  overflow: hidden;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.sd-cell {
+  position: relative;
+  background: var(--sd-cell);
+  border: 0;
+  border-right: 1px solid var(--sd-thin);
+  border-bottom: 1px solid var(--sd-thin);
+  padding: 0;
+  color: var(--sd-user);
+  font-family: inherit;
+  font-size: calc(var(--size, 320px) / 15);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+}
+
+/* 3×3 굵은 구분선 (마지막 줄·칸은 바깥 테두리가 대신함) */
+.sd-cell.bx-r { border-right: 2.5px solid var(--sd-thick); }
+.sd-cell.bx-b { border-bottom: 2.5px solid var(--sd-thick); }
+.sd-cell.last-c { border-right: 0; }
+.sd-cell.last-r { border-bottom: 0; }
+
+.sd-cell.given {
+  color: var(--sd-given);
+  font-weight: 900;
+}
+
+.sd-cell.peer {
+  background: #20253a;
+}
+
+.sd-cell.same {
+  background: #263a63;
+}
+
+.sd-cell.sel {
+  background: #3462b0;
+  color: #fff;
+}
+
+.sd-cell.wrong {
+  color: #ff6b6b;
+  background: #3a1c24;
+}
+
+.sd-cell.sel.wrong {
+  background: #6b2633;
+}
+
+.sd-cell.hinted {
+  color: var(--accent-gold);
+}
+
+.sd-cell.pop {
+  animation: sdPop 0.28s ease;
+}
+
+@keyframes sdPop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.sd-cell.shake {
+  animation: sdShake 0.32s ease;
+}
+
+@keyframes sdShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+/* 줄·칸 하나를 다 채웠을 때 반짝 */
+.sd-cell.flash {
+  animation: sdFlash 0.6s ease;
+}
+
+@keyframes sdFlash {
+  0% { background: var(--sd-cell); }
+  40% { background: #2f6b4a; }
+  100% { background: var(--sd-cell); }
+}
+
+/* 메모(후보 숫자) */
+.sd-notes {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  pointer-events: none;
+}
+
+.sd-notes i {
+  font-style: normal;
+  font-size: calc(var(--size, 320px) / 36);
+  font-weight: 800;
+  color: #9aa3c4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.sd-notes i.on-same {
+  color: #fff;
+  background: var(--sd-accent);
+  border-radius: 4px;
+}
+
+.sd-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sd-side .hud-strip {
+  margin-bottom: 0;
+}
+
+.sd-tools {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.sd-tool {
+  position: relative;
+  border: 1.6px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 13px;
+  padding: 8px 4px 7px;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+
+.sd-tool span {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.sd-tool:active {
+  transform: scale(0.96);
+}
+
+.sd-tool:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sd-tool[aria-pressed="true"] {
+  border-color: var(--sd-accent);
+  background: #1d2a48;
+  color: var(--sd-accent);
+}
+
+.sd-flag,
+.sd-count {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 2px 5px;
+  border-radius: 7px;
+  background: #3a3f58;
+  color: var(--text);
+}
+
+.sd-tool[aria-pressed="true"] .sd-flag {
+  background: var(--sd-accent);
+  color: #06142e;
+}
+
+.sd-count {
+  background: var(--accent-gold);
+  color: #2a1f05;
+}
+
+.sd-numpad {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 5px;
+}
+
+.sd-num {
+  border: 1.6px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 7px 0 5px;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+.sd-num b {
+  font-size: 23px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--sd-user);
+}
+
+.sd-num small {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.sd-num:active {
+  transform: scale(0.94);
+  background: var(--card-hi);
+}
+
+.sd-num.done {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.memo-on .sd-num b {
+  font-size: 17px;
+  color: #c9d2f0;
+}
+
+.sd-keys-help {
+  display: none;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* 클리어 모달: 통계 3칸 */
+.sudoku-page .stats-row {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* 휴대폰·태블릿 세로: 위에서부터 실수/시간 → 판 → 도구 → 숫자 패드 */
+@media (max-width: 959px) {
+  .sd-side {
+    display: contents;
+  }
+  .sd-side .hud-strip { order: 0; }
+  .sd-board-wrap { order: 1; }
+  .sd-tools { order: 2; }
+  .sd-numpad { order: 3; }
+  .sd-num { padding: 10px 0 7px; }
+}
+
+/* ---------- 아주 작은 휴대폰 ---------- */
+@media (max-width: 360px) {
+  .sd-num b {
+    font-size: 19px;
+  }
+  .sd-tool span {
+    font-size: 10px;
+  }
+}
+
+/* =========================================================
+   PC 가로 화면 (960px 이상): 판은 왼쪽, 도구와 숫자 패드는 오른쪽
+========================================================= */
+@media (min-width: 960px) {
+  /* 시작 화면 */
+  #sd-start.active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto auto 1fr;
+    grid-template-areas:
+      "top top"
+      "art ."
+      "art title"
+      "art sum"
+      "art act"
+      "art .";
+    column-gap: 56px;
+  }
+
+  #sd-start .start-top {
+    grid-area: top;
+  }
+
+  #sd-start .sd-start-center {
+    display: contents;
+  }
+
+  #sd-start .sd-emblem {
+    grid-area: art;
+    align-self: center;
+    justify-self: end;
+    width: min(400px, 34vw);
+    height: min(400px, 34vw);
+    border-radius: 36px;
+  }
+
+  #sd-start .sd-emblem-grid span {
+    font-size: 52px;
+    border-radius: 18px;
+  }
+
+  #sd-start .sd-emblem-grid {
+    gap: 10px;
+  }
+
+  #sd-start .sd-start-center > div:not(.sd-emblem):not(.summary-pill) {
+    grid-area: title;
+    text-align: left;
+  }
+
+  #sd-start .title-text {
+    font-size: 52px;
+  }
+
+  #sd-start .title-sub {
+    font-size: 16px;
+  }
+
+  #sd-start .summary-pill {
+    grid-area: sum;
+    justify-self: start;
+    margin: 20px 0;
+    font-size: 15px;
+  }
+
+  #sd-start .start-actions {
+    grid-area: act;
+    max-width: 420px;
+  }
+
+  #sd-start .account-note {
+    text-align: left;
+  }
+
+  /* 스테이지 목록 */
+  .sd-level-grid {
+    grid-template-columns: repeat(10, 1fr);
+    gap: 12px;
+  }
+
+  .sd-level b {
+    font-size: 20px;
+  }
+
+  /* 게임 화면 */
+  .sd-play {
+    flex-direction: row;
+    gap: 28px;
+  }
+
+  .sd-side {
+    width: 340px;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .sd-side .hud-strip {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .sd-side .hud-box {
+    padding: 12px 16px;
+  }
+
+  .sd-numpad {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .sd-num {
+    padding: 12px 0 8px;
+    border-radius: 16px;
+  }
+
+  .sd-num b {
+    font-size: 30px;
+  }
+
+  .memo-on .sd-num b {
+    font-size: 22px;
+  }
+
+  .sd-num small {
+    font-size: 11px;
+  }
+
+  .sd-tool {
+    padding: 11px 4px 9px;
+  }
+
+  .sd-keys-help {
+    display: block;
+  }
+}

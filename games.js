@@ -16,6 +16,7 @@
      featured    true면 맨 위 큰 배너에 나옴 (하나만)
      isNew       true면 NEW 표시
      soon        true면 "곧 출시" 타일로만 보이고 누를 수 없음
+     doneLabel   모두 깼을 때 버튼 문구 (없으면 '갤러리 다시 보기')
      icon        타일 가운데 그림 (SVG 문자열, viewBox 0 0 48 48)
      art         배너 오른쪽 큰 그림 (SVG 문자열, 없으면 icon 사용)
 ========================================================= */
@@ -52,5 +53,26 @@ window.PUZZLINN_GAMES = [
       '<polygon points="66,111 62.8,104 66,105.6 69.2,104"/><polygon points="145,68 136,63.5 138,68 136,72.5"/>' +
       '<polygon points="62,84 59,78 62,79.4 65,78" fill="#ffd84d"/><polygon points="92,82 89,76 92,77.4 95,76" fill="#ffd84d"/>' +
       '<polygon points="78,108 75,102 78,103.4 81,102" fill="#ffd84d"/></g></svg>'
+  },
+  {
+    id: 'sudoku',
+    name: '스도쿠',
+    desc: '가로·세로·3×3 칸에 1부터 9까지 한 번씩, 쉬움부터 전문가까지 60판',
+    url: 'sudoku.html',
+    color: '#5b9bff',
+    color2: '#1d3566',
+    category: '숫자 퍼즐',
+    stages: 60,
+    freeStages: 1,
+    storageKey: 'puzzlinn_sudoku_save_v1',
+    isNew: true,
+    doneLabel: '스테이지 다시 풀기',
+    icon:
+      '<svg viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="5" fill="none" stroke="#fff" stroke-width="3.2"/>' +
+      '<path d="M18.3 7v34M29.7 7v34M7 18.3h34M7 29.7h34" stroke="#fff" stroke-width="1.8" opacity=".55"/>' +
+      '<rect x="18.3" y="18.3" width="11.4" height="11.4" fill="#fff"/>' +
+      '<text x="24" y="27.6" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="10" fill="#5b9bff">7</text>' +
+      '<text x="12.65" y="16.3" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="8.5" fill="#fff">5</text>' +
+      '<text x="35.35" y="39" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="8.5" fill="#fff">3</text></svg>'
   }
 ];

@@ -96,7 +96,7 @@
     const s = info(g);
     if (s.guestDone) return `로그인하고 ${s.free + 1}스테이지 열기`;
     if (s.locked && s.p.cleared === 0) return `${s.free}스테이지 무료로 해보기`;
-    if (s.done) return '갤러리 다시 보기';
+    if (s.done) return g.doneLabel || '갤러리 다시 보기';
     if (s.p.cleared > 0) return `스테이지 ${s.next} 이어하기`;
     return '시작하기';
   }
