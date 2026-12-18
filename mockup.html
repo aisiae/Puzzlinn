@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>화살표 빼기 — 평면 2D 그림 퍼즐 화면 시안 (Static Mockup)</title>
+  <style>
+    /* =========================================================
+       디자인 컨셉: "Flat Paper-Cut & Winding Ribbon Puzzle"
+       - 따뜻한 한지/크림 페이퍼 톤 유지 + 완전 평면 2D 일러스트 감성
+       - 그림 실루엣(딸기·고양이 등) 안을 빈틈없이 채우는 구불구불한 화살표 줄
+       - 외부 이미지·JS 없이 100% HTML + CSS + 인라인 SVG 정적 시안
+    ========================================================= */
+    :root {
+      --desk-bg: #ebe4d5;
+      --paper-bg: #f7f3ea;
+      --paper-card: #fffdf8;
+      --paper-recess: #ece5d5;
+      --ink: #2a2c34;
+      --ink-soft: #6f6a60;
+      --line: #ded5c3;
+
+      /* 그림 보드 내부 빈 칸 */
+      --cell-empty: #f3ede0;
+      --cell-empty-line: #e0d6c2;
+      --stencil-bg: #e7dfd0;
+      --stencil-border: #cfc5b1;
+
+      /* 화살표 줄 5색 리소그래프 팔레트 (인접 줄 색상 중복 없음) */
+      --rib-sage: #4e9f7b;
+      --rib-coral: #e85d5a;
+      --rib-mustard: #eaa936;
+      --rib-cobalt: #4c6fd6;
+      --rib-plum: #9c5aa8;
+
+      /* 상태 컬러 */
+      --star-on: #f2b429;
+      --star-off: #dfd7c6;
+      --danger: #e2554a;
+      --hint-bg: #fff4d6;
+      --hint-border: #e5b74c;
+      --ad-bg: #e9e1d0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background-color: var(--desk-bg);
+      background-image: radial-gradient(rgba(42, 44, 52, 0.08) 1px, transparent 1px);
+      background-size: 18px 18px;
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 26px 20px 52px;
+    }
+
+    /* 상단 시안 설명 바 */
+    .mockup-header {
+      max-width: 1920px;
+      margin: 0 auto 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid rgba(42, 44, 52, 0.12);
+    }
+
+    .mockup-header h1 {
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--paper-bg);
+      letter-spacing: 0.04em;
+    }
+
+    .mockup-header p {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .palette-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--paper-card);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* 5개 모바일 화면 쇼케이스 */
+    .showcase-grid {
+      max-width: 1920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(332px, 356px));
+      justify-content: center;
+      gap: 26px;
+    }
+
+    .screen-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .screen-caption {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    /* 모바일 세로 프레임 (평면 2D 카드 감성) */
+    .phone-frame {
+      width: 356px;
+      height: 720px;
+      background-color: var(--paper-bg);
+      background-image: radial-gradient(rgba(42, 44, 52, 0.055) 1px, transparent 1px);
+      background-size: 14px 14px;
+      border-radius: 34px;
+      border: 6px solid var(--ink);
+      box-shadow: 0 18px 36px rgba(42, 44, 52, 0.14);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .screen-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 18px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 하단 광고 예약 슬롯 */
+    .ad-slot {
+      height: 54px;
+      background: var(--ad-bg);
+      border-top: 1.5px dashed #c4ba9f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #847c6c;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    .ad-pill {
+      padding: 2px 6px;
+      border: 1px solid #b5ab94;
+      border-radius: 4px;
+      font-size: 10px;
+    }
+
+    /* 공통 평면 2D 버튼 (종이 절단선 느낌) */
+    .btn {
+      width: 100%;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      user-select: none;
+    }
+
+    .btn-dark {
+      background: var(--ink);
+      color: var(--paper-card);
+      border: 2px solid var(--ink);
+    }
+
+    .btn-paper {
+      background: var(--paper-card);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+    }
+
+    .btn-coral {
+      background: var(--rib-coral);
+      color: #fff;
+      border: 2px solid var(--ink);
+    }
+
+    .btn-hint {
+      background: var(--hint-bg);
+      color: #7c5808;
+      border: 2px solid var(--hint-border);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--paper-card);
+      border: 2px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    /* 공통 상단 바 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .top-title {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .top-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      text-align: center;
+    }
+
+    /* =========================================================
+       ① 시작 화면 (Start Screen)
+    ========================================================= */
+    .start-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--paper-card);
+      border: 1.5px solid var(--line);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    .sound-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--rib-sage);
+    }
+
+    .start-hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .hero-card {
+      width: 214px;
+      height: 214px;
+      background: var(--paper-card);
+      border: 2px solid var(--ink);
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* 종이 도안 스티치 장식 */
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 21px;
+      border: 1.5px dashed var(--line);
+      pointer-events: none;
+    }
+
+    .title-main {
+      font-size: 35px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+
+    .title-main span {
+      color: var(--rib-coral);
+    }
+
+    .title-desc {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--paper-card);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 9px 16px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .v-sep {
+      width: 1.5px;
+      height: 14px;
+      background: var(--line);
+    }
+
+    .start-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-bottom: 4px;
+    }
+
+    /* =========================================================
+       ② 스테이지 선택 화면 (실루엣 / 컬러 컬렉션)
+    ========================================================= */
+    .star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--paper-card);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .collection-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--paper-recess);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin-bottom: 12px;
+    }
+
+    .stage-gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      flex: 1;
+      align-content: start;
+    }
+
+    .stage-tile {
+      border-radius: 16px;
+      padding: 8px 6px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      position: relative;
+      height: 114px;
+    }
+
+    .stage-tile.cleared {
+      background: var(--paper-card);
+      border: 2px solid var(--ink);
+    }
+
+    .stage-tile.current {
+      background: #fff9ec;
+      border: 2.5px solid var(--rib-coral);
+    }
+
+    .stage-tile.locked {
+      background: #ede6d7;
+      border: 1.5px dashed #c8beaa;
+    }
+
+    .stage-no {
+      position: absolute;
+      top: 6px;
+      left: 7px;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-tile.current .stage-no {
+      color: var(--rib-coral);
+    }
+
+    .stage-art {
+      width: 56px;
+      height: 56px;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-name {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .stage-tile.locked .stage-name {
+      color: #9e9686;
+    }
+
+    .mini-stars {
+      display: flex;
+      gap: 2px;
+    }
+
+    .now-badge {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--rib-coral);
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .scroll-hint {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      padding-top: 6px;
+    }
+
+    /* =========================================================
+       ③ & ④ 게임 화면 (딸기 모양 판 + 화살표 줄)
+    ========================================================= */
+    .hud-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+
+    .hud-box {
+      background: var(--paper-card);
+      border: 1.5px solid var(--line);
+      border-radius: 13px;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hud-k {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    .hud-v {
+      font-size: 17px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mistake-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .m-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--paper-recess);
+      border: 2px solid #c9bfab;
+    }
+
+    .m-dot.hit {
+      background: var(--danger);
+      border-color: var(--ink);
+    }
+
+    /* 중앙 그림 모양 퍼즐 판 영역 */
+    .board-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .board-paper-mat {
+      width: 100%;
+      background: var(--paper-card);
+      border: 2px solid var(--line);
+      border-radius: 24px;
+      padding: 14px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* 진행률 얇은 바 (모양 채움/비움 진행도) */
+    .progress-track {
+      width: 82%;
+      height: 6px;
+      background: var(--paper-recess);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--rib-coral);
+      border-radius: 999px;
+    }
+
+    .board-caption {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .game-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      padding-top: 6px;
+    }
+
+    .game-actions .btn {
+      padding: 11px 10px;
+      font-size: 13.5px;
+      border-radius: 13px;
+    }
+
+    /* SVG 화살표 줄 공통 스타일 (완전 평면 2D) */
+    .puzzle-svg {
+      width: 266px;
+      height: 304px;
+      overflow: visible;
+    }
+
+    .grid-cell {
+      fill: var(--cell-empty);
+      stroke: var(--cell-empty-line);
+      stroke-width: 1.5;
+      rx: 7;
+      ry: 7;
+    }
+
+    .grid-cell.leaf-tint {
+      fill: #e9f2ea;
+      stroke: #cfe1d2;
+    }
+
+    .grid-cell.berry-tint {
+      fill: #f9ece9;
+      stroke: #ebd2cc;
+    }
+
+    .ribbon-outline {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 27;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ribbon-body {
+      fill: none;
+      stroke-width: 22;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ribbon-stitch {
+      fill: none;
+      stroke: rgba(255, 253, 248, 0.42);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 4 6;
+    }
+
+    .ribbon-head {
+      stroke: var(--ink);
+      stroke-width: 2.4;
+      stroke-linejoin: round;
+    }
+
+    .tail-dot {
+      fill: rgba(255, 253, 248, 0.78);
+    }
+
+    /* 힌트 강조 테두리 (④ 중간 화면 예시) */
+    .hint-glow {
+      fill: none;
+      stroke: #f2b429;
+      stroke-width: 34;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.45;
+    }
+
+    /* =========================================================
+       ⑤ 클리어 화면 (완성된 딸기 컬러 일러스트 + 별 1~3개)
+    ========================================================= */
+    .clear-screen-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 18px 12px;
+      text-align: center;
+    }
+
+    .clear-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clear-pill {
+      background: var(--rib-sage);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 4px 13px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+    }
+
+    .clear-heading {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .clear-sub {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    /* 완성 그림 액자 카드 */
+    .reveal-frame {
+      width: 242px;
+      height: 246px;
+      background: var(--paper-card);
+      border: 2.5px solid var(--ink);
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      position: relative;
+    }
+
+    .reveal-frame::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 20px;
+      border: 1.5px dashed #e2d8c5;
+      pointer-events: none;
+    }
+
+    .reveal-label {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--rib-coral);
+      background: #fff1ef;
+      border: 1.5px solid #f4c6c2;
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+
+    .clear-stars-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      margin: 4px 0;
+    }
+
+    .star-mid {
+      transform: translateY(-7px);
+    }
+
+    .clear-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: var(--paper-card);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 6px;
+    }
+
+    .stat-card .k {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    .stat-card .v {
+      font-size: 15px;
+      font-weight: 900;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clear-btns {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clear-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .clear-btn-row .btn {
+      padding: 11px 10px;
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 재사용 SVG 심볼 정의 (별·그림 실루엣·컬러 일러스트) -->
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <!-- 별 아이콘 -->
+      <symbol id="icon-star" viewBox="0 0 24 24">
+        <path d="M12 2.2l2.9 6.1 6.7.8-4.9 4.6 1.3 6.6L12 17.1 6 20.3l1.3-6.6L2.4 9.1l6.7-.8z"
+              stroke="#2a2c34" stroke-width="1.7" stroke-linejoin="round" />
+      </symbol>
+
+      <!-- 1. 딸기 컬러 일러스트 (Flat 2D Vector) -->
+      <symbol id="art-strawberry-color" viewBox="0 0 120 120">
+        <!-- 뒤쪽 배경 원 -->
+        <circle cx="60" cy="66" r="46" fill="#fff2ee" />
+        <!-- 꼭지 줄기 -->
+        <path d="M60 12 C60 18 60 22 60 27" stroke="#2a2c34" stroke-width="5" stroke-linecap="round" />
+        <path d="M60 12 C60 18 60 22 60 27" stroke="#4e9f7b" stroke-width="2.5" stroke-linecap="round" />
+        <!-- 딸기 몸통 -->
+        <path d="M60 28 C84 28 97 44 93 67 C89 87 72 104 60 107 C48 104 31 87 27 67 C23 44 36 28 60 28 Z"
+              fill="#e85d5a" stroke="#2a2c34" stroke-width="3.2" stroke-linejoin="round" />
+        <!-- 귀여운 하이라이트 (평면 2D) -->
+        <path d="M38 50 C36 58 37 66 41 73" stroke="#ff9c98" stroke-width="4.5" stroke-linecap="round" fill="none" />
+        <!-- 잎사귀 왕관 -->
+        <path d="M60 24 L74 17 L71 31 L88 27 L77 39 L60 35 L43 39 L32 27 L49 31 L46 17 Z"
+              fill="#4e9f7b" stroke="#2a2c34" stroke-width="2.8" stroke-linejoin="round" />
+        <!-- 딸기 씨앗 (따뜻한 노랑) -->
+        <ellipse cx="48" cy="54" rx="2.4" ry="4" transform="rotate(-12 48 54)" fill="#ffe082" />
+        <ellipse cx="64" cy="50" rx="2.4" ry="4" fill="#ffe082" />
+        <ellipse cx="77" cy="56" rx="2.4" ry="4" transform="rotate(14 77 56)" fill="#ffe082" />
+        <ellipse cx="44" cy="72" rx="2.4" ry="4" transform="rotate(-15 44 72)" fill="#ffe082" />
+        <ellipse cx="60" cy="70" rx="2.4" ry="4" fill="#ffe082" />
+        <ellipse cx="75" cy="73" rx="2.4" ry="4" transform="rotate(14 75 73)" fill="#ffe082" />
+        <ellipse cx="53" cy="87" rx="2.3" ry="3.8" transform="rotate(-10 53 87)" fill="#ffe082" />
+        <ellipse cx="67" cy="88" rx="2.3" ry="3.8" transform="rotate(10 67 88)" fill="#ffe082" />
+        <!-- 귀여운 작은 웃는 표정 -->
+        <circle cx="52" cy="62" r="2.2" fill="#2a2c34" />
+        <circle cx="68" cy="62" r="2.2" fill="#2a2c34" />
+        <path d="M56 64 Q60 68 64 64" fill="none" stroke="#2a2c34" stroke-width="2.2" stroke-linecap="round" />
+      </symbol>
+
+      <!-- 2. 고양이 컬러 일러스트 -->
+      <symbol id="art-cat-color" viewBox="0 0 120 120">
+        <circle cx="60" cy="64" r="46" fill="#fef5e4" />
+        <!-- 귀 + 얼굴 -->
+        <path d="M30 56 L26 24 L50 38 Q60 35 70 38 L94 24 L90 56 C94 78 81 98 60 98 C39 98 26 78 30 56 Z"
+              fill="#f1b450" stroke="#2a2c34" stroke-width="3.2" stroke-linejoin="round" />
+        <!-- 귀 안쪽 -->
+        <polygon points="33,47 32,32 44,40" fill="#f38e86" />
+        <polygon points="87,47 88,32 76,40" fill="#f38e86" />
+        <!-- 이마 줄무늬 -->
+        <path d="M60 37 V47 M53 39 L55 46 M67 39 L65 46" stroke="#c88122" stroke-width="3" stroke-linecap="round" />
+        <!-- 눈·코·입·수염 -->
+        <circle cx="47" cy="62" r="3.4" fill="#2a2c34" />
+        <circle cx="73" cy="62" r="3.4" fill="#2a2c34" />
+        <ellipse cx="40" cy="70" rx="5" ry="3" fill="#f38e86" opacity="0.6" />
+        <ellipse cx="80" cy="70" rx="5" ry="3" fill="#f38e86" opacity="0.6" />
+        <polygon points="56,67 64,67 60,72" fill="#e85d5a" />
+        <path d="M53 75 Q56.5 79 60 74 Q63.5 79 67 75" fill="none" stroke="#2a2c34" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M22 65 L35 67 M21 73 L35 72 M98 65 L85 67 M99 73 L85 72" stroke="#2a2c34" stroke-width="2.2" stroke-linecap="round" />
+      </symbol>
+
+      <!-- 3. 오리 컬러 일러스트 -->
+      <symbol id="art-duck-color" viewBox="0 0 120 120">
+        <circle cx="60" cy="64" r="46" fill="#edf6fb" />
+        <path d="M32 74 C32 58 46 56 54 56 C46 48 47 30 62 28 C76 26 84 36 83 47 C82 55 76 60 76 64 C86 64 93 71 91 81 C89 93 74 98 58 98 C40 98 32 88 32 74 Z"
+              fill="#f3c948" stroke="#2a2c34" stroke-width="3.2" stroke-linejoin="round" />
+        <path d="M82 42 C92 41 97 44 96 49 C95 53 88 53 81 51 Z"
+              fill="#ef7b45" stroke="#2a2c34" stroke-width="2.8" stroke-linejoin="round" />
+        <path d="M51 74 C59 72 68 76 67 84 C61 87 52 84 51 74 Z"
+              fill="#e3b129" stroke="#2a2c34" stroke-width="2.2" />
+        <circle cx="69" cy="41" r="3" fill="#2a2c34" />
+      </symbol>
+
+      <!-- 4. 튤립 컬러 일러스트 -->
+      <symbol id="art-tulip-color" viewBox="0 0 120 120">
+        <circle cx="60" cy="64" r="46" fill="#f7eef8" />
+        <path d="M60 66 V102" stroke="#4e9f7b" stroke-width="6" stroke-linecap="round" />
+        <path d="M60 94 C44 92 34 80 37 68 C47 71 56 80 60 94 Z" fill="#4e9f7b" stroke="#2a2c34" stroke-width="2.8" stroke-linejoin="round" />
+        <path d="M60 94 C76 92 86 80 83 68 C73 71 64 80 60 94 Z" fill="#4e9f7b" stroke="#2a2c34" stroke-width="2.8" stroke-linejoin="round" />
+        <path d="M36 46 C36 28 45 24 51 35 L60 22 L69 35 C75 24 84 28 84 46 C84 63 73 72 60 72 C47 72 36 63 36 46 Z"
+              fill="#e66b8c" stroke="#2a2c34" stroke-width="3.2" stroke-linejoin="round" />
+      </symbol>
+
+      <!-- 실루엣들 (미클리어 스테이지용) -->
+      <symbol id="sil-whale" viewBox="0 0 120 120">
+        <path d="M22 68 C22 46 42 38 64 42 C78 44 85 52 88 60 C95 57 101 49 104 42 C107 52 103 63 95 69 C103 73 107 80 105 87 C97 84 91 78 86 74 C76 86 58 90 42 88 C28 86 22 78 22 68 Z" fill="currentColor" />
+        <path d="M54 34 C54 24 46 20 42 24 M54 34 C54 24 62 20 66 24" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none" />
+      </symbol>
+
+      <symbol id="sil-mushroom" viewBox="0 0 120 120">
+        <path d="M24 62 C24 36 40 24 60 24 C80 24 96 36 96 62 Z" fill="currentColor" />
+        <path d="M46 62 H74 V92 C74 98 69 101 60 101 C51 101 46 98 46 92 Z" fill="currentColor" />
+      </symbol>
+
+      <symbol id="sil-cloud" viewBox="0 0 120 120">
+        <path d="M34 84 C23 84 16 76 16 66 C16 57 23 50 32 49 C35 35 47 26 61 26 C77 26 89 37 90 52 C98 53 104 60 104 68 C104 77 97 84 87 84 Z" fill="currentColor" />
+      </symbol>
+
+      <symbol id="sil-heart" viewBox="0 0 120 120">
+        <path d="M60 98 C56 95 22 72 22 48 C22 33 34 24 46 24 C53 24 57 28 60 33 C63 28 67 24 74 24 C86 24 98 33 98 48 C98 72 64 95 60 98 Z" fill="currentColor" />
+      </symbol>
+
+      <symbol id="sil-apple" viewBox="0 0 120 120">
+        <path d="M60 35 C76 28 94 38 94 62 C94 84 78 100 66 99 C62 98 61 96 60 96 C59 96 58 98 54 99 C42 100 26 84 26 62 C26 38 44 28 60 35 Z" fill="currentColor" />
+        <path d="M60 33 C62 22 72 17 79 20 C76 28 69 33 60 33 Z" fill="currentColor" />
+      </symbol>
+
+      <symbol id="sil-star" viewBox="0 0 120 120">
+        <path d="M60 18 L73 45 L103 49 L81 70 L86 99 L60 85 L34 99 L39 70 L17 49 L47 45 Z" fill="currentColor" />
+      </symbol>
+
+      <symbol id="sil-butterfly" viewBox="0 0 120 120">
+        <path d="M58 54 C48 30 22 24 20 44 C18 58 32 64 46 64 C32 68 24 80 32 90 C42 100 54 88 58 72 Z" fill="currentColor" />
+        <path d="M62 54 C72 30 98 24 100 44 C102 58 88 64 74 64 C88 68 96 80 88 90 C78 100 66 88 62 72 Z" fill="currentColor" />
+        <rect x="56" y="40" width="8" height="44" rx="4" fill="currentColor" />
+      </symbol>
+
+      <symbol id="sil-rabbit" viewBox="0 0 120 120">
+        <ellipse cx="45" cy="34" rx="9" ry="22" transform="rotate(-10 45 34)" fill="currentColor" />
+        <ellipse cx="75" cy="34" rx="9" ry="22" transform="rotate(10 75 34)" fill="currentColor" />
+        <circle cx="60" cy="70" r="30" fill="currentColor" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- 시안 안내 헤더 -->
+  <header class="mockup-header">
+    <div>
+      <h1>
+        화살표 빼기
+        <span class="badge-tag">FLAT 2D MOCKUP · V2</span>
+      </h1>
+      <p>컨셉: 평면 2D 페이퍼-컷 그림판(딸기·고양이 등) + 구불구불 이어진 화살표 줄 퍼즐 (외부 이미지·JS 없음)</p>
+    </div>
+    <div class="palette-row">
+      <span class="swatch-chip"><span class="swatch-dot" style="background: var(--rib-sage)"></span>세이지</span>
+      <span class="swatch-chip"><span class="swatch-dot" style="background: var(--rib-coral)"></span>코랄</span>
+      <span class="swatch-chip"><span class="swatch-dot" style="background: var(--rib-mustard)"></span>머스타드</span>
+      <span class="swatch-chip"><span class="swatch-dot" style="background: var(--rib-cobalt)"></span>코발트</span>
+      <span class="swatch-chip"><span class="swatch-dot" style="background: var(--rib-plum)"></span>플럼</span>
+    </div>
+  </header>
+
+  <!-- 5개 화면 정적 시안 -->
+  <main class="showcase-grid">
+
+    <!-- =========================================================
+         ① 시작 화면
+    ========================================================= -->
+    <section class="screen-col">
+      <div class="screen-caption">① 시작 화면</div>
+      <div class="phone-frame">
+        <div class="screen-body">
+          <div class="start-header">
+            <span class="chip">FLAT 2D · 20 그림</span>
+            <span class="chip"><span class="sound-dot"></span>소리 켜짐</span>
+          </div>
+
+          <div class="start-hero">
+            <!-- 독창적인 시작 엠블럼: 딸기 실루엣에서 화살표 줄 하나가 빠져나가는 평면 2D 일러스트 -->
+            <div class="hero-card">
+              <svg viewBox="0 0 180 180" width="176" height="176" style="overflow:visible;">
+                <!-- 딸기 페이퍼 도안 실루엣 -->
+                <path d="M90 36 C122 36 140 58 134 89 C129 116 106 139 90 143 C74 139 51 116 46 89 C40 58 58 36 90 36 Z"
+                      fill="#f4ede0" stroke="#cfc5b1" stroke-width="2.5" stroke-dasharray="5 4" />
+                <path d="M90 32 L106 24 L103 39 L122 35 L110 47 L90 43 L70 47 L58 35 L77 39 L74 24 Z"
+                      fill="#dfeadf" stroke="#b9cfb9" stroke-width="2" stroke-linejoin="round" />
+
+                <!-- 안에 구불구불 감긴 줄 1 (코랄) -->
+                <path d="M74 114 L74 88 L108 88" fill="none" stroke="#2a2c34" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M74 114 L74 88 L108 88" fill="none" stroke="#e85d5a" stroke-width="14.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M74 114 L74 88 L104 88" fill="none" stroke="rgba(255,253,248,0.45)" stroke-width="1.8" stroke-dasharray="3 5" stroke-linecap="round" />
+                <polygon points="122,88 106,78 106,98" fill="#e85d5a" stroke="#2a2c34" stroke-width="2.2" stroke-linejoin="round" />
+
+                <!-- 안에 구불구불 감긴 줄 2 (머스타드) -->
+                <path d="M108 114 L92 114 L92 126" fill="none" stroke="#2a2c34" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M108 114 L92 114 L92 126" fill="none" stroke="#eaa936" stroke-width="14.5" stroke-linecap="round" stroke-linejoin="round" />
+                <polygon points="92,139 82,123 102,123" fill="#eaa936" stroke="#2a2c34" stroke-width="2.2" stroke-linejoin="round" />
+
+                <!-- 오른쪽 위로 쭉 빠져나가는 줄 3 (세이지) -->
+                <path d="M68 62 L134 62" fill="none" stroke="#2a2c34" stroke-width="19" stroke-linecap="round" />
+                <path d="M68 62 L134 62" fill="none" stroke="#4e9f7b" stroke-width="14.5" stroke-linecap="round" />
+                <path d="M68 62 L130 62" fill="none" stroke="rgba(255,253,248,0.45)" stroke-width="1.8" stroke-dasharray="3 5" stroke-linecap="round" />
+                <polygon points="149,62 132,52 132,72" fill="#4e9f7b" stroke="#2a2c34" stroke-width="2.2" stroke-linejoin="round" />
+                <!-- 이동 속도선 -->
+                <line x1="156" y1="56" x2="168" y2="56" stroke="#4e9f7b" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="158" y1="62" x2="173" y2="62" stroke="#4e9f7b" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="156" y1="68" x2="167" y2="68" stroke="#4e9f7b" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <div>
+              <h2 class="title-main">화살표 <span>빼기</span></h2>
+              <p class="title-desc">그림 속에 얽힌 화살표 줄을 모두 빼내<br />숨겨진 컬러 일러스트를 완성하세요</p>
+            </div>
+
+            <div class="progress-pill">
+              <span>완성 그림 <strong>4 / 20</strong></span>
+              <span class="v-sep"></span>
+              <span>총 별 <strong>★ 11</strong></span>
+            </div>
+          </div>
+
+          <div class="start-btns">
+            <div class="btn btn-dark">이어서 하기 · STAGE 5</div>
+            <div class="btn btn-paper">그림 도감 (스테이지 선택)</div>
+          </div>
+        </div>
+
+        <div class="ad-slot">
+          <span class="ad-pill">AD</span>
+          하단 광고 배너 영역 (320×50)
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ② 스테이지 선택 화면 (실루엣 vs 컬러 완성 그림)
+    ========================================================= -->
+    <section class="screen-col">
+      <div class="screen-caption">② 스테이지 선택 (클리어=컬러 / 미완성=실루엣)</div>
+      <div class="phone-frame">
+        <div class="screen-body">
+          <div class="top-bar">
+            <div class="icon-btn">←</div>
+            <div class="top-title">그림 도감</div>
+            <div class="star-pill">
+              <svg width="14" height="14"><use href="#icon-star" fill="#f2b429" /></svg>
+              11 / 60
+            </div>
+          </div>
+
+          <div class="collection-banner">
+            <span>완성한 그림은 컬러로 열려요</span>
+            <span>4 / 20</span>
+          </div>
+
+          <div class="stage-gallery">
+            <!-- 1~4: 클리어한 스테이지 (컬러 그림 + 별) -->
+            <div class="stage-tile cleared">
+              <span class="stage-no">01</span>
+              <div class="stage-art"><svg width="54" height="54"><use href="#art-strawberry-color" /></svg></div>
+              <span class="stage-name">딸기</span>
+              <div class="mini-stars">
+                <svg width="11" height="11"><use href="#icon-star" fill="#f2b429" /></svg>
+                <svg width="11" height="11"><use href="#icon-star" fill="#f2b429" /></svg>
+                <svg width="11" height="11"><use href="#icon-star" fill="#f2b429" /></svg>
+              </div>
+            </div>
+
+            <div class="stage-tile cleared">
+              <span class="stage-no">02</span>
+              <div class="stage-art"><svg width="54" height="54"><use href="#art-cat-color" /></svg></div>
+              <span class="stage-name">고양이</span>
+              <div class="mini-stars">
+                <svg width="11" height="11"><use href="#icon-star" fill="#f2b429" /></svg>
+                <svg width="11" height="11"><use href="#icon-star" fill="#f2b429" /></svg>
+                <svg width="11" height="11"><use href="#icon-star" fill="#f2b429" /></svg>
+              </div>
+            </div>
+
+            <div class="stage-tile cleared">
+              <span class="stage-no">03</span>
+              <div class="stage-art"><svg width="54" height="54"><use href="#art-duck-color" /></svg></div>
+              <span class="stage-name">오리</span>
+              <div class="mini-stars">
+                <svg width="11" height="11"><use href="#icon-star" fill="#f2b429" /></svg>
+                <svg width="11" height="11"><use href="#icon-star" fill="#f2b429" /></svg>
+                <svg width="11" height="11"><use href="#icon-star" fill="#dfd7c6" /></svg>
+              </div>
+            </div>
+
+            <div class="stage-tile cleared">
+              <span class="stage-no">04</span>
+              <div class="stage-art"><svg width="54" height="54"><use href="#art-tulip-color" /></svg></div>
+              <span class="stage-name">튤립</span>
+              <div class="mini-stars">
+                <svg width="11" height="11"><use href="#icon-star" fill="#f2b429" /></svg>
+                <svg width="11" height="11"><use href="#icon-star" fill="#f2b429" /></svg>
+                <svg width="11" height="11"><use href="#icon-star" fill="#f2b429" /></svg>
+              </div>
+            </div>
+
+            <!-- 5: 현재 도전 가능한 스테이지 (진한 실루엣 + PLAY) -->
+            <div class="stage-tile current">
+              <span class="stage-no">05</span>
+              <div class="stage-art" style="color:#464a56;"><svg width="54" height="54"><use href="#sil-whale" /></svg></div>
+              <span class="now-badge">PLAY</span>
+            </div>
+
+            <!-- 6~12: 아직 안 깬 스테이지 (연한 실루엣) -->
+            <div class="stage-tile locked">
+              <span class="stage-no">06</span>
+              <div class="stage-art" style="color:#b8af9d;"><svg width="52" height="52"><use href="#sil-mushroom" /></svg></div>
+              <span class="stage-name">???</span>
+            </div>
+
+            <div class="stage-tile locked">
+              <span class="stage-no">07</span>
+              <div class="stage-art" style="color:#b8af9d;"><svg width="52" height="52"><use href="#sil-cloud" /></svg></div>
+              <span class="stage-name">???</span>
+            </div>
+
+            <div class="stage-tile locked">
+              <span class="stage-no">08</span>
+              <div class="stage-art" style="color:#b8af9d;"><svg width="52" height="52"><use href="#sil-heart" /></svg></div>
+              <span class="stage-name">???</span>
+            </div>
+
+            <div class="stage-tile locked">
+              <span class="stage-no">09</span>
+              <div class="stage-art" style="color:#b8af9d;"><svg width="52" height="52"><use href="#sil-apple" /></svg></div>
+              <span class="stage-name">???</span>
+            </div>
+
+            <div class="stage-tile locked">
+              <span class="stage-no">10</span>
+              <div class="stage-art" style="color:#b8af9d;"><svg width="52" height="52"><use href="#sil-star" /></svg></div>
+              <span class="stage-name">???</span>
+            </div>
+
+            <div class="stage-tile locked">
+              <span class="stage-no">11</span>
+              <div class="stage-art" style="color:#b8af9d;"><svg width="52" height="52"><use href="#sil-butterfly" /></svg></div>
+              <span class="stage-name">???</span>
+            </div>
+
+            <div class="stage-tile locked">
+              <span class="stage-no">12</span>
+              <div class="stage-art" style="color:#b8af9d;"><svg width="52" height="52"><use href="#sil-rabbit" /></svg></div>
+              <span class="stage-name">???</span>
+            </div>
+          </div>
+
+          <div class="scroll-hint">↓ 스크롤하여 STAGE 13 ~ 20 보기</div>
+        </div>
+
+        <div class="ad-slot">
+          <span class="ad-pill">AD</span>
+          하단 광고 배너 영역 (320×50)
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ③ 게임 화면 — 딸기 모양 판 (화살표 줄 10개 꽉 찬 상태)
+    ========================================================= -->
+    <section class="screen-col">
+      <div class="screen-caption">③ 게임 화면 (딸기 판 · 시작 상태)</div>
+      <div class="phone-frame">
+        <div class="screen-body">
+          <div class="top-bar">
+            <div class="icon-btn">≡</div>
+            <div>
+              <div class="top-title" style="text-align:center;">STAGE 01 · 딸기</div>
+              <div class="top-sub">모든 화살표 줄을 밖으로 빼내세요</div>
+            </div>
+            <div class="icon-btn">♪</div>
+          </div>
+
+          <div class="hud-row">
+            <div class="hud-box">
+              <span class="hud-k">남은 줄</span>
+              <span class="hud-v">10 / 10</span>
+            </div>
+            <div class="hud-box">
+              <span class="hud-k">실수</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <div class="mistake-dots">
+                  <span class="m-dot"></span>
+                  <span class="m-dot"></span>
+                  <span class="m-dot"></span>
+                </div>
+                <span class="hud-v" style="font-size:14.5px;">0/3</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="board-area">
+            <div class="board-paper-mat">
+              <!-- 딸기 모양 36칸(7×8) 평면 2D 보드 + 10개 화살표 줄 빈틈없이 채움 -->
+              <svg class="puzzle-svg" viewBox="0 0 280 320">
+                <!-- 딸기 꼭지 장식 (판 위쪽 작은 실루엣 힌트) -->
+                <path d="M140 -10 L140 2" stroke="#4e9f7b" stroke-width="4" stroke-linecap="round" />
+
+                <!-- 딸기 실루엣 36개 칸 바탕 -->
+                <!-- Row 0 (잎 3칸) -->
+                <rect class="grid-cell leaf-tint" x="82"  y="2"   width="36" height="36" />
+                <rect class="grid-cell leaf-tint" x="122" y="2"   width="36" height="36" />
+                <rect class="grid-cell leaf-tint" x="162" y="2"   width="36" height="36" />
+                <!-- Row 1 (5칸) -->
+                <rect class="grid-cell leaf-tint" x="42"  y="42"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="82"  y="42"  width="36" height="36" />
+                <rect class="grid-cell leaf-tint" x="122" y="42"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="162" y="42"  width="36" height="36" />
+                <rect class="grid-cell leaf-tint" x="202" y="42"  width="36" height="36" />
+                <!-- Row 2 (7칸) -->
+                <rect class="grid-cell berry-tint" x="2"   y="82"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="42"  y="82"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="82"  y="82"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="122" y="82"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="162" y="82"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="202" y="82"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="242" y="82"  width="36" height="36" />
+                <!-- Row 3 (7칸) -->
+                <rect class="grid-cell berry-tint" x="2"   y="122" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="42"  y="122" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="82"  y="122" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="122" y="122" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="162" y="122" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="202" y="122" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="242" y="122" width="36" height="36" />
+                <!-- Row 4 (5칸) -->
+                <rect class="grid-cell berry-tint" x="42"  y="162" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="82"  y="162" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="122" y="162" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="162" y="162" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="202" y="162" width="36" height="36" />
+                <!-- Row 5 (5칸) -->
+                <rect class="grid-cell berry-tint" x="42"  y="202" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="82"  y="202" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="122" y="202" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="162" y="202" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="202" y="202" width="36" height="36" />
+                <!-- Row 6 (3칸) -->
+                <rect class="grid-cell berry-tint" x="82"  y="242" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="122" y="242" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="162" y="242" width="36" height="36" />
+                <!-- Row 7 (1칸) -->
+                <rect class="grid-cell berry-tint" x="122" y="282" width="36" height="36" />
+
+                <!-- ===== 10개 화살표 줄 (빈틈없이 36칸 전체 채움) ===== -->
+                <!-- R1 (세이지 · 4칸 · 오른쪽 탈출) -->
+                <g>
+                  <path class="ribbon-outline" d="M 100 60 L 100 20 L 140 20 L 178 20" />
+                  <path class="ribbon-body" stroke="#4e9f7b" d="M 100 60 L 100 20 L 140 20 L 178 20" />
+                  <path class="ribbon-stitch" d="M 100 60 L 100 20 L 140 20 L 174 20" />
+                  <circle class="tail-dot" cx="100" cy="60" r="3.5" />
+                  <polygon class="ribbon-head" fill="#4e9f7b" points="195,20 176,7 176,33" />
+                </g>
+
+                <!-- R2 (코발트 · 3칸 · 왼쪽 탈출) -->
+                <g>
+                  <path class="ribbon-outline" d="M 60 60 L 60 100 L 22 100" />
+                  <path class="ribbon-body" stroke="#4c6fd6" d="M 60 60 L 60 100 L 22 100" />
+                  <path class="ribbon-stitch" d="M 60 60 L 60 100 L 26 100" />
+                  <circle class="tail-dot" cx="60" cy="60" r="3.5" />
+                  <polygon class="ribbon-head" fill="#4c6fd6" points="5,100 24,87 24,113" />
+                </g>
+
+                <!-- R3 (머스타드 · 4칸 · 왼쪽 — R1/R2에 막힘) -->
+                <g>
+                  <path class="ribbon-outline" d="M 220 100 L 220 60 L 180 60 L 142 60" />
+                  <path class="ribbon-body" stroke="#eaa936" d="M 220 100 L 220 60 L 180 60 L 142 60" />
+                  <path class="ribbon-stitch" d="M 220 100 L 220 60 L 180 60 L 146 60" />
+                  <circle class="tail-dot" cx="220" cy="100" r="3.5" />
+                  <polygon class="ribbon-head" fill="#eaa936" points="125,60 144,47 144,73" />
+                </g>
+
+                <!-- R4 (코랄 · 3칸 · 위 탈출) -->
+                <g>
+                  <path class="ribbon-outline" d="M 220 140 L 260 140 L 260 102" />
+                  <path class="ribbon-body" stroke="#e85d5a" d="M 220 140 L 260 140 L 260 102" />
+                  <path class="ribbon-stitch" d="M 220 140 L 260 140 L 260 106" />
+                  <circle class="tail-dot" cx="220" cy="140" r="3.5" />
+                  <polygon class="ribbon-head" fill="#e85d5a" points="260,85 247,104 273,104" />
+                </g>
+
+                <!-- R5 (플럼 · 4칸 · 위 — R1에 막힘) -->
+                <g>
+                  <path class="ribbon-outline" d="M 20 140 L 60 140 L 100 140 L 100 102" />
+                  <path class="ribbon-body" stroke="#9c5aa8" d="M 20 140 L 60 140 L 100 140 L 100 102" />
+                  <path class="ribbon-stitch" d="M 20 140 L 60 140 L 100 140 L 100 106" />
+                  <circle class="tail-dot" cx="20" cy="140" r="3.5" />
+                  <polygon class="ribbon-head" fill="#9c5aa8" points="100,85 87,104 113,104" />
+                </g>
+
+                <!-- R6 (세이지 · 4칸 · 아래 — R8/R9에 막힘) -->
+                <g>
+                  <path class="ribbon-outline" d="M 140 140 L 140 100 L 180 100 L 180 138" />
+                  <path class="ribbon-body" stroke="#4e9f7b" d="M 140 140 L 140 100 L 180 100 L 180 138" />
+                  <path class="ribbon-stitch" d="M 140 140 L 140 100 L 180 100 L 180 134" />
+                  <circle class="tail-dot" cx="140" cy="140" r="3.5" />
+                  <polygon class="ribbon-head" fill="#4e9f7b" points="180,155 167,136 193,136" />
+                </g>
+
+                <!-- R7 (코랄 · 4칸 · 위 — R5/R2에 막힘) -->
+                <g>
+                  <path class="ribbon-outline" d="M 100 180 L 100 220 L 60 220 L 60 182" />
+                  <path class="ribbon-body" stroke="#e85d5a" d="M 100 180 L 100 220 L 60 220 L 60 182" />
+                  <path class="ribbon-stitch" d="M 100 180 L 100 220 L 60 220 L 60 186" />
+                  <circle class="tail-dot" cx="100" cy="180" r="3.5" />
+                  <polygon class="ribbon-head" fill="#e85d5a" points="60,165 47,184 73,184" />
+                </g>
+
+                <!-- R8 (코발트 · 3칸 · 아래 탈출) -->
+                <g>
+                  <path class="ribbon-outline" d="M 180 180 L 220 180 L 220 218" />
+                  <path class="ribbon-body" stroke="#4c6fd6" d="M 180 180 L 220 180 L 220 218" />
+                  <path class="ribbon-stitch" d="M 180 180 L 220 180 L 220 214" />
+                  <circle class="tail-dot" cx="180" cy="180" r="3.5" />
+                  <polygon class="ribbon-head" fill="#4c6fd6" points="220,235 207,216 233,216" />
+                </g>
+
+                <!-- R9 (머스타드 · 4칸 · 아래 탈출) -->
+                <g>
+                  <path class="ribbon-outline" d="M 140 180 L 140 220 L 180 220 L 180 258" />
+                  <path class="ribbon-body" stroke="#eaa936" d="M 140 180 L 140 220 L 180 220 L 180 258" />
+                  <path class="ribbon-stitch" d="M 140 180 L 140 220 L 180 220 L 180 254" />
+                  <circle class="tail-dot" cx="140" cy="180" r="3.5" />
+                  <polygon class="ribbon-head" fill="#eaa936" points="180,275 167,256 193,256" />
+                </g>
+
+                <!-- R10 (플럼 · 3칸 · 아래 탈출) -->
+                <g>
+                  <path class="ribbon-outline" d="M 100 260 L 140 260 L 140 298" />
+                  <path class="ribbon-body" stroke="#9c5aa8" d="M 100 260 L 140 260 L 140 298" />
+                  <path class="ribbon-stitch" d="M 100 260 L 140 260 L 140 294" />
+                  <circle class="tail-dot" cx="100" cy="260" r="3.5" />
+                  <polygon class="ribbon-head" fill="#9c5aa8" points="140,315 127,296 153,296" />
+                </g>
+              </svg>
+
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="board-caption">머리 앞이 트인 줄을 누르면 꼬리까지 쭉 빠져나가요</div>
+          </div>
+
+          <div class="game-actions">
+            <div class="btn btn-paper">↻ 다시 하기</div>
+            <div class="btn btn-hint">💡 힌트 (3)</div>
+          </div>
+        </div>
+
+        <div class="ad-slot">
+          <span class="ad-pill">AD</span>
+          하단 광고 배너 영역 (320×50)
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ④ 게임 화면 — 중간 상태 (줄 절반 제거 → 모양이 비어 가는 모습)
+    ========================================================= -->
+    <section class="screen-col">
+      <div class="screen-caption">④ 게임 화면 (절반 진행 · 모양 비워짐)</div>
+      <div class="phone-frame">
+        <div class="screen-body">
+          <div class="top-bar">
+            <div class="icon-btn">≡</div>
+            <div>
+              <div class="top-title" style="text-align:center;">STAGE 01 · 딸기</div>
+              <div class="top-sub">절반 완료! 5줄만 더 빼내세요</div>
+            </div>
+            <div class="icon-btn">♪</div>
+          </div>
+
+          <div class="hud-row">
+            <div class="hud-box">
+              <span class="hud-k">남은 줄</span>
+              <span class="hud-v" style="color:var(--rib-coral);">5 / 10</span>
+            </div>
+            <div class="hud-box">
+              <span class="hud-k">실수</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <div class="mistake-dots">
+                  <span class="m-dot hit"></span>
+                  <span class="m-dot"></span>
+                  <span class="m-dot"></span>
+                </div>
+                <span class="hud-v" style="font-size:14.5px;">1/3</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="board-area">
+            <div class="board-paper-mat">
+              <!-- 동일한 딸기 36칸 보드: R1, R2, R4, R8, R10이 빠져나가 빈 칸이 드러남 -->
+              <svg class="puzzle-svg" viewBox="0 0 280 320">
+                <path d="M140 -10 L140 2" stroke="#4e9f7b" stroke-width="4" stroke-linecap="round" />
+
+                <!-- 딸기 실루엣 36칸 바탕 (비워진 칸들이 선명하게 보임) -->
+                <rect class="grid-cell leaf-tint" x="82"  y="2"   width="36" height="36" />
+                <rect class="grid-cell leaf-tint" x="122" y="2"   width="36" height="36" />
+                <rect class="grid-cell leaf-tint" x="162" y="2"   width="36" height="36" />
+
+                <rect class="grid-cell leaf-tint" x="42"  y="42"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="82"  y="42"  width="36" height="36" />
+                <rect class="grid-cell leaf-tint" x="122" y="42"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="162" y="42"  width="36" height="36" />
+                <rect class="grid-cell leaf-tint" x="202" y="42"  width="36" height="36" />
+
+                <rect class="grid-cell berry-tint" x="2"   y="82"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="42"  y="82"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="82"  y="82"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="122" y="82"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="162" y="82"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="202" y="82"  width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="242" y="82"  width="36" height="36" />
+
+                <rect class="grid-cell berry-tint" x="2"   y="122" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="42"  y="122" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="82"  y="122" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="122" y="122" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="162" y="122" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="202" y="122" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="242" y="122" width="36" height="36" />
+
+                <rect class="grid-cell berry-tint" x="42"  y="162" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="82"  y="162" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="122" y="162" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="162" y="162" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="202" y="162" width="36" height="36" />
+
+                <rect class="grid-cell berry-tint" x="42"  y="202" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="82"  y="202" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="122" y="202" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="162" y="202" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="202" y="202" width="36" height="36" />
+
+                <rect class="grid-cell berry-tint" x="82"  y="242" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="122" y="242" width="36" height="36" />
+                <rect class="grid-cell berry-tint" x="162" y="242" width="36" height="36" />
+
+                <rect class="grid-cell berry-tint" x="122" y="282" width="36" height="36" />
+
+                <!-- 비워진 칸 중앙 미세 점 (빈 자리 구분) -->
+                <g fill="#d5c9b4">
+                  <circle cx="100" cy="20" r="2.2" /><circle cx="140" cy="20" r="2.2" /><circle cx="180" cy="20" r="2.2" />
+                  <circle cx="60" cy="60" r="2.2" /><circle cx="100" cy="60" r="2.2" />
+                  <circle cx="20" cy="100" r="2.2" /><circle cx="60" cy="100" r="2.2" /><circle cx="260" cy="100" r="2.2" />
+                  <circle cx="220" cy="140" r="2.2" /><circle cx="260" cy="140" r="2.2" />
+                  <circle cx="180" cy="180" r="2.2" /><circle cx="220" cy="180" r="2.2" /><circle cx="220" cy="220" r="2.2" />
+                  <circle cx="100" cy="260" r="2.2" /><circle cx="140" cy="260" r="2.2" /><circle cx="140" cy="300" r="2.2" />
+                </g>
+
+                <!-- ===== 남은 5개 줄 (R3, R5, R6, R7, R9) ===== -->
+                <!-- R3 (머스타드 · 이제 왼쪽이 뚫림!) -->
+                <g>
+                  <path class="ribbon-outline" d="M 220 100 L 220 60 L 180 60 L 142 60" />
+                  <path class="ribbon-body" stroke="#eaa936" d="M 220 100 L 220 60 L 180 60 L 142 60" />
+                  <path class="ribbon-stitch" d="M 220 100 L 220 60 L 180 60 L 146 60" />
+                  <circle class="tail-dot" cx="220" cy="100" r="3.5" />
+                  <polygon class="ribbon-head" fill="#eaa936" points="125,60 144,47 144,73" />
+                </g>
+
+                <!-- R5 (플럼 · 힌트 강조 예시: 위쪽이 뚫려서 탈출 가능!) -->
+                <g>
+                  <path class="hint-glow" d="M 20 140 L 60 140 L 100 140 L 100 102" />
+                  <path class="ribbon-outline" d="M 20 140 L 60 140 L 100 140 L 100 102" />
+                  <path class="ribbon-body" stroke="#9c5aa8" d="M 20 140 L 60 140 L 100 140 L 100 102" />
+                  <path class="ribbon-stitch" d="M 20 140 L 60 140 L 100 140 L 100 106" />
+                  <circle class="tail-dot" cx="20" cy="140" r="3.5" />
+                  <polygon class="ribbon-head" fill="#9c5aa8" points="100,85 87,104 113,104" />
+                  <!-- 위쪽 탈출 가이드 점선 -->
+                  <line x1="100" y1="76" x2="100" y2="12" stroke="#f2b429" stroke-width="2.5" stroke-dasharray="4 5" stroke-linecap="round" />
+                </g>
+
+                <!-- R6 (세이지 · 아직 R9에 막혀 있음) -->
+                <g>
+                  <path class="ribbon-outline" d="M 140 140 L 140 100 L 180 100 L 180 138" />
+                  <path class="ribbon-body" stroke="#4e9f7b" d="M 140 140 L 140 100 L 180 100 L 180 138" />
+                  <path class="ribbon-stitch" d="M 140 140 L 140 100 L 180 100 L 180 134" />
+                  <circle class="tail-dot" cx="140" cy="140" r="3.5" />
+                  <polygon class="ribbon-head" fill="#4e9f7b" points="180,155 167,136 193,136" />
+                </g>
+
+                <!-- R7 (코랄 · 아직 R5에 막혀 있음) -->
+                <g>
+                  <path class="ribbon-outline" d="M 100 180 L 100 220 L 60 220 L 60 182" />
+                  <path class="ribbon-body" stroke="#e85d5a" d="M 100 180 L 100 220 L 60 220 L 60 182" />
+                  <path class="ribbon-stitch" d="M 100 180 L 100 220 L 60 220 L 60 186" />
+                  <circle class="tail-dot" cx="100" cy="180" r="3.5" />
+                  <polygon class="ribbon-head" fill="#e85d5a" points="60,165 47,184 73,184" />
+                </g>
+
+                <!-- R9 (머스타드 · 아래쪽 탈출 가능) -->
+                <g>
+                  <path class="ribbon-outline" d="M 140 180 L 140 220 L 180 220 L 180 258" />
+                  <path class="ribbon-body" stroke="#eaa936" d="M 140 180 L 140 220 L 180 220 L 180 258" />
+                  <path class="ribbon-stitch" d="M 140 180 L 140 220 L 180 220 L 180 254" />
+                  <circle class="tail-dot" cx="140" cy="180" r="3.5" />
+                  <polygon class="ribbon-head" fill="#eaa936" points="180,275 167,256 193,256" />
+                </g>
+              </svg>
+
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 50%;"></div>
+              </div>
+            </div>
+
+            <div class="board-caption">💡 힌트 사용 시 빠져나갈 수 있는 줄을 알려줘요</div>
+          </div>
+
+          <div class="game-actions">
+            <div class="btn btn-paper">↻ 다시 하기</div>
+            <div class="btn btn-hint">💡 힌트 (2)</div>
+          </div>
+        </div>
+
+        <div class="ad-slot">
+          <span class="ad-pill">AD</span>
+          하단 광고 배너 영역 (320×50)
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ⑤ 클리어 화면 (완성된 컬러 딸기 그림 + 별 1~3개)
+    ========================================================= -->
+    <section class="screen-col">
+      <div class="screen-caption">⑤ 클리어 화면 (컬러 그림 완성)</div>
+      <div class="phone-frame">
+        <div class="clear-screen-body">
+          <div class="clear-top">
+            <span class="clear-pill">STAGE 01 CLEAR!</span>
+            <h3 class="clear-heading">딸기 그림 완성!</h3>
+            <p class="clear-sub">도감에 컬러 일러스트가 등록되었어요</p>
+          </div>
+
+          <!-- 완성된 컬러 딸기 일러스트 카드 -->
+          <div class="reveal-frame">
+            <!-- 평면 2D 종이 꽃가루 장식 -->
+            <svg viewBox="0 0 220 200" width="212" height="192">
+              <circle cx="28" cy="36" r="5" fill="#eaa936" />
+              <rect x="182" y="28" width="9" height="9" rx="2" transform="rotate(20 186 32)" fill="#4e9f7b" />
+              <circle cx="192" cy="148" r="4.5" fill="#4c6fd6" />
+              <rect x="24" y="150" width="8" height="8" rx="2" transform="rotate(-18 28 154)" fill="#e85d5a" />
+              <path d="M188 86 L196 82 L192 92 Z" fill="#9c5aa8" />
+              <path d="M26 94 L35 90 L31 100 Z" fill="#eaa936" />
+              <!-- 컬러 딸기 일러스트 -->
+              <use href="#art-strawberry-color" x="35" y="24" width="150" height="150" />
+            </svg>
+            <span class="reveal-label">NO.01 · 새콤달콤 딸기</span>
+          </div>
+
+          <!-- 별 1~3개 -->
+          <div class="clear-stars-row">
+            <svg width="36" height="36"><use href="#icon-star" fill="#f2b429" /></svg>
+            <svg width="44" height="44" class="star-mid"><use href="#icon-star" fill="#f2b429" /></svg>
+            <svg width="36" height="36"><use href="#icon-star" fill="#f2b429" /></svg>
+          </div>
+
+          <div class="clear-stats">
+            <div class="stat-card">
+              <div class="k">실수</div>
+              <div class="v">0회</div>
+            </div>
+            <div class="stat-card">
+              <div class="k">클리어 시간</div>
+              <div class="v">19초</div>
+            </div>
+            <div class="stat-card">
+              <div class="k">최고 기록</div>
+              <div class="v">★ 3</div>
+            </div>
+          </div>
+
+          <div class="clear-btns">
+            <div class="btn btn-coral">다음 그림 (STAGE 2 · 고양이) →</div>
+            <div class="clear-btn-row">
+              <div class="btn btn-paper">↻ 다시 하기</div>
+              <div class="btn btn-paper">그림 도감</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ad-slot">
+          <span class="ad-pill">AD</span>
+          하단 광고 배너 영역 (320×50)
+        </div>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

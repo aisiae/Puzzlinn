@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>화살표 빼기 — 컬러 딸기 시제품 (Prototype)</title>
+  <style>
+    /* =========================================================
+       화살표 빼기 · 컬러 딸기 플레이 시제품 (Single-File Prototype)
+       - 따뜻한 크림 종이 배경 + 칸·테두리·점 없이 가는 컬러 화살표 줄만 표시
+       - 역삼각형 하트 딸기 실루엣 + 5~6장 잎 왕관 + 짧은 꼭지 + 노란 씨 + 분홍 광택
+       - 부딪힘: 굵어짐 + 진한 검정 테두리 + 좌우 흔들림
+    ========================================================= */
+    :root {
+      --desk: #e9e1d2;
+      --paper: #f7f3ea;
+      --card: #fffdf8;
+      --board-cream: #fcf8ef;
+      --recess: #ede6d7;
+      --ink: #242329;
+      --ink-muted: #726c62;
+      --line: #dcd3c1;
+
+      --accent-berry: #e63946;
+      --accent-leaf: #2d9c4a;
+      --accent-gold: #f4c430;
+      --danger: #d93f36;
+      --ad-bg: #e8e0cf;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background-color: var(--desk);
+      background-image: radial-gradient(rgba(36, 35, 41, 0.08) 1px, transparent 1px);
+      background-size: 18px 18px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    /* 앱 컨테이너: 모바일 풀스크린, PC 세로 프레임 */
+    .app-shell {
+      width: 100%;
+      max-width: 400px;
+      height: 100%;
+      max-height: 780px;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(36, 35, 41, 0.045) 1px, transparent 1px);
+      background-size: 14px 14px;
+      border-radius: 30px;
+      border: 4px solid var(--ink);
+      box-shadow: 0 20px 44px rgba(36, 35, 41, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (max-width: 460px) {
+      body {
+        padding: 0;
+        background: var(--paper);
+      }
+      .app-shell {
+        max-width: none;
+        max-height: none;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 16px 18px 12px;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* 하단 광고 예약 자리 */
+    .ad-slot {
+      height: 54px;
+      background: var(--ad-bg);
+      border-top: 1.5px dashed #c4ba9f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #827a6a;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .ad-pill {
+      padding: 2px 6px;
+      border: 1px solid #b4aa93;
+      border-radius: 4px;
+      font-size: 10px;
+    }
+
+    /* 공통 버튼 */
+    .btn {
+      width: 100%;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.09s ease, background-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.975);
+    }
+
+    .btn-ink {
+      background: var(--ink);
+      color: var(--card);
+      border: 2px solid var(--ink);
+    }
+
+    .btn-paper {
+      background: var(--card);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+    }
+
+    .btn-berry {
+      background: var(--accent-berry);
+      color: #fff;
+      border: 2px solid var(--ink);
+    }
+
+    .btn-hint {
+      background: #fff6dc;
+      color: #775308;
+      border: 2px solid #dfa930;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--card);
+      border: 1.8px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--ink);
+      flex-shrink: 0;
+      transition: transform 0.09s ease, opacity 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.muted {
+      opacity: 0.45;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    .top-center {
+      text-align: center;
+      flex: 1;
+    }
+
+    .top-title {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .top-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    /* =========================================================
+       ① 시작 화면
+    ========================================================= */
+    .start-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .start-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .hero-emblem {
+      width: 214px;
+      height: 214px;
+      background: var(--board-cream);
+      border: 2px solid var(--ink);
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .hero-emblem::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 20px;
+      border: 1.5px dashed var(--line);
+      pointer-events: none;
+    }
+
+    .title-text {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+
+    .title-text span {
+      color: var(--accent-berry);
+    }
+
+    .title-sub {
+      margin-top: 7px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .start-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-bottom: 4px;
+    }
+
+    /* =========================================================
+       ② 그림 도감 (스테이지 선택)
+    ========================================================= */
+    .star-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gallery-note {
+      background: var(--recess);
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      overflow-y: auto;
+      padding-bottom: 8px;
+      align-content: start;
+      flex: 1;
+    }
+
+    .stage-card {
+      border-radius: 16px;
+      padding: 8px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      position: relative;
+      height: 120px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      background: var(--card);
+      border: 2px solid var(--ink);
+    }
+
+    .stage-card:active {
+      transform: scale(0.96);
+    }
+
+    .stage-card.playable {
+      background: #fffaf0;
+      border: 2.5px solid var(--accent-berry);
+    }
+
+    .stage-card.cleared {
+      background: var(--card);
+      border: 2px solid var(--ink);
+    }
+
+    .stage-card.locked {
+      background: #ede6d7;
+      border: 1.5px dashed #c4ba9f;
+      cursor: default;
+    }
+
+    .stage-card.locked:active {
+      transform: none;
+    }
+
+    .stage-num {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-card.playable .stage-num {
+      color: var(--accent-berry);
+    }
+
+    .stage-thumb {
+      width: 58px;
+      height: 58px;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-label {
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .stage-card.locked .stage-label {
+      color: #9e9686;
+    }
+
+    .play-pill {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #fff;
+      background: var(--accent-berry);
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .mini-stars {
+      display: flex;
+      gap: 2px;
+      height: 12px;
+      align-items: center;
+    }
+
+    /* =========================================================
+       ③ 게임 화면 (컬러 가는 선 딸기 퍼즐)
+    ========================================================= */
+    .hud-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .hud-box {
+      background: var(--card);
+      border: 1.6px solid var(--line);
+      border-radius: 13px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hud-k {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .hud-v {
+      font-size: 16.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mistake-pips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pip {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--recess);
+      border: 1.8px solid #c5bba7;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .pip.hit {
+      background: var(--danger);
+      border-color: var(--ink);
+      transform: scale(1.12);
+    }
+
+    /* 연한 크림색 보드 배경 (칸·테두리·점 없음) */
+    .board-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      position: relative;
+    }
+
+    .board-canvas-wrap {
+      width: 100%;
+      flex: 1;
+      max-height: 410px;
+      background: var(--board-cream);
+      border: 1.8px solid var(--line);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    #puzzle-svg {
+      width: 100%;
+      height: 100%;
+      max-width: 344px;
+      max-height: 360px;
+      display: block;
+      user-select: none;
+    }
+
+    /* 화살표 줄 스타일 (가는 선 2.6px · 자리별 고유 색상) */
+    .snake-group {
+      cursor: pointer;
+    }
+
+    .snake-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 14;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* 부딪힘/힌트 시 드러나는 테두리 레이어 */
+    .snake-outline {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 0;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke-width 0.12s ease, stroke 0.14s ease;
+    }
+
+    .snake-head-outline {
+      fill: transparent;
+      stroke: transparent;
+      stroke-width: 0;
+      stroke-linejoin: round;
+      transition: stroke-width 0.12s ease, stroke 0.14s ease, fill 0.14s ease;
+    }
+
+    .snake-line {
+      fill: none;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke-width 0.12s ease;
+    }
+
+    .snake-head {
+      transition: transform 0.12s ease;
+    }
+
+    @media (hover: hover) {
+      .snake-group:hover:not(.moving):not(.blocked) .snake-line {
+        stroke-width: 3.5;
+      }
+    }
+
+    /* 부딪힘 표시: 굵어지면서 진한 검정 테두리 + 좌우 흔들림 */
+    @keyframes blockedShake {
+      0%, 100% { transform: translate(0, 0); }
+      18% { transform: translate(-2.6px, 0.8px); }
+      36% { transform: translate(2.6px, -0.8px); }
+      54% { transform: translate(-2px, -0.5px); }
+      72% { transform: translate(1.8px, 0.5px); }
+      88% { transform: translate(-0.8px, 0); }
+    }
+
+    .snake-group.blocked {
+      animation: blockedShake 0.34s ease-in-out;
+    }
+
+    .snake-group.blocked .snake-outline {
+      stroke: #17161c;
+      stroke-width: 7.4;
+    }
+
+    .snake-group.blocked .snake-head-outline {
+      fill: #17161c;
+      stroke: #17161c;
+      stroke-width: 3.2;
+    }
+
+    .snake-group.blocked .snake-line {
+      stroke-width: 3.6;
+    }
+
+    /* 힌트 반짝임 (어떤 색 줄에서도 선명하게 보이도록 검정/골드 대비 후광) */
+    @keyframes hintOutlinePulse {
+      0%, 100% {
+        stroke: #242329;
+        stroke-width: 6.4;
+        opacity: 0.72;
+      }
+      50% {
+        stroke: #ffcf33;
+        stroke-width: 8.6;
+        opacity: 1;
+      }
+    }
+
+    @keyframes hintHeadPulse {
+      0%, 100% {
+        stroke: #242329;
+        fill: #242329;
+        stroke-width: 2.4;
+      }
+      50% {
+        stroke: #ffcf33;
+        fill: #ffcf33;
+        stroke-width: 4.2;
+      }
+    }
+
+    .snake-group.hinted .snake-outline {
+      animation: hintOutlinePulse 0.75s ease-in-out infinite;
+    }
+
+    .snake-group.hinted .snake-head-outline {
+      animation: hintHeadPulse 0.75s ease-in-out infinite;
+    }
+
+    .snake-group.hinted .snake-line {
+      stroke-width: 3.4;
+    }
+
+    /* 클리어 시 보드 중앙에 짠! 나타나는 컬러 딸기 */
+    .board-reveal-art {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.65);
+      transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1.32, 0.36, 1);
+    }
+
+    .board-reveal-art.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .game-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      padding-top: 10px;
+      flex-shrink: 0;
+    }
+
+    .game-controls .btn {
+      padding: 11px 10px;
+      font-size: 13.5px;
+      border-radius: 13px;
+    }
+
+    /* =========================================================
+       모달 오버레이 (클리어 / 다시 도전)
+    ========================================================= */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(36, 35, 41, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 320px;
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 26px;
+      padding: 22px 18px 18px;
+      text-align: center;
+      animation: modalPop 0.28s cubic-bezier(0.2, 1.25, 0.35, 1);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.88) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1.8px solid var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .modal-pill.clear {
+      background: var(--accent-leaf);
+      color: #fff;
+    }
+
+    .modal-pill.fail {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .modal-desc {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .clear-art-box {
+      width: 172px;
+      height: 172px;
+      margin: 12px auto 8px;
+      background: var(--board-cream);
+      border: 1.8px dashed var(--line);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 8px;
+      margin: 6px 0 14px;
+    }
+
+    .stars-row .mid {
+      transform: translateY(-6px);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    .stat-box .k {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .stat-box .v {
+      font-size: 15px;
+      font-weight: 900;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .modal-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .modal-btn-row .btn {
+      padding: 11px 10px;
+      font-size: 13.5px;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 68px;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink);
+      color: var(--card);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      z-index: 30;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 재사용 SVG 심볼 (별 / 아이콘 / 뾰족한 딸기 컬러 일러스트 / 도감 실루엣) -->
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <symbol id="icon-star" viewBox="0 0 24 24">
+        <path d="M12 2.2l2.9 6.1 6.7.8-4.9 4.6 1.3 6.6L12 17.1 6 20.3l1.3-6.6L2.4 9.1l6.7-.8z"
+              stroke="#242329" stroke-width="1.6" stroke-linejoin="round" />
+      </symbol>
+
+      <symbol id="ico-back" viewBox="0 0 24 24">
+        <path d="M15 5L8 12L15 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="ico-grid" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="6.5" height="6.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="2.1" />
+        <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="2.1" />
+        <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="2.1" />
+        <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="2.1" />
+      </symbol>
+      <symbol id="ico-sound" viewBox="0 0 24 24">
+        <path d="M5 9.5H9L14 5.5V18.5L9 14.5H5Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
+        <path d="M17.5 8.8C18.8 10 19.3 11.4 19.3 12C19.3 12.6 18.8 14 17.5 15.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+      </symbol>
+      <symbol id="ico-restart" viewBox="0 0 24 24">
+        <path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" />
+        <path d="M19 4.5v3.8h-3.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="ico-hint" viewBox="0 0 24 24">
+        <path d="M9.5 17.5h5M10.5 20.5h3M12 3.5a5.5 5.5 0 0 0-3.3 9.9c.6.5 1 1.2 1.1 2.1h4.4c.1-.9.5-1.6 1.1-2.1A5.5 5.5 0 0 0 12 3.5z"
+              fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+
+      <!-- 보드와 동일한 실루엣(역삼각형 하트 + 뾰족한 아래 + 5~6장 잎 왕관 + 짧은 꼭지 + 노란 씨)의 컬러 딸기 -->
+      <symbol id="art-strawberry-color" viewBox="0 0 140 140">
+        <!-- 짧은 초록 꼭지 -->
+        <path d="M70 10 L70 28" stroke="#242329" stroke-width="5.6" stroke-linecap="round" />
+        <path d="M70 10 L70 28" stroke="#2d9c4a" stroke-width="2.8" stroke-linecap="round" />
+
+        <!-- 역삼각형 하트 몸통 (위쪽 넓고 둥글게, 아래로 갈수록 좁아져 뾰족하게) -->
+        <path d="M70 36
+                 C96 34 117 44 116 64
+                 C115 84 95 112 73 128
+                 Q70 130.5 67 128
+                 C45 112 25 84 24 64
+                 C23 44 44 34 70 36 Z"
+              fill="#e63946" stroke="#242329" stroke-width="3" stroke-linejoin="round" />
+
+        <!-- 아래 오른쪽 입체 음영 -->
+        <path d="M112 58 C113 78 94 108 72 125 C84 106 99 82 101 58 Z"
+              fill="#c22334" opacity="0.65" />
+
+        <!-- 위쪽 왼쪽 분홍/흰빛 광택 -->
+        <path d="M36 53 C32 61 33 70 37 77" stroke="#f7c2cc" stroke-width="5.2" stroke-linecap="round" fill="none" />
+        <path d="M44 47 C47 45 51 44 54 44" stroke="#f7c2cc" stroke-width="3.6" stroke-linecap="round" fill="none" />
+
+        <!-- 6장 바깥으로 퍼진 초록 잎 왕관 -->
+        <path d="M70 26
+                 L84 19 L82 32
+                 L104 26 L94 40
+                 L112 43 L92 49
+                 L84 55 L74 47
+                 L70 57 L66 47
+                 L56 55 L48 49
+                 L28 43 L46 40
+                 L36 26 L58 32
+                 L56 19 Z"
+              fill="#2d9c4a" stroke="#242329" stroke-width="2.6" stroke-linejoin="round" />
+        <!-- 연두빛 바깥 잎 하이라이트 -->
+        <path d="M38 42 L51 39 L44 30 Z" fill="#56b856" />
+        <path d="M102 42 L89 39 L96 30 Z" fill="#56b856" />
+        <path d="M67 45 L70 53 L73 45 Z" fill="#56b856" />
+
+        <!-- 고르게 흩어진 노란 씨 8개 -->
+        <g fill="#f4c430">
+          <ellipse cx="54" cy="64" rx="2.4" ry="4.5" transform="rotate(-10 54 64)" />
+          <ellipse cx="82" cy="60" rx="2.4" ry="4.5" transform="rotate(8 82 60)" />
+          <ellipse cx="99" cy="67" rx="2.3" ry="4.3" transform="rotate(18 99 67)" />
+          <ellipse cx="44" cy="82" rx="2.4" ry="4.4" transform="rotate(-16 44 82)" />
+          <ellipse cx="67" cy="80" rx="2.4" ry="4.5" />
+          <ellipse cx="90" cy="84" rx="2.4" ry="4.4" transform="rotate(14 90 84)" />
+          <ellipse cx="58" cy="100" rx="2.3" ry="4.2" transform="rotate(-12 58 100)" />
+          <ellipse cx="78" cy="103" rx="2.3" ry="4.2" transform="rotate(12 78 103)" />
+        </g>
+      </symbol>
+
+      <!-- 같은 뾰족한 딸기 + 잎 왕관 실루엣 (클리어 전 도감용) -->
+      <symbol id="sil-strawberry" viewBox="0 0 140 140">
+        <path d="M70 10 L70 26" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" />
+        <path d="M70 25 L84 19 L82 32 L104 26 L96 39 L112 43 L103 48
+                 C112 53 116 61 115 70 C112 89 93 113 73 128 Q70 130.5 67 128
+                 C47 113 28 89 25 70 C24 61 28 53 37 48 L28 43 L44 39 L36 26 L58 32 L56 19 Z"
+              fill="currentColor" />
+      </symbol>
+
+      <!-- 도감 잠금 실루엣들 -->
+      <symbol id="sil-cat" viewBox="0 0 120 120">
+        <path d="M30 56 L26 24 L50 38 Q60 35 70 38 L94 24 L90 56 C94 78 81 98 60 98 C39 98 26 78 30 56 Z" fill="currentColor" />
+      </symbol>
+      <symbol id="sil-duck" viewBox="0 0 120 120">
+        <path d="M30 74 C30 58 44 56 52 56 C44 48 45 30 60 28 C73 26 81 35 81 44 C90 43 96 46 95 51 C93 54 86 55 79 54 C77 58 75 61 75 64 C85 64 92 71 90 81 C88 93 73 98 57 98 C39 98 30 88 30 74 Z" fill="currentColor" />
+      </symbol>
+      <symbol id="sil-tulip" viewBox="0 0 120 120">
+        <path d="M36 46 C36 28 45 24 51 35 L60 22 L69 35 C75 24 84 28 84 46 C84 62 74 71 63 72 V88 C73 84 81 76 83 68 C86 80 76 92 63 94 V102 H57 V94 C44 92 34 80 37 68 C39 76 47 84 57 88 V72 C46 71 36 62 36 46 Z" fill="currentColor" />
+      </symbol>
+      <symbol id="sil-whale" viewBox="0 0 120 120">
+        <path d="M22 68 C22 46 42 38 64 42 C78 44 85 52 88 60 C95 57 101 49 104 42 C107 52 103 63 95 69 C103 73 107 80 105 87 C97 84 91 78 86 74 C76 86 58 90 42 88 C28 86 22 78 22 68 Z" fill="currentColor" />
+      </symbol>
+      <symbol id="sil-mushroom" viewBox="0 0 120 120">
+        <path d="M24 62 C24 36 40 24 60 24 C80 24 96 36 96 62 H74 V92 C74 98 69 101 60 101 C51 101 46 98 46 92 V62 Z" fill="currentColor" />
+      </symbol>
+      <symbol id="sil-cloud" viewBox="0 0 120 120">
+        <path d="M34 84 C23 84 16 76 16 66 C16 57 23 50 32 49 C35 35 47 26 61 26 C77 26 89 37 90 52 C98 53 104 60 104 68 C104 77 97 84 87 84 Z" fill="currentColor" />
+      </symbol>
+      <symbol id="sil-heart" viewBox="0 0 120 120">
+        <path d="M60 98 C56 95 22 72 22 48 C22 33 34 24 46 24 C53 24 57 28 60 33 C63 28 67 24 74 24 C86 24 98 33 98 48 C98 72 64 95 60 98 Z" fill="currentColor" />
+      </symbol>
+      <symbol id="sil-rabbit" viewBox="0 0 120 120">
+        <ellipse cx="45" cy="34" rx="9" ry="22" transform="rotate(-10 45 34)" fill="currentColor" />
+        <ellipse cx="75" cy="34" rx="9" ry="22" transform="rotate(10 75 34)" fill="currentColor" />
+        <circle cx="60" cy="70" r="30" fill="currentColor" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app-shell">
+
+    <!-- =========================================================
+         ① 시작 화면
+    ========================================================= -->
+    <section id="screen-start" class="screen active">
+      <div class="start-top">
+        <span class="tag-chip">PROTOTYPE · STRAWBERRY</span>
+        <button class="icon-btn js-sound-btn" aria-label="소리 켜기/끄기">
+          <svg width="19" height="19"><use href="#ico-sound" /></svg>
+        </button>
+      </div>
+
+      <div class="start-center">
+        <!-- 컬러 가는 선 딸기 + 탈출 화살표 엠블럼 -->
+        <div class="hero-emblem">
+          <svg viewBox="0 0 160 160" width="166" height="166">
+            <!-- 꼭지 & 초록 잎 왕관 줄 -->
+            <g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M80 18 V32 Q80 36 84 36 H94" stroke="#2d9c4a" />
+              <path d="M66 36 H48 Q44 36 44 40" stroke="#56b856" />
+              <path d="M114 36 H104 Q100 36 100 42 V48" stroke="#56b856" />
+              <path d="M68 46 H80 V54" stroke="#2d9c4a" />
+
+              <!-- 광택 분홍 줄 -->
+              <path d="M44 62 V74" stroke="#f5b5c0" />
+
+              <!-- 딸기 빨강 역삼각형 몸통 줄 -->
+              <path d="M56 54 H42 Q38 54 38 58 V76" stroke="#f25663" />
+              <path d="M54 64 H70 Q74 64 74 68 V84" stroke="#e63946" />
+              <path d="M90 54 H116 Q120 54 120 58 V74" stroke="#e63946" />
+              <path d="M48 86 H62 Q66 86 66 90 V106" stroke="#e63946" />
+              <path d="M110 86 V96 Q110 100 106 100 H92" stroke="#c22334" />
+              <path d="M60 116 H74 Q78 116 78 120 V132" stroke="#c22334" />
+              <path d="M96 112 H88 V124" stroke="#c22334" />
+
+              <!-- 노란 씨 짧은 줄 -->
+              <path d="M62 72 V80" stroke="#f4c430" />
+              <path d="M92 70 V78" stroke="#f4c430" />
+              <path d="M78 96 V104" stroke="#f4c430" />
+
+              <!-- 오른쪽으로 빠져나가는 강조 빨간 줄 -->
+              <path d="M100 68 H138" stroke="#e63946" stroke-width="2.8" />
+            </g>
+            <!-- 화살촉 (각 줄과 같은 색) -->
+            <polygon points="99,36 92,32.8 93.6,36 92,39.2" fill="#2d9c4a" />
+            <polygon points="44,45 40.8,38 44,39.6 47.2,38" fill="#56b856" />
+            <polygon points="100,53 96.8,46 100,47.6 103.2,46" fill="#56b856" />
+            <polygon points="80,59 76.8,52 80,53.6 83.2,52" fill="#2d9c4a" />
+            <polygon points="44,79 40.8,72 44,73.6 47.2,72" fill="#f5b5c0" />
+            <polygon points="38,81 34.8,74 38,75.6 41.2,74" fill="#f25663" />
+            <polygon points="74,89 70.8,82 74,83.6 77.2,82" fill="#e63946" />
+            <polygon points="120,79 116.8,72 120,73.6 123.2,72" fill="#e63946" />
+            <polygon points="66,111 62.8,104 66,105.6 69.2,104" fill="#e63946" />
+            <polygon points="87,100 94,96.8 92.4,100 94,103.2" fill="#c22334" />
+            <polygon points="78,137 74.8,130 78,131.6 81.2,130" fill="#c22334" />
+            <polygon points="88,129 84.8,122 88,123.6 91.2,122" fill="#c22334" />
+            <polygon points="62,84 59,78 62,79.4 65,78" fill="#f4c430" />
+            <polygon points="92,82 89,76 92,77.4 95,76" fill="#f4c430" />
+            <polygon points="78,108 75,102 78,103.4 81,102" fill="#f4c430" />
+            <polygon points="145,68 136,63.5 138,68 136,72.5" fill="#e63946" />
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="title-text">화살표 <span>빼기</span></h1>
+          <p class="title-sub">색색의 가는 화살표 줄로 그린 그림에서<br />막히지 않은 줄부터 하나씩 빼내 보세요</p>
+        </div>
+      </div>
+
+      <div class="start-actions">
+        <button id="btn-start" class="btn btn-ink">시작하기</button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ② 그림 도감 (스테이지 선택)
+    ========================================================= -->
+    <section id="screen-gallery" class="screen">
+      <div class="top-bar">
+        <button id="btn-gallery-back" class="icon-btn" aria-label="시작 화면으로">
+          <svg width="19" height="19"><use href="#ico-back" /></svg>
+        </button>
+        <div class="top-center">
+          <div class="top-title">그림 도감</div>
+        </div>
+        <div class="star-pill">
+          <svg width="14" height="14"><use href="#icon-star" fill="#f4c430" /></svg>
+          <span id="gallery-stars">0 / 3</span>
+        </div>
+      </div>
+
+      <div class="gallery-note">
+        <span>1번 딸기를 눌러 시제품을 플레이해 보세요</span>
+        <span id="gallery-progress">0 / 1</span>
+      </div>
+
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </section>
+
+    <!-- =========================================================
+         ③ 게임 화면 (컬러 가는 선 딸기 판 · 34줄)
+    ========================================================= -->
+    <section id="screen-game" class="screen">
+      <div class="top-bar">
+        <button id="btn-game-menu" class="icon-btn" aria-label="도감으로">
+          <svg width="18" height="18"><use href="#ico-grid" /></svg>
+        </button>
+        <div class="top-center">
+          <div class="top-title">01 · 딸기</div>
+          <div class="top-sub">막히지 않은 줄을 눌러 밖으로 빼내세요</div>
+        </div>
+        <button class="icon-btn js-sound-btn" aria-label="소리 켜기/끄기">
+          <svg width="19" height="19"><use href="#ico-sound" /></svg>
+        </button>
+      </div>
+
+      <div class="hud-strip">
+        <div class="hud-box">
+          <span class="hud-k">남은 줄</span>
+          <span id="hud-remaining" class="hud-v">34</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-k">실수</span>
+          <div style="display:flex; align-items:center; gap:7px;">
+            <div id="hud-pips" class="mistake-pips">
+              <span class="pip"></span>
+              <span class="pip"></span>
+              <span class="pip"></span>
+            </div>
+            <span id="hud-mistakes" class="hud-v" style="font-size:14.5px;">0/3</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="board-stage">
+        <div class="board-canvas-wrap">
+          <!-- 연한 크림색 바탕, 칸/테두리/점 없이 컬러 가는 화살표 줄만 표시 -->
+          <svg id="puzzle-svg" viewBox="-16 -16 304 304" aria-label="딸기 화살표 퍼즐 보드"></svg>
+
+          <!-- 줄을 다 빼면 짠! 나타나는 컬러 딸기 그림 -->
+          <div id="board-reveal" class="board-reveal-art">
+            <svg width="240" height="240"><use href="#art-strawberry-color" /></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-controls">
+        <button id="btn-restart" class="btn btn-paper">
+          <svg width="17" height="17"><use href="#ico-restart" /></svg>
+          다시 하기
+        </button>
+        <button id="btn-hint" class="btn btn-hint">
+          <svg width="17" height="17"><use href="#ico-hint" /></svg>
+          힌트
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         클리어 모달
+    ========================================================= -->
+    <div id="modal-clear" class="modal-backdrop">
+      <div class="modal-card">
+        <span class="modal-pill clear">STAGE CLEAR!</span>
+        <h2 class="modal-title">딸기 그림 완성!</h2>
+        <p class="modal-desc">모든 화살표 줄을 깔끔하게 빼냈어요</p>
+
+        <div class="clear-art-box">
+          <svg width="150" height="150"><use href="#art-strawberry-color" /></svg>
+        </div>
+
+        <div id="clear-stars" class="stars-row"></div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="k">실수</div>
+            <div id="clear-mistakes" class="v">0회</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">걸린 시간</div>
+            <div id="clear-time" class="v">0초</div>
+          </div>
+        </div>
+
+        <div class="modal-btns">
+          <div class="modal-btn-row">
+            <button id="btn-clear-retry" class="btn btn-paper">다시 하기</button>
+            <button id="btn-clear-list" class="btn btn-berry">목록</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         실패 (다시 도전) 모달 (실수 3회)
+    ========================================================= -->
+    <div id="modal-fail" class="modal-backdrop">
+      <div class="modal-card">
+        <span class="modal-pill fail">실수 3회</span>
+        <h2 class="modal-title">다시 도전해 볼까요?</h2>
+        <p class="modal-desc">다른 줄에 막히지 않은 화살표부터<br />차근차근 빼내면 끝까지 풀 수 있어요</p>
+
+        <div style="margin: 18px 0 14px;">
+          <svg width="68" height="68" viewBox="0 0 68 68">
+            <circle cx="34" cy="34" r="30" fill="#fff2ee" stroke="#242329" stroke-width="2.2" />
+            <path d="M23 23L45 45M45 23L23 45" stroke="#d93f36" stroke-width="3.2" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <div class="modal-btns">
+          <button id="btn-fail-retry" class="btn btn-ink">다시 도전</button>
+          <button id="btn-fail-list" class="btn btn-paper">목록으로</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- 하단 광고 자리 유지 -->
+    <footer class="ad-slot">
+      <span class="ad-pill">AD</span>
+      하단 광고 배너 영역 (320×50)
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. 스테이지 1 · 진짜 딸기 실루엣 데이터 (17×17 그리드, 34줄, 143칸)
+            - 위쪽 5~6장 잎 왕관 + 짧은 꼭지: 초록 2단계 (#2D9C4A, #56B856)
+            - 역삼각형 하트 몸통 + 뾰족한 아래: 빨강 3단계 (#F25663, #E63946, #C22334)
+            - 고르게 흩어진 노란 씨 8개: 짧은 2칸 줄 (#F4C430)
+            - 왼쪽 위 광택 2줄: 연분홍/흰빛 (#F5B5C0)
+      ========================================================= */
+      const GRID_W = 17;
+      const GRID_H = 17;
+      const CELL = 16;          // 17 * 16 = 272px (viewBox -16..288)
+      const CORNER_R = 4.4;
+      const MAX_MISTAKES = 3;
+
+      const STRAWBERRY_SNAKES = [
+        // 잎 왕관 & 짧은 꼭지 (초록 6줄: 진초록 3 + 연두초록 3)
+        { color: '#56B856', cells: [[5,2],[5,3],[6,3],[7,3]] },
+        { color: '#2D9C4A', cells: [[8,6],[8,5],[9,5],[10,5],[10,4],[9,4]] },
+        { color: '#56B856', cells: [[5,4],[4,4],[3,4],[3,3],[2,3]] },
+        { color: '#56B856', cells: [[14,3],[13,3],[13,4],[12,4],[11,4],[11,3],[11,2]] },
+        { color: '#2D9C4A', cells: [[8,0],[8,1],[8,2],[8,3],[9,3],[10,3]] },
+        { color: '#2D9C4A', cells: [[8,4],[7,4],[7,5],[6,5],[6,4]] },
+
+        // 위쪽 왼쪽 광택 (연분홍 2줄)
+        { color: '#F5B5C0', cells: [[3,7],[3,6],[4,6]] },
+        { color: '#F5B5C0', cells: [[2,8],[2,7]] },
+
+        // 몸통 안에 고르게 흩어진 노란 씨 (짧은 2칸 줄 8개)
+        { color: '#F4C430', cells: [[6,8],[6,7]] },
+        { color: '#F4C430', cells: [[10,7],[10,6]] },
+        { color: '#F4C430', cells: [[12,7],[13,7]] },
+        { color: '#F4C430', cells: [[4,10],[4,9]] },
+        { color: '#F4C430', cells: [[8,10],[8,9]] },
+        { color: '#F4C430', cells: [[11,9],[11,10]] },
+        { color: '#F4C430', cells: [[6,12],[6,11]] },
+        { color: '#F4C430', cells: [[9,12],[10,12]] },
+
+        // 딸기 몸통 (밝은 빨강 #F25663 / 기본 빨강 #E63946 / 진한 빨강 #C22334 · 18줄)
+        { color: '#F25663', cells: [[8,7],[9,7],[9,6]] },
+        { color: '#C22334', cells: [[8,16],[8,15],[7,15],[7,14],[6,14],[6,13],[5,13]] },
+        { color: '#F25663', cells: [[2,9],[3,9],[3,8],[4,8],[4,7],[5,7],[5,8],[5,9]] },
+        { color: '#F25663', cells: [[3,10],[3,11],[4,11]] },
+        { color: '#F25663', cells: [[5,5],[4,5],[3,5],[2,5],[2,6],[1,6],[1,7]] },
+        { color: '#E63946', cells: [[4,12],[5,12],[5,11],[5,10],[6,10],[6,9]] },
+        { color: '#F25663', cells: [[5,6],[6,6],[7,6],[7,7]] },
+        { color: '#C22334', cells: [[9,15],[9,14],[8,14]] },
+        { color: '#C22334', cells: [[13,11],[12,11],[12,12],[11,12],[11,13],[10,13],[10,14]] },
+        { color: '#E63946', cells: [[9,11],[9,10],[10,10],[10,11],[11,11]] },
+        { color: '#C22334', cells: [[9,13],[8,13],[7,13],[7,12],[8,12]] },
+        { color: '#E63946', cells: [[7,10],[7,11],[8,11]] },
+        { color: '#E63946', cells: [[7,9],[7,8],[8,8]] },
+        { color: '#E63946', cells: [[11,8],[10,8],[10,9],[9,9],[9,8]] },
+        { color: '#E63946', cells: [[13,6],[12,6],[12,5],[11,5],[11,6],[11,7]] },
+        { color: '#E63946', cells: [[15,7],[15,6],[14,6],[14,5],[13,5]] },
+        { color: '#C22334', cells: [[13,8],[13,9],[14,9],[14,8],[14,7]] },
+        { color: '#C22334', cells: [[13,10],[12,10],[12,9],[12,8]] }
+      ];
+
+      /* =========================================================
+         2. 풀이 가능 검증 함수
+      ========================================================= */
+      function cellKey(x, y) {
+        return x + ',' + y;
+      }
+
+      function getHeadDirection(cells) {
+        const n = cells.length;
+        return [
+          cells[n - 1][0] - cells[n - 2][0],
+          cells[n - 1][1] - cells[n - 2][1]
+        ];
+      }
+
+      function getBlockingDistance(cells, occupiedMap, selfId) {
+        const [hx, hy] = cells[cells.length - 1];
+        const [dx, dy] = getHeadDirection(cells);
+        let step = 1;
+        let x = hx + dx;
+        let y = hy + dy;
+        while (x >= 0 && x < GRID_W && y >= 0 && y < GRID_H) {
+          const hit = occupiedMap.get(cellKey(x, y));
+          if (hit !== undefined) {
+            return step;
+          }
+          x += dx;
+          y += dy;
+          step++;
+        }
+        return 0;
+      }
+
+      function isPuzzleSolvable(snakesList) {
+        const remaining = new Set(snakesList.map((_, idx) => idx));
+        const occupied = new Map();
+        snakesList.forEach((item, idx) => {
+          item.cells.forEach(([x, y]) => occupied.set(cellKey(x, y), idx));
+        });
+
+        let waves = 0;
+        const solveOrder = [];
+
+        while (remaining.size > 0) {
+          const freeNow = [];
+          for (const id of remaining) {
+            if (getBlockingDistance(snakesList[id].cells, occupied, id) === 0) {
+              freeNow.push(id);
+            }
+          }
+          if (freeNow.length === 0) {
+            return { solvable: false, waves, stuckCount: remaining.size };
+          }
+          waves++;
+          for (const id of freeNow) {
+            remaining.delete(id);
+            solveOrder.push(id);
+            snakesList[id].cells.forEach(([x, y]) => occupied.delete(cellKey(x, y)));
+          }
+        }
+        return { solvable: true, waves, total: snakesList.length, solveOrder };
+      }
+
+      const validation = isPuzzleSolvable(STRAWBERRY_SNAKES);
+      console.info('[화살표 빼기 시제품] 컬러 딸기 퍼즐 풀이 검증:', validation);
+      if (!validation.solvable) {
+        console.error('풀 수 없는 배치입니다!', validation);
+      }
+
+      /* =========================================================
+         3. Web Audio API 효과음
+      ========================================================= */
+      const Sound = (() => {
+        let ctx = null;
+        let enabled = true;
+
+        function ensureCtx() {
+          if (!enabled) return null;
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctx = new AC();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        }
+
+        function playSlide() {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(390, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.14);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        }
+
+        function playBump() {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(175, now);
+          osc.frequency.exponentialRampToValueAtTime(76, now + 0.12);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+
+        function playHint() {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          [587.3, 880].forEach((freq, i) => {
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.001, now + i * 0.07);
+            gain.gain.linearRampToValueAtTime(0.08, now + i * 0.07 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.18);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.19);
+          });
+        }
+
+        function playClear() {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const t = now + i * 0.085;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(t);
+            osc.stop(t + 0.36);
+          });
+        }
+
+        function playFail() {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          [260, 210].forEach((freq, i) => {
+            const t = now + i * 0.12;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.1, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(t);
+            osc.stop(t + 0.24);
+          });
+        }
+
+        return {
+          get enabled() { return enabled; },
+          toggle() { enabled = !enabled; return enabled; },
+          playSlide, playBump, playHint, playClear, playFail
+        };
+      })();
+
+      /* =========================================================
+         4. 기하 유틸: 꼬리까지 따라가는 경로 슬라이싱
+      ========================================================= */
+      function toPixel(cell) {
+        return [cell[0] * CELL + CELL / 2, cell[1] * CELL + CELL / 2];
+      }
+
+      function buildSmoothPath(pts) {
+        if (pts.length < 2) return '';
+        let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+        if (pts.length === 2) {
+          return d + ` L ${pts[1][0].toFixed(2)} ${pts[1][1].toFixed(2)}`;
+        }
+        for (let i = 1; i < pts.length - 1; i++) {
+          const prev = pts[i - 1];
+          const curr = pts[i];
+          const next = pts[i + 1];
+          const v1x = prev[0] - curr[0], v1y = prev[1] - curr[1];
+          const v2x = next[0] - curr[0], v2y = next[1] - curr[1];
+          const len1 = Math.hypot(v1x, v1y);
+          const len2 = Math.hypot(v2x, v2y);
+          const cross = v1x * v2y - v1y * v2x;
+          if (len1 < 0.01 || len2 < 0.01 || Math.abs(cross) < 0.01) {
+            d += ` L ${curr[0].toFixed(2)} ${curr[1].toFixed(2)}`;
+            continue;
+          }
+          const r = Math.min(CORNER_R, len1 * 0.45, len2 * 0.45);
+          const p1x = curr[0] + (v1x / len1) * r;
+          const p1y = curr[1] + (v1y / len1) * r;
+          const p2x = curr[0] + (v2x / len2) * r;
+          const p2y = curr[1] + (v2y / len2) * r;
+          d += ` L ${p1x.toFixed(2)} ${p1y.toFixed(2)} Q ${curr[0].toFixed(2)} ${curr[1].toFixed(2)} ${p2x.toFixed(2)} ${p2y.toFixed(2)}`;
+        }
+        const last = pts[pts.length - 1];
+        d += ` L ${last[0].toFixed(2)} ${last[1].toFixed(2)}`;
+        return d;
+      }
+
+      function measurePolyline(pts) {
+        const cum = [0];
+        for (let i = 1; i < pts.length; i++) {
+          cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+        }
+        return cum;
+      }
+
+      function pointAtDist(pts, cum, dist) {
+        if (dist <= 0) return pts[0];
+        const total = cum[cum.length - 1];
+        if (dist >= total) return pts[pts.length - 1];
+        for (let i = 1; i < cum.length; i++) {
+          if (dist <= cum[i]) {
+            const seg = cum[i] - cum[i - 1];
+            const t = seg > 0 ? (dist - cum[i - 1]) / seg : 0;
+            return [
+              pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t,
+              pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t
+            ];
+          }
+        }
+        return pts[pts.length - 1];
+      }
+
+      function slicePolyline(pts, cum, startDist, endDist) {
+        const out = [pointAtDist(pts, cum, startDist)];
+        for (let i = 1; i < pts.length - 1; i++) {
+          if (cum[i] > startDist + 0.05 && cum[i] < endDist - 0.05) {
+            out.push(pts[i]);
+          }
+        }
+        out.push(pointAtDist(pts, cum, endDist));
+        return out;
+      }
+
+      function buildArrowHeadPoints(tipX, tipY, dx, dy) {
+        const px = -dy, py = dx;
+        const tip = [tipX + dx * 4.0, tipY + dy * 4.0];
+        const left = [tipX - dx * 3.1 + px * 3.1, tipY - dy * 3.1 + py * 3.1];
+        const notch = [tipX - dx * 1.6, tipY - dy * 1.6];
+        const right = [tipX - dx * 3.1 - px * 3.1, tipY - dy * 3.1 - py * 3.1];
+        return [tip, left, notch, right].map(p => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' ');
+      }
+
+      /* =========================================================
+         5. 앱 상태 & 화면 전환
+      ========================================================= */
+      const STORAGE_KEY = 'arrow_escape_proto_v2';
+      let progress = { cleared: false, bestStars: 0 };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && typeof saved.bestStars === 'number') progress = saved;
+      } catch (_) {}
+
+      function saveProgress() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (_) {}
+      }
+
+      const screens = {
+        start: document.getElementById('screen-start'),
+        gallery: document.getElementById('screen-gallery'),
+        game: document.getElementById('screen-game')
+      };
+
+      const svgEl = document.getElementById('puzzle-svg');
+      const revealEl = document.getElementById('board-reveal');
+      const hudRemaining = document.getElementById('hud-remaining');
+      const hudMistakes = document.getElementById('hud-mistakes');
+      const hudPips = document.getElementById('hud-pips').querySelectorAll('.pip');
+      const modalClear = document.getElementById('modal-clear');
+      const modalFail = document.getElementById('modal-fail');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+
+      function showScreen(name) {
+        Object.keys(screens).forEach(k => screens[k].classList.toggle('active', k === name));
+        if (name === 'gallery') renderGallery();
+      }
+
+      /* =========================================================
+         6. 그림 도감 렌더링
+      ========================================================= */
+      const PREVIEW_STAGES = [
+        { id: 1, name: '딸기', sil: '#sil-strawberry', color: '#art-strawberry-color', enabled: true },
+        { id: 2, name: '???', sil: '#sil-cat', enabled: false },
+        { id: 3, name: '???', sil: '#sil-duck', enabled: false },
+        { id: 4, name: '???', sil: '#sil-tulip', enabled: false },
+        { id: 5, name: '???', sil: '#sil-whale', enabled: false },
+        { id: 6, name: '???', sil: '#sil-mushroom', enabled: false },
+        { id: 7, name: '???', sil: '#sil-cloud', enabled: false },
+        { id: 8, name: '???', sil: '#sil-heart', enabled: false },
+        { id: 9, name: '???', sil: '#sil-rabbit', enabled: false }
+      ];
+
+      function renderGallery() {
+        const grid = document.getElementById('gallery-grid');
+        grid.innerHTML = '';
+
+        document.getElementById('gallery-stars').textContent = `${progress.bestStars} / 3`;
+        document.getElementById('gallery-progress').textContent = `${progress.cleared ? 1 : 0} / 1`;
+
+        PREVIEW_STAGES.forEach(st => {
+          const card = document.createElement('button');
+          card.type = 'button';
+
+          if (st.enabled) {
+            card.className = 'stage-card ' + (progress.cleared ? 'cleared' : 'playable');
+            const artHtml = progress.cleared
+              ? `<svg width="58" height="58"><use href="${st.color}" /></svg>`
+              : `<svg width="56" height="56" style="color:#3e3c44;"><use href="${st.sil}" /></svg>`;
+
+            let footerHtml = `<span class="play-pill">PLAY</span>`;
+            if (progress.cleared) {
+              let stars = '';
+              for (let i = 1; i <= 3; i++) {
+                stars += `<svg width="12" height="12"><use href="#icon-star" fill="${i <= progress.bestStars ? '#f4c430' : '#dfd7c6'}" /></svg>`;
+              }
+              footerHtml = `<span class="stage-label">${st.name}</span><div class="mini-stars">${stars}</div>`;
+            }
+
+            card.innerHTML = `
+              <span class="stage-num">${String(st.id).padStart(2, '0')}</span>
+              <div class="stage-thumb">${artHtml}</div>
+              ${footerHtml}
+            `;
+            card.addEventListener('click', () => {
+              startStrawberryGame();
+              showScreen('game');
+            });
+          } else {
+            card.className = 'stage-card locked';
+            card.innerHTML = `
+              <span class="stage-num">${String(st.id).padStart(2, '0')}</span>
+              <div class="stage-thumb" style="color:#bab1a0;"><svg width="50" height="50"><use href="${st.sil}" /></svg></div>
+              <span class="stage-label">${st.name}</span>
+            `;
+            card.addEventListener('click', () => {
+              showToast('시제품에서는 1번 딸기만 플레이할 수 있어요');
+            });
+          }
+
+          grid.appendChild(card);
+        });
+      }
+
+      /* =========================================================
+         7. 게임 코어 상태 및 렌더링 (컬러 딸기 줄)
+      ========================================================= */
+      let snakes = [];
+      let occupied = new Map();
+      let mistakes = 0;
+      let startTime = 0;
+      let gameEnded = false;
+      let hintedId = null;
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        return el;
+      }
+
+      function updateSnakeVisual(s, offset) {
+        const sliced = slicePolyline(s.trackPts, s.trackCum, offset, offset + s.bodyLen);
+        const last = sliced[sliced.length - 1];
+        const d = buildSmoothPath(sliced);
+        s.outlineEl.setAttribute('d', d);
+        s.lineEl.setAttribute('d', d);
+        s.hitEl.setAttribute('d', d);
+
+        const prev = sliced[sliced.length - 2] || last;
+        const vx = last[0] - prev[0];
+        const vy = last[1] - prev[1];
+        const vlen = Math.hypot(vx, vy);
+        const hx = vlen > 0.01 ? vx / vlen : s.dx;
+        const hy = vlen > 0.01 ? vy / vlen : s.dy;
+        const ptsStr = buildArrowHeadPoints(last[0], last[1], hx, hy);
+        s.headOutlineEl.setAttribute('points', ptsStr);
+        s.headEl.setAttribute('points', ptsStr);
+      }
+
+      function updateHud() {
+        const remCount = snakes.filter(s => s.alive).length;
+        hudRemaining.textContent = String(remCount);
+        hudMistakes.textContent = `${mistakes}/${MAX_MISTAKES}`;
+        hudPips.forEach((pip, idx) => {
+          pip.classList.toggle('hit', idx < mistakes);
+        });
+      }
+
+      function clearHint() {
+        if (hintedId !== null) {
+          const prev = snakes[hintedId];
+          if (prev && prev.el) prev.el.classList.remove('hinted');
+          hintedId = null;
+        }
+      }
+
+      function startStrawberryGame() {
+        modalClear.classList.remove('open');
+        modalFail.classList.remove('open');
+        revealEl.classList.remove('show');
+        svgEl.innerHTML = '';
+
+        snakes = [];
+        occupied = new Map();
+        mistakes = 0;
+        gameEnded = false;
+        hintedId = null;
+        startTime = Date.now();
+
+        STRAWBERRY_SNAKES.forEach((item, id) => {
+          const cells = item.cells;
+          const color = item.color;
+          const [dx, dy] = getHeadDirection(cells);
+          const basePts = cells.map(toPixel);
+          const headPt = basePts[basePts.length - 1];
+          const exitDist = 520;
+          const trackPts = [...basePts, [headPt[0] + dx * exitDist, headPt[1] + dy * exitDist]];
+          const trackCum = measurePolyline(trackPts);
+          const bodyLen = measurePolyline(basePts)[basePts.length - 1];
+
+          const g = createSvgEl('g', { class: 'snake-group', 'data-id': id });
+          const outlineEl = createSvgEl('path', { class: 'snake-outline' });
+          const headOutlineEl = createSvgEl('polygon', { class: 'snake-head-outline' });
+          const lineEl = createSvgEl('path', { class: 'snake-line', stroke: color });
+          const headEl = createSvgEl('polygon', { class: 'snake-head', fill: color });
+          const hitEl = createSvgEl('path', { class: 'snake-hit' });
+
+          g.appendChild(outlineEl);
+          g.appendChild(headOutlineEl);
+          g.appendChild(lineEl);
+          g.appendChild(headEl);
+          g.appendChild(hitEl);
+          svgEl.appendChild(g);
+
+          const snakeObj = {
+            id, cells, color, dx, dy,
+            trackPts, trackCum, bodyLen,
+            alive: true,
+            moving: false,
+            el: g,
+            outlineEl,
+            headOutlineEl,
+            lineEl,
+            headEl,
+            hitEl
+          };
+
+          updateSnakeVisual(snakeObj, 0);
+          cells.forEach(([x, y]) => occupied.set(cellKey(x, y), id));
+
+          g.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            onSnakeTap(snakeObj);
+          });
+
+          snakes.push(snakeObj);
+        });
+
+        updateHud();
+      }
+
+      /* =========================================================
+         8. 줄 클릭 처리: 탈출 vs 부딪힘 (굵어짐 + 진한 검정 테두리 + 흔들림)
+      ========================================================= */
+      function onSnakeTap(s) {
+        if (gameEnded || !s.alive || s.moving) return;
+
+        const blockStep = getBlockingDistance(s.cells, occupied, s.id);
+
+        if (blockStep === 0) {
+          if (hintedId === s.id) clearHint();
+          s.alive = false;
+          s.moving = true;
+          s.el.classList.add('moving');
+          s.cells.forEach(([x, y]) => {
+            if (occupied.get(cellKey(x, y)) === s.id) occupied.delete(cellKey(x, y));
+          });
+
+          Sound.playSlide();
+          updateHud();
+          animateEscape(s);
+
+          if (snakes.every(item => !item.alive)) {
+            gameEnded = true;
+            triggerClearSequence();
+          }
+        } else {
+          // 막혀 있음 -> 앞으로 살짝 부딪히고 돌아오며, 굵어짐 + 진한 검정 테두리 + 흔들림!
+          s.moving = true;
+          s.el.classList.remove('blocked');
+          void s.el.getBoundingClientRect(); // 흔들림 애니메이션 재실행 보장
+          s.el.classList.add('blocked');
+          svgEl.appendChild(s.el); // 최상단으로 올려 검정 테두리가 선명하게 보이도록
+
+          mistakes++;
+          Sound.playBump();
+          updateHud();
+
+          const bumpDist = blockStep === 1 ? 6 : Math.min((blockStep - 1) * CELL + 6, 24);
+
+          animateBump(s, bumpDist, () => {
+            s.moving = false;
+            setTimeout(() => {
+              if (s.el) s.el.classList.remove('blocked');
+            }, 420);
+
+            if (mistakes >= MAX_MISTAKES && !gameEnded) {
+              gameEnded = true;
+              clearHint();
+              setTimeout(() => {
+                Sound.playFail();
+                modalFail.classList.add('open');
+              }, 240);
+            }
+          });
+        }
+      }
+
+      function animateEscape(s) {
+        const totalTravel = s.bodyLen + 300;
+        const duration = 360;
+        const t0 = performance.now();
+
+        function frame(now) {
+          const p = Math.min(1, (now - t0) / duration);
+          const ease = p < 0.25 ? 2 * p * p : 0.125 + (p - 0.25) * 1.1667;
+          const offset = Math.min(totalTravel, ease * totalTravel);
+          updateSnakeVisual(s, offset);
+
+          if (p > 0.72) {
+            s.el.style.opacity = String(Math.max(0, 1 - (p - 0.72) / 0.28));
+          }
+
+          if (p < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            s.el.remove();
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function animateBump(s, bumpDist, onDone) {
+        const goMs = 85;
+        const backMs = 175;
+        const totalMs = goMs + backMs;
+        const t0 = performance.now();
+
+        function frame(now) {
+          const elapsed = now - t0;
+          let offset = 0;
+          if (elapsed < goMs) {
+            const p = elapsed / goMs;
+            offset = bumpDist * (1 - Math.pow(1 - p, 2));
+          } else if (elapsed < totalMs) {
+            const p = (elapsed - goMs) / backMs;
+            offset = bumpDist * (1 - p) * (1 - p);
+          } else {
+            updateSnakeVisual(s, 0);
+            onDone();
+            return;
+          }
+          updateSnakeVisual(s, offset);
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      /* =========================================================
+         9. 힌트 & 클리어 연출
+      ========================================================= */
+      function triggerHint() {
+        if (gameEnded) return;
+        clearHint();
+
+        const freeSnakes = snakes.filter(
+          s => s.alive && !s.moving && getBlockingDistance(s.cells, occupied, s.id) === 0
+        );
+        if (freeSnakes.length === 0) return;
+
+        const pick = freeSnakes[Math.floor(Math.random() * freeSnakes.length)];
+        hintedId = pick.id;
+        pick.el.classList.add('hinted');
+        svgEl.appendChild(pick.el);
+        Sound.playHint();
+      }
+
+      function triggerClearSequence() {
+        clearHint();
+        const elapsedSec = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+        const stars = mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1;
+
+        progress.cleared = true;
+        if (stars > progress.bestStars) progress.bestStars = stars;
+        saveProgress();
+
+        setTimeout(() => {
+          revealEl.classList.add('show');
+          Sound.playClear();
+        }, 280);
+
+        setTimeout(() => {
+          document.getElementById('clear-mistakes').textContent = `${mistakes}회`;
+          document.getElementById('clear-time').textContent = `${elapsedSec}초`;
+
+          const starsWrap = document.getElementById('clear-stars');
+          starsWrap.innerHTML = '';
+          for (let i = 1; i <= 3; i++) {
+            const svg = document.createElementNS(SVG_NS, 'svg');
+            const size = i === 2 ? 44 : 36;
+            svg.setAttribute('width', size);
+            svg.setAttribute('height', size);
+            if (i === 2) svg.setAttribute('class', 'mid');
+            const use = document.createElementNS(SVG_NS, 'use');
+            use.setAttribute('href', '#icon-star');
+            use.setAttribute('fill', i <= stars ? '#f4c430' : '#dfd7c6');
+            svg.appendChild(use);
+            starsWrap.appendChild(svg);
+          }
+
+          modalClear.classList.add('open');
+        }, 980);
+      }
+
+      /* =========================================================
+         10. 버튼 이벤트 연결
+      ========================================================= */
+      document.getElementById('btn-start').addEventListener('click', () => {
+        showScreen('gallery');
+      });
+
+      document.getElementById('btn-gallery-back').addEventListener('click', () => {
+        showScreen('start');
+      });
+
+      document.getElementById('btn-game-menu').addEventListener('click', () => {
+        showScreen('gallery');
+      });
+
+      document.getElementById('btn-restart').addEventListener('click', () => {
+        startStrawberryGame();
+      });
+
+      document.getElementById('btn-hint').addEventListener('click', () => {
+        triggerHint();
+      });
+
+      document.getElementById('btn-clear-retry').addEventListener('click', () => {
+        startStrawberryGame();
+      });
+
+      document.getElementById('btn-clear-list').addEventListener('click', () => {
+        modalClear.classList.remove('open');
+        showScreen('gallery');
+      });
+
+      document.getElementById('btn-fail-retry').addEventListener('click', () => {
+        startStrawberryGame();
+      });
+
+      document.getElementById('btn-fail-list').addEventListener('click', () => {
+        modalFail.classList.remove('open');
+        showScreen('gallery');
+      });
+
+      const soundBtns = document.querySelectorAll('.js-sound-btn');
+      soundBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const on = Sound.toggle();
+          soundBtns.forEach(b => b.classList.toggle('muted', !on));
+          showToast(on ? '소리 켜짐' : '소리 꺼짐');
+        });
+      });
+
+      renderGallery();
+    })();
+  </script>
+</body>
+</html>
