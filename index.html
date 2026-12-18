@@ -44,6 +44,16 @@
         <path d="M12 9C12 6 8.5 4.2 7.2 5.8C6 7.3 8.2 9 12 9ZM12 9C12 6 15.5 4.2 16.8 5.8C18 7.3 15.8 9 12 9Z"
               fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
       </symbol>
+      <symbol id="ico-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="2.1" />
+        <path d="M4.5 20c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+      </symbol>
+      <symbol id="ico-google" viewBox="0 0 24 24">
+        <path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4" />
+        <path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853" />
+        <path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z" fill="#FBBC05" />
+        <path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z" fill="#EA4335" />
+      </symbol>
       <symbol id="ico-crown" viewBox="0 0 24 24">
         <path d="M3.5 17.5L5 7.5L9.5 11.5L12 5.5L14.5 11.5L19 7.5L20.5 17.5Z"
               fill="#f4c430" stroke="#242329" stroke-width="1.8" stroke-linejoin="round" />
@@ -91,6 +101,9 @@
           </button>
           <button class="icon-btn js-sound-btn" aria-label="소리 켜기/끄기">
             <svg width="20" height="20"><use href="#ico-sound" /></svg>
+          </button>
+          <button id="btn-account" class="icon-btn account-btn" aria-label="내 계정 / 로그인" title="내 계정 / 로그인">
+            <svg width="20" height="20"><use href="#ico-user" /></svg>
           </button>
         </div>
       </div>
@@ -150,6 +163,11 @@
       <div class="start-actions">
         <button id="btn-start-play" class="btn btn-ink">시작하기</button>
         <button id="btn-start-gallery" class="btn btn-paper">갤러리 보기</button>
+        <button id="btn-start-login" class="btn btn-google" style="display:none;">
+          <svg width="18" height="18"><use href="#ico-google" /></svg>
+          구글로 로그인하고 모든 스테이지 열기
+        </button>
+        <p id="start-account-note" class="account-note" style="display:none;"></p>
       </div>
     </section>
 
@@ -193,7 +211,7 @@
         </button>
         <div class="top-center">
           <div class="game-title-row">
-            <h2 id="game-stage-title" class="top-title">01 · 딸기</h2>
+            <h2 id="game-stage-title" class="top-title">01</h2>
             <span id="game-diff-badge" class="diff-badge diff-0">중간</span>
             <span id="game-boss-badge" class="boss-badge" style="display:none;">BOSS</span>
           </div>
@@ -221,8 +239,10 @@
               <span class="pip"></span>
               <span class="pip"></span>
               <span class="pip"></span>
+              <span class="pip"></span>
+              <span class="pip"></span>
             </div>
-            <span id="hud-mistakes" class="hud-v hud-v-sm">0/3</span>
+            <span id="hud-mistakes" class="hud-v hud-v-sm">0/5</span>
           </div>
         </div>
       </div>
@@ -322,7 +342,7 @@
     <!-- ==================== 실패 (다시 도전) 모달 ==================== -->
     <div id="modal-fail" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fail-title">
       <div class="modal-card">
-        <span class="modal-pill fail">실수 3회</span>
+        <span class="modal-pill fail">실수 5회</span>
         <h3 id="fail-title" class="modal-title">다시 도전해 볼까요?</h3>
         <p class="modal-desc">앞이 비어 있는 줄부터 차근차근 빼내면<br />모든 그림을 끝까지 완성할 수 있어요</p>
 
@@ -353,6 +373,48 @@
       </div>
     </div>
 
+    <!-- ==================== 로그인 / 내 계정 모달 ==================== -->
+    <div id="modal-account" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-title">
+      <div class="modal-card account-card">
+        <span id="account-pill" class="modal-pill reward">LOGIN</span>
+        <h3 id="account-title" class="modal-title">로그인</h3>
+        <p id="account-desc" class="modal-desc"></p>
+        <div id="account-profile" class="account-profile" style="display:none;">
+          <div id="account-avatar" class="account-avatar"></div>
+          <div class="account-meta">
+            <strong id="account-name"></strong>
+            <span id="account-email"></span>
+          </div>
+        </div>
+        <div class="modal-btns">
+          <button id="btn-account-google" class="btn btn-google">
+            <svg width="18" height="18"><use href="#ico-google" /></svg>
+            Google 계정으로 계속하기
+          </button>
+          <a id="btn-account-admin" class="btn btn-admin" href="admin.html" style="display:none;">관리자 모드 (모바일 화면 보기)</a>
+          <button id="btn-account-logout" class="btn btn-paper" style="display:none;">로그아웃</button>
+          <button id="btn-account-close" class="btn btn-paper">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 회원가입 (첫 로그인 시 닉네임) 모달 ==================== -->
+    <div id="modal-signup" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="signup-title">
+      <div class="modal-card account-card">
+        <span class="modal-pill clear">WELCOME</span>
+        <h3 id="signup-title" class="modal-title">회원가입</h3>
+        <p class="modal-desc">처음 오셨네요! 게임에서 쓸 닉네임을 정해 주세요.<br />가입하면 모든 게임의 진행 상황이 계정에 저장돼요.</p>
+        <form id="signup-form" class="signup-form">
+          <label for="signup-nickname" class="signup-label">닉네임 (최대 12자)</label>
+          <input id="signup-nickname" class="signup-input" type="text" maxlength="12" autocomplete="nickname" required />
+          <div class="modal-btns">
+            <button type="submit" id="btn-signup-submit" class="btn btn-ink">가입 완료</button>
+            <button type="button" id="btn-signup-cancel" class="btn btn-paper">취소 (로그아웃)</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <!-- 하단 광고 예약 자리 -->
@@ -362,6 +424,12 @@
     </footer>
   </main>
 
+  <!-- Firebase (구글 로그인 + 진행 저장) -->
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
   <script src="stages.js"></script>
   <script src="game.js"></script>
 </body>

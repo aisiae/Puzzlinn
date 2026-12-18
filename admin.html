@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Puzzlinn 관리자 모드</title>
+  <style>
+    :root {
+      --bg: #0b0c11;
+      --panel: #161925;
+      --card: #1e2130;
+      --line: #2c3045;
+      --border: #454b68;
+      --text: #eceaf4;
+      --muted: #9a9db2;
+      --blue: #5b9bff;
+      --gold: #e6ae33;
+      --berry: #ec5560;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+    header h1 { font-size: 16px; font-weight: 900; margin-right: 6px; }
+    header h1 span { color: var(--gold); }
+    .group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .group label { font-size: 12px; font-weight: 800; color: var(--muted); }
+    select, input[type="text"], button, a.btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    input[type="text"] { cursor: text; width: 150px; }
+    button.on { background: var(--blue); border-color: #8bb8ff; color: #04142e; }
+    .check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .spacer { flex: 1; }
+    .who { font-size: 12px; color: var(--muted); }
+
+    main {
+      flex: 1;
+      overflow: auto;
+      padding: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 26px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .device {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .device-name { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+    .device-name b { color: var(--text); }
+    .frame-box {
+      box-sizing: content-box;
+      position: relative;
+      border-radius: 28px;
+      border: 10px solid #2a2d3c;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 1px #3a3f58;
+      overflow: hidden;
+      background: #000;
+    }
+    .frame-box iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border: 0;
+      transform-origin: 0 0;
+      background: #14161f;
+    }
+
+    .gate {
+      margin: auto;
+      max-width: 380px;
+      text-align: center;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 22px;
+    }
+    .gate h2 { font-size: 20px; margin-bottom: 8px; }
+    .gate p { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 16px; }
+    .gate .btn { display: inline-block; margin: 4px; }
+    .notice {
+      width: 100%;
+      font-size: 12.5px;
+      color: #ffd98a;
+      background: #2b2616;
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 9px 12px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Puzzlinn <span>관리자 모드</span></h1>
+
+    <div class="group" id="controls" hidden>
+      <label for="sel-device">기기</label>
+      <select id="sel-device"></select>
+      <button id="btn-all" type="button" title="여러 기기를 한 번에 비교">모두 비교</button>
+      <button id="btn-rotate" type="button" title="가로/세로 전환">가로로</button>
+      <label for="sel-zoom">크기</label>
+      <select id="sel-zoom">
+        <option value="fit">화면에 맞춤</option>
+        <option value="1">100%</option>
+        <option value="0.75">75%</option>
+        <option value="0.5">50%</option>
+      </select>
+      <label for="inp-url">페이지</label>
+      <input id="inp-url" type="text" value="index.html" title="미리 볼 페이지 주소 (게임이 늘어나면 바꿔 보세요)" />
+      <button id="btn-reload" type="button">새로고침</button>
+      <label class="check" title="관리자 계정에서만 적용돼요"><input id="chk-unlock" type="checkbox" /> 모든 스테이지 열기 (테스트)</label>
+    </div>
+
+    <span class="spacer"></span>
+    <span id="who" class="who"></span>
+    <a class="btn" href="index.html">게임으로</a>
+  </header>
+
+  <main id="stage"></main>
+
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // 자주 쓰는 휴대폰/태블릿 화면 크기 (CSS 픽셀 기준)
+      const DEVICES = [
+        { id: 'galaxy-s24', name: 'Galaxy S24', w: 360, h: 780 },
+        { id: 'galaxy-fold', name: 'Galaxy Z Fold (접은 화면)', w: 344, h: 882 },
+        { id: 'iphone-se', name: 'iPhone SE', w: 375, h: 667 },
+        { id: 'iphone-15', name: 'iPhone 15', w: 393, h: 852 },
+        { id: 'iphone-15-pro-max', name: 'iPhone 15 Pro Max', w: 430, h: 932 },
+        { id: 'ipad-mini', name: 'iPad mini', w: 768, h: 1024 }
+      ];
+      const COMPARE_IDS = ['galaxy-s24', 'iphone-se', 'iphone-15', 'iphone-15-pro-max'];
+      const UNLOCK_KEY = 'puzzlinn_admin_unlock_all';
+      const PREF_KEY = 'puzzlinn_admin_preview';
+
+      const stageEl = document.getElementById('stage');
+      const controls = document.getElementById('controls');
+      const whoEl = document.getElementById('who');
+      const selDevice = document.getElementById('sel-device');
+      const selZoom = document.getElementById('sel-zoom');
+      const btnAll = document.getElementById('btn-all');
+      const btnRotate = document.getElementById('btn-rotate');
+      const inpUrl = document.getElementById('inp-url');
+      const chkUnlock = document.getElementById('chk-unlock');
+
+      let pref = { device: 'galaxy-s24', all: false, landscape: false, zoom: 'fit', url: 'index.html' };
+      try {
+        pref = Object.assign(pref, JSON.parse(localStorage.getItem(PREF_KEY)) || {});
+      } catch (_) {}
+      function savePref() {
+        try { localStorage.setItem(PREF_KEY, JSON.stringify(pref)); } catch (_) {}
+      }
+
+      DEVICES.forEach(d => {
+        const o = document.createElement('option');
+        o.value = d.id;
+        o.textContent = `${d.name} (${d.w}×${d.h})`;
+        selDevice.appendChild(o);
+      });
+
+      // 같은 사이트 안의 페이지만 미리보기 (외부 주소는 막음)
+      function safeUrl(v) {
+        try {
+          const u = new URL(v || 'index.html', location.href);
+          if (u.origin !== location.origin || /admin\.html$/i.test(u.pathname)) return 'index.html';
+          return u.pathname + u.search + u.hash;
+        } catch (_) {
+          return 'index.html';
+        }
+      }
+
+      function render() {
+        selDevice.value = pref.device;
+        selDevice.disabled = pref.all;
+        selZoom.value = pref.zoom;
+        inpUrl.value = pref.url;
+        btnAll.classList.toggle('on', pref.all);
+        btnRotate.classList.toggle('on', pref.landscape);
+        btnRotate.textContent = pref.landscape ? '세로로' : '가로로';
+        try { chkUnlock.checked = localStorage.getItem(UNLOCK_KEY) === '1'; } catch (_) {}
+
+        const list = pref.all ? DEVICES.filter(d => COMPARE_IDS.includes(d.id)) : DEVICES.filter(d => d.id === pref.device);
+        stageEl.innerHTML = '';
+        const availH = stageEl.clientHeight - 44 - 40 - 20;
+        const availW = (stageEl.clientWidth - 44 - 26 * (list.length - 1)) / list.length - 28;
+
+        list.forEach(d => {
+          const w = pref.landscape ? d.h : d.w;
+          const h = pref.landscape ? d.w : d.h;
+          let scale = pref.zoom === 'fit' ? Math.min(1, availH / h, availW / w) : Number(pref.zoom);
+          scale = Math.max(0.2, Math.floor(scale * 100) / 100);
+
+          const wrap = document.createElement('div');
+          wrap.className = 'device';
+          const name = document.createElement('div');
+          name.className = 'device-name';
+          name.innerHTML = `<b></b> · ${w}×${h} · ${Math.round(scale * 100)}%`;
+          name.querySelector('b').textContent = d.name;
+
+          const box = document.createElement('div');
+          box.className = 'frame-box';
+          box.style.width = Math.round(w * scale) + 'px';
+          box.style.height = Math.round(h * scale) + 'px';
+
+          const frame = document.createElement('iframe');
+          frame.title = `${d.name} 미리보기`;
+          frame.src = safeUrl(pref.url);
+          frame.style.width = w + 'px';
+          frame.style.height = h + 'px';
+          frame.style.transform = `scale(${scale})`;
+
+          box.appendChild(frame);
+          wrap.appendChild(name);
+          wrap.appendChild(box);
+          stageEl.appendChild(wrap);
+        });
+      }
+
+      selDevice.addEventListener('change', () => { pref.device = selDevice.value; savePref(); render(); });
+      selZoom.addEventListener('change', () => { pref.zoom = selZoom.value; savePref(); render(); });
+      btnAll.addEventListener('click', () => { pref.all = !pref.all; savePref(); render(); });
+      btnRotate.addEventListener('click', () => { pref.landscape = !pref.landscape; savePref(); render(); });
+      inpUrl.addEventListener('change', () => { pref.url = safeUrl(inpUrl.value); savePref(); render(); });
+      document.getElementById('btn-reload').addEventListener('click', render);
+      chkUnlock.addEventListener('change', () => {
+        try { localStorage.setItem(UNLOCK_KEY, chkUnlock.checked ? '1' : '0'); } catch (_) {}
+        render();
+      });
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        if (controls.hidden) return;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(render, 150);
+      });
+
+      function showGate(title, desc, withLogin) {
+        controls.hidden = true;
+        stageEl.innerHTML = '';
+        const g = document.createElement('div');
+        g.className = 'gate';
+        g.innerHTML = '<h2></h2><p></p>';
+        g.querySelector('h2').textContent = title;
+        g.querySelector('p').textContent = desc;
+        if (withLogin) {
+          const b = document.createElement('button');
+          b.className = 'btn';
+          b.textContent = 'Google 계정으로 로그인';
+          b.addEventListener('click', () => PuzzlinnAuth.signIn().catch(err => console.error(err)));
+          g.appendChild(b);
+        }
+        const back = document.createElement('a');
+        back.className = 'btn';
+        back.href = 'index.html';
+        back.textContent = '게임으로 돌아가기';
+        g.appendChild(back);
+        stageEl.appendChild(g);
+      }
+
+      function openPreview(notice) {
+        controls.hidden = false;
+        render();
+        if (notice) {
+          const n = document.createElement('div');
+          n.className = 'notice';
+          n.textContent = notice;
+          stageEl.prepend(n);
+        }
+      }
+
+      PuzzlinnAuth.onChange(st => {
+        if (!st.configured) {
+          whoEl.textContent = 'Firebase 설정 전';
+          openPreview('Firebase 설정 전이라 관리자 확인 없이 열려 있어요. firebase-config.js 를 채우면 관리자 계정만 들어올 수 있어요.');
+          return;
+        }
+        if (!st.user) {
+          whoEl.textContent = '';
+          showGate('관리자 로그인', '관리자로 등록된 구글 계정으로 로그인해 주세요.', true);
+          return;
+        }
+        whoEl.textContent = st.user.email;
+        if (!st.isAdmin) {
+          showGate('관리자만 볼 수 있어요', `${st.user.email} 계정은 관리자 목록(firebase-config.js 의 PUZZLINN_ADMIN_EMAILS)에 없어요.`, false);
+          return;
+        }
+        openPreview('');
+      });
+    })();
+  </script>
+</body>
+</html>
