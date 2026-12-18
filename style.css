@@ -243,6 +243,22 @@ body {
   gap: 8px;
 }
 
+.top-left-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+a.icon-btn {
+  text-decoration: none;
+}
+
+@media (max-width: 420px) {
+  #start-stage-badge {
+    display: none;
+  }
+}
+
 .tag-chip {
   display: inline-flex;
   align-items: center;
