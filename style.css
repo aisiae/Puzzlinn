@@ -28,6 +28,11 @@
   --ad-bg: #1a1c28;
 }
 
+html {
+  /* 빠르게 두 번 눌러도 화면이 갑자기 확대되지 않게 (두 손가락 확대는 가능) */
+  touch-action: manipulation;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -866,7 +871,8 @@ a.icon-btn {
   justify-content: center;
   position: relative;
   overflow: hidden;
-  touch-action: none;
+  /* 두 손가락 확대·화면 이동은 브라우저에 맡기고, 두 번 탭 확대만 막아요 */
+  touch-action: manipulation;
   padding: 6px;
 }
 
