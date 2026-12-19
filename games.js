@@ -77,7 +77,7 @@ window.PUZZLINN_GAMES = [
   },
   {
     id: 'honeycomb',
-    name: '벌집 정리',
+    name: '헥사',
     desc: '육각 타일 더미를 놓아 같은 색끼리 모으고, 10장이 모이면 터뜨려요',
     url: 'honeycomb.html',
     color: '#f2a93b',
@@ -90,33 +90,33 @@ window.PUZZLINN_GAMES = [
     doneLabel: '스테이지 다시 하기',
     icon:
       '<svg viewBox="0 0 48 48">' +
-      '<path d="M14.0 15.9 21.8 20.1 21.8 28.3 14.0 32.5 6.2 28.3 6.2 20.1z" fill="#9a5a14"/>' +
-      '<path d="M14.0 13.7 21.8 17.9 21.8 26.1 14.0 30.3 6.2 26.1 6.2 17.9z" fill="#ffe1ad"/>' +
-      '<path d="M14.0 12.9 21.8 17.1 21.8 25.3 14.0 29.5 6.2 25.3 6.2 17.1z" fill="#9a5a14"/>' +
-      '<path d="M14.0 10.7 21.8 14.9 21.8 23.1 14.0 27.3 6.2 23.1 6.2 14.9z" fill="#fff"/>' +
-      '<path d="M34.0 13.9 41.8 18.1 41.8 26.3 34.0 30.5 26.2 26.3 26.2 18.1z" fill="#9a5a14"/>' +
-      '<path d="M34.0 11.7 41.8 15.9 41.8 24.1 34.0 28.3 26.2 24.1 26.2 15.9z" fill="#ffe1ad"/>' +
-      '<path d="M34.0 10.9 41.8 15.1 41.8 23.3 34.0 27.5 26.2 23.3 26.2 15.1z" fill="#9a5a14"/>' +
-      '<path d="M34.0 8.7 41.8 12.9 41.8 21.1 34.0 25.3 26.2 21.1 26.2 12.9z" fill="#ffe1ad"/>' +
-      '<path d="M34.0 7.9 41.8 12.1 41.8 20.3 34.0 24.5 26.2 20.3 26.2 12.1z" fill="#9a5a14"/>' +
-      '<path d="M34.0 5.7 41.8 9.9 41.8 18.1 34.0 22.3 26.2 18.1 26.2 9.9z" fill="#fff"/>' +
-      '<path d="M24.0 26.9 31.8 31.1 31.8 39.3 24.0 43.5 16.2 39.3 16.2 31.1z" fill="#9a5a14"/>' +
-      '<path d="M24.0 24.7 31.8 28.9 31.8 37.1 24.0 41.3 16.2 37.1 16.2 28.9z" fill="#ffe1ad"/>' +
-      '<path d="M24.0 23.9 31.8 28.1 31.8 36.3 24.0 40.5 16.2 36.3 16.2 28.1z" fill="#9a5a14"/>' +
-      '<path d="M24.0 21.7 31.8 25.9 31.8 34.1 24.0 38.3 16.2 34.1 16.2 25.9z" fill="#ffe1ad"/>' +
-      '<path d="M24.0 20.9 31.8 25.1 31.8 33.3 24.0 37.5 16.2 33.3 16.2 25.1z" fill="#9a5a14"/>' +
-      '<path d="M24.0 18.7 31.8 22.9 31.8 31.1 24.0 35.3 16.2 31.1 16.2 22.9z" fill="#fff"/>' +
+      '<path d="M14.0 15.9 21.8 20.1 21.8 28.3 14.0 32.5 6.2 28.3 6.2 20.1z" fill="#9a5a14" stroke="#9a5a14" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M14.0 13.7 21.8 17.9 21.8 26.1 14.0 30.3 6.2 26.1 6.2 17.9z" fill="#ffe1ad" stroke="#ffe1ad" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M14.0 12.9 21.8 17.1 21.8 25.3 14.0 29.5 6.2 25.3 6.2 17.1z" fill="#9a5a14" stroke="#9a5a14" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M14.0 10.7 21.8 14.9 21.8 23.1 14.0 27.3 6.2 23.1 6.2 14.9z" fill="#fff" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M34.0 13.9 41.8 18.1 41.8 26.3 34.0 30.5 26.2 26.3 26.2 18.1z" fill="#9a5a14" stroke="#9a5a14" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M34.0 11.7 41.8 15.9 41.8 24.1 34.0 28.3 26.2 24.1 26.2 15.9z" fill="#ffe1ad" stroke="#ffe1ad" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M34.0 10.9 41.8 15.1 41.8 23.3 34.0 27.5 26.2 23.3 26.2 15.1z" fill="#9a5a14" stroke="#9a5a14" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M34.0 8.7 41.8 12.9 41.8 21.1 34.0 25.3 26.2 21.1 26.2 12.9z" fill="#ffe1ad" stroke="#ffe1ad" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M34.0 7.9 41.8 12.1 41.8 20.3 34.0 24.5 26.2 20.3 26.2 12.1z" fill="#9a5a14" stroke="#9a5a14" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M34.0 5.7 41.8 9.9 41.8 18.1 34.0 22.3 26.2 18.1 26.2 9.9z" fill="#fff" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M24.0 26.9 31.8 31.1 31.8 39.3 24.0 43.5 16.2 39.3 16.2 31.1z" fill="#9a5a14" stroke="#9a5a14" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M24.0 24.7 31.8 28.9 31.8 37.1 24.0 41.3 16.2 37.1 16.2 28.9z" fill="#ffe1ad" stroke="#ffe1ad" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M24.0 23.9 31.8 28.1 31.8 36.3 24.0 40.5 16.2 36.3 16.2 28.1z" fill="#9a5a14" stroke="#9a5a14" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M24.0 21.7 31.8 25.9 31.8 34.1 24.0 38.3 16.2 34.1 16.2 25.9z" fill="#ffe1ad" stroke="#ffe1ad" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M24.0 20.9 31.8 25.1 31.8 33.3 24.0 37.5 16.2 33.3 16.2 25.1z" fill="#9a5a14" stroke="#9a5a14" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M24.0 18.7 31.8 22.9 31.8 31.1 24.0 35.3 16.2 31.1 16.2 22.9z" fill="#fff" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>' +
       '</svg>',
     art:
       '<svg viewBox="0 0 160 160">' +
       '<g opacity=".35" fill="none" stroke="#fff" stroke-width="2">' +
       '<path d="M80 98l17 9.8v19.6L80 137.2l-17-9.8v-19.6z"/><path d="M46 98l17 9.8v19.6L46 137.2l-17-9.8v-19.6z"/>' +
       '<path d="M114 98l17 9.8v19.6l-17 9.8-17-9.8v-19.6z"/></g>' +
-      '<path d="M63 82l17 9.8v8L63 109.6l-17-9.8v-8z" fill="#2a8a4c"/><path d="M63 74l17 9.8v8L63 101.6l-17-9.8v-8z" fill="#3fbf6a"/>' +
-      '<path d="M97 70l17 9.8v8L97 97.6l-17-9.8v-8z" fill="#2c5bb0"/><path d="M97 62l17 9.8v8L97 85.6l-17-9.8v-8z" fill="#4f8ff7"/>' +
-      '<path d="M97 54l17 9.8v8L97 77.6l-17-9.8v-8z" fill="#4f8ff7"/>' +
-      '<path d="M80 44l17 9.8v8L80 71.6l-17-9.8v-8z" fill="#a8641a"/><path d="M80 36l17 9.8v8L80 63.6l-17-9.8v-8z" fill="#f2a93b"/>' +
-      '<path d="M80 28l17 9.8v8L80 55.6l-17-9.8v-8z" fill="#ffd36b"/>' +
-      '<path d="M46 60l17 9.8v8L46 87.6l-17-9.8v-8z" fill="#a33b40"/><path d="M46 52l17 9.8v8L46 79.6l-17-9.8v-8z" fill="#f2545b"/></svg>'
+      '<path d="M63 82l17 9.8v8L63 109.6l-17-9.8v-8z" fill="#2a8a4c" stroke="#2a8a4c" stroke-width="2.2" stroke-linejoin="round"/><path d="M63 74l17 9.8v8L63 101.6l-17-9.8v-8z" fill="#3fbf6a" stroke="#3fbf6a" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M97 70l17 9.8v8L97 97.6l-17-9.8v-8z" fill="#2c5bb0" stroke="#2c5bb0" stroke-width="2.2" stroke-linejoin="round"/><path d="M97 62l17 9.8v8L97 85.6l-17-9.8v-8z" fill="#4f8ff7" stroke="#4f8ff7" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M97 54l17 9.8v8L97 77.6l-17-9.8v-8z" fill="#4f8ff7" stroke="#4f8ff7" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M80 44l17 9.8v8L80 71.6l-17-9.8v-8z" fill="#a8641a" stroke="#a8641a" stroke-width="2.2" stroke-linejoin="round"/><path d="M80 36l17 9.8v8L80 63.6l-17-9.8v-8z" fill="#f2a93b" stroke="#f2a93b" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M80 28l17 9.8v8L80 55.6l-17-9.8v-8z" fill="#ffd36b" stroke="#ffd36b" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M46 60l17 9.8v8L46 87.6l-17-9.8v-8z" fill="#a33b40" stroke="#a33b40" stroke-width="2.2" stroke-linejoin="round"/><path d="M46 52l17 9.8v8L46 79.6l-17-9.8v-8z" fill="#f2545b" stroke="#f2545b" stroke-width="2.2" stroke-linejoin="round"/></svg>'
   }
 ];
