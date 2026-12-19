@@ -376,7 +376,7 @@ window.PUZZLINN_GAMES = [
   {
     id: 'mushroom',
     name: '버섯 숲',
-    desc: '색 구역·가로줄·세로줄마다 버섯 하나, 바위 단서와 아이템으로 숲을 키워요',
+    desc: '색 구역·가로줄·세로줄마다 버섯 하나, 추리와 아이템으로 숲을 키워요',
     url: 'mushroom.html',
     color: '#cf9243',
     color2: '#5c3a18',
