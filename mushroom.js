@@ -7,7 +7,8 @@
    - 조작: 칸을 한 번 누르면 ✕, 한 번 더 누르면 버섯. 끌면 ✕ 여러 개.
            버섯이 없는 칸에 심으면 실수 (5번이면 끝)
    - 아이템: 돋보기(칸 하나 살펴보기), 반딧불(줄 하나의 빈 칸 모두 ✕), 삽(버섯 하나 캐기)
-     받는 법은 헥사와 같아요: 별 3개 +1, 보스 판 처음 깨면 +3, 매일 첫 방문 +1
+     받는 법 (Jiyoung 요청으로 줄임): 쉬움·보통은 10판째(보스 판)를 처음 깨면 +1,
+     어려움부터는 한 번도 틀리지 않고 처음 깨면 +1, 매일 첫 방문 +1
    - 1스테이지는 규칙 튜토리얼, 2스테이지는 아이템 튜토리얼 (처음 깰 때까지)
    - 10판을 깰 때마다 버섯 도감 카드 1장
    - 진행 저장: localStorage + 로그인하면 Firestore users/{uid}/games/mushroom
@@ -26,6 +27,8 @@
   const ADMIN_UNLOCK_KEY = 'puzzlinn_admin_unlock_all';
   const MAX_MISTAKES = 5;
   const START_ITEMS = { glass: 2, firefly: 2, shovel: 1 };
+  // 이 난이도(어려움)부터는 실수 없이 깬 판마다 아이템 1개, 그 전에는 10판마다 1개
+  const HARD_REWARD_DIFF = 2;
   const ITEM_META = {
     glass: { name: '돋보기', icon: '#item-glass' },
     firefly: { name: '반딧불', icon: '#item-firefly' },
@@ -1191,7 +1194,7 @@
     } else if (ph === 'free') {
       setCoach(
         '아이템 사용 끝!',
-        '아이템은 <b>별 3개</b>로 깨면 1개, 10판마다 나오는 <b>보스 판</b>을 처음 깨면 3개, <b>매일 첫 방문</b>에 1개씩 받아요. ' +
+        '아이템은 아껴 써야 해요. 처음에는 <b>10판</b>을 깰 때마다 1개, <b>어려움</b>부터는 <b>한 번도 틀리지 않고</b> 깨면 1개, <b>매일 첫 방문</b>에 1개씩 받아요. ' +
           '아이템을 쓰면 별이 줄어드니 꼭 필요할 때 쓰세요. 이제 남은 버섯을 직접 찾아 보세요!',
         '알겠어요'
       );
@@ -1296,16 +1299,20 @@
     };
     save.current = null;
 
-    // 보상: 보스 판 상자 3개 (처음 깰 때만), 별 3개 1개
+    // 보상 (처음 깰 때만): 쉬움·보통은 10판마다 1개, 어려움부터는 실수 없이 깨면 1개
     const gained = [];
     const reasons = [];
-    if (stage.boss && !(prev && prev.cleared)) {
-      gained.push(...grantRandomItems(3));
-      reasons.push('보스 상자 +3');
-    }
-    if (stars === 3) {
-      gained.push(...grantRandomItems(1));
-      reasons.push('별 3개 보상 +1');
+    const firstClear = !(prev && prev.cleared);
+    if (firstClear && !tutorialRun) {
+      if (stage.diff < HARD_REWARD_DIFF) {
+        if (stage.id % 10 === 0) {
+          gained.push(...grantRandomItems(1));
+          reasons.push('10판 클리어 보상 +1');
+        }
+      } else if (mistakes === 0) {
+        gained.push(...grantRandomItems(1));
+        reasons.push('실수 없이 클리어 +1');
+      }
     }
     const fresh = syncCards();
     persist();
