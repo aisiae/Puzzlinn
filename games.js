@@ -258,14 +258,12 @@ window.PUZZLINN_GAMES = [
       '<polygon points="88.6,15.7 98.7,21.6 98.7,33.3 88.6,39.1 78.4,33.3 78.4,21.6" fill="#ff9a2e" stroke="#ff9a2e" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="88.6,15.7 98.7,21.6 98.7,33.3 88.6,39.1 78.4,33.3 78.4,21.6" fill="url(#hxg)"/>' +
       '<ellipse cx="84.6" cy="21.4" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 84.6 21.4)"/>' +
-      '<text x="88.6" y="31.4" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">2</text>' +
       '<polygon points="77.1,43.2 87.3,49.1 87.3,60.8 77.1,66.6 67.0,60.8 67.0,49.1" fill="#1f9a45" stroke="#1f9a45" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="77.1,40.7 87.3,46.6 87.3,58.3 77.1,64.1 67.0,58.3 67.0,46.6" fill="#3fd46b" stroke="#3fd46b" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="77.1,40.6 87.3,46.5 87.3,58.2 77.1,64.0 67.0,58.2 67.0,46.5" fill="#2a55c8" stroke="#2a55c8" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="77.1,38.1 87.3,44.0 87.3,55.7 77.1,61.5 67.0,55.7 67.0,44.0" fill="#4f86ff" stroke="#4f86ff" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="77.1,38.1 87.3,44.0 87.3,55.7 77.1,61.5 67.0,55.7 67.0,44.0" fill="url(#hxg)"/>' +
       '<ellipse cx="73.1" cy="43.8" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 73.1 43.8)"/>' +
-      '<text x="77.1" y="53.8" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">1</text>' +
       '<polygon points="100.0,43.2 110.1,49.1 110.1,60.8 100.0,66.6 89.9,60.8 89.9,49.1" fill="#7a2ed0" stroke="#7a2ed0" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="100.0,40.7 110.1,46.6 110.1,58.3 100.0,64.1 89.9,58.3 89.9,46.6" fill="#b25cff" stroke="#b25cff" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="100.0,40.6 110.1,46.5 110.1,58.2 100.0,64.0 89.9,58.2 89.9,46.5" fill="#7a2ed0" stroke="#7a2ed0" stroke-width="2" stroke-linejoin="round"/>' +
@@ -276,7 +274,6 @@ window.PUZZLINN_GAMES = [
       '<polygon points="100.0,32.9 110.1,38.8 110.1,50.5 100.0,56.3 89.9,50.5 89.9,38.8" fill="#ff5a63" stroke="#ff5a63" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="100.0,32.9 110.1,38.8 110.1,50.5 100.0,56.3 89.9,50.5 89.9,38.8" fill="url(#hxg)"/>' +
       '<ellipse cx="96.0" cy="38.6" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 96.0 38.6)"/>' +
-      '<text x="100.0" y="48.6" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">5</text>' +
       '<polygon points="134.3,63.0 144.4,68.9 144.4,80.5 134.3,86.4 124.2,80.5 124.2,68.9" fill="#2a55c8" stroke="#2a55c8" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="134.3,60.5 144.4,66.4 144.4,78.0 134.3,83.9 124.2,78.0 124.2,66.4" fill="#4f86ff" stroke="#4f86ff" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="134.3,60.4 144.4,66.3 144.4,78.0 134.3,83.8 124.2,78.0 124.2,66.3" fill="#7a2ed0" stroke="#7a2ed0" stroke-width="2" stroke-linejoin="round"/>' +
@@ -295,7 +292,6 @@ window.PUZZLINN_GAMES = [
       '<polygon points="122.9,75.1 133.0,81.0 133.0,92.6 122.9,98.5 112.7,92.6 112.7,81.0" fill="#b25cff" stroke="#b25cff" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="122.9,75.1 133.0,81.0 133.0,92.6 122.9,98.5 112.7,92.6 112.7,81.0" fill="url(#hxg)"/>' +
       '<ellipse cx="118.9" cy="80.8" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 118.9 80.8)"/>' +
-      '<text x="122.9" y="90.8" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">3</text>' +
       '<polygon points="88.6,102.6 98.7,108.5 98.7,120.1 88.6,126.0 78.4,120.1 78.4,108.5" fill="#c99c10" stroke="#c99c10" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="88.6,100.1 98.7,106.0 98.7,117.6 88.6,123.5 78.4,117.6 78.4,106.0" fill="#ffd23a" stroke="#ffd23a" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="88.6,100.0 98.7,105.9 98.7,117.5 88.6,123.4 78.4,117.5 78.4,105.9" fill="#c99c10" stroke="#c99c10" stroke-width="2" stroke-linejoin="round"/>' +
@@ -306,14 +302,12 @@ window.PUZZLINN_GAMES = [
       '<polygon points="88.6,92.3 98.7,98.2 98.7,109.8 88.6,115.7 78.4,109.8 78.4,98.2" fill="#ffd23a" stroke="#ffd23a" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="88.6,92.3 98.7,98.2 98.7,109.8 88.6,115.7 78.4,109.8 78.4,98.2" fill="url(#hxg)"/>' +
       '<ellipse cx="84.6" cy="98.0" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 84.6 98.0)"/>' +
-      '<text x="88.6" y="108.0" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">6</text>' +
       '<polygon points="111.4,102.6 121.6,108.5 121.6,120.1 111.4,126.0 101.3,120.1 101.3,108.5" fill="#1593ad" stroke="#1593ad" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="111.4,100.1 121.6,106.0 121.6,117.6 111.4,123.5 101.3,117.6 101.3,106.0" fill="#2fd0ee" stroke="#2fd0ee" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="111.4,100.0 121.6,105.9 121.6,117.5 111.4,123.4 101.3,117.5 101.3,105.9" fill="#7a2ed0" stroke="#7a2ed0" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="111.4,97.5 121.6,103.4 121.6,115.0 111.4,120.9 101.3,115.0 101.3,103.4" fill="#b25cff" stroke="#b25cff" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="111.4,97.5 121.6,103.4 121.6,115.0 111.4,120.9 101.3,115.0 101.3,103.4" fill="url(#hxg)"/>' +
       '<ellipse cx="107.4" cy="103.2" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 107.4 103.2)"/>' +
-      '<text x="111.4" y="113.2" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">1</text>' +
       '<polygon points="100.0,122.4 110.1,128.2 110.1,139.9 100.0,145.8 89.9,139.9 89.9,128.2" fill="#c99c10" stroke="#c99c10" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="100.0,119.9 110.1,125.8 110.1,137.4 100.0,143.3 89.9,137.4 89.9,125.8" fill="#ffd23a" stroke="#ffd23a" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="100.0,119.8 110.1,125.7 110.1,137.3 100.0,143.2 89.9,137.3 89.9,125.7" fill="#1f9a45" stroke="#1f9a45" stroke-width="2" stroke-linejoin="round"/>' +
@@ -322,7 +316,6 @@ window.PUZZLINN_GAMES = [
       '<polygon points="100.0,114.7 110.1,120.5 110.1,132.2 100.0,138.1 89.9,132.2 89.9,120.5" fill="#3fd46b" stroke="#3fd46b" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="100.0,114.7 110.1,120.5 110.1,132.2 100.0,138.1 89.9,132.2 89.9,120.5" fill="url(#hxg)"/>' +
       '<ellipse cx="96.0" cy="120.4" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 96.0 120.4)"/>' +
-      '<text x="100.0" y="130.4" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">2</text>' +
       '<polygon points="122.9,122.4 133.0,128.2 133.0,139.9 122.9,145.8 112.7,139.9 112.7,128.2" fill="#2a55c8" stroke="#2a55c8" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="122.9,119.9 133.0,125.8 133.0,137.4 122.9,143.3 112.7,137.4 112.7,125.8" fill="#4f86ff" stroke="#4f86ff" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="122.9,119.8 133.0,125.7 133.0,137.3 122.9,143.2 112.7,137.3 112.7,125.7" fill="#cc6a12" stroke="#cc6a12" stroke-width="2" stroke-linejoin="round"/>' +
@@ -333,7 +326,6 @@ window.PUZZLINN_GAMES = [
       '<polygon points="122.9,112.1 133.0,118.0 133.0,129.7 122.9,135.5 112.7,129.7 112.7,118.0" fill="#b25cff" stroke="#b25cff" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="122.9,112.1 133.0,118.0 133.0,129.7 122.9,135.5 112.7,129.7 112.7,118.0" fill="url(#hxg)"/>' +
       '<ellipse cx="118.9" cy="117.8" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 118.9 117.8)"/>' +
-      '<text x="122.9" y="127.8" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">3</text>' +
       '<polygon points="74.0,165.5 83.5,171.0 83.5,182.0 74.0,187.5 64.5,182.0 64.5,171.0" fill="#1593ad"/>' +
       '<polygon points="74.0,163.0 83.5,168.5 83.5,179.5 74.0,185.0 64.5,179.5 64.5,168.5" fill="#2fd0ee"/>' +
       '<polygon points="74.0,162.9 83.5,168.4 83.5,179.4 74.0,184.9 64.5,179.4 64.5,168.4" fill="#1593ad"/>' +
@@ -341,7 +333,6 @@ window.PUZZLINN_GAMES = [
       '<polygon points="74.0,160.3 83.5,165.8 83.5,176.8 74.0,182.3 64.5,176.8 64.5,165.8" fill="#1593ad"/>' +
       '<polygon points="74.0,157.8 83.5,163.3 83.5,174.3 74.0,179.8 64.5,174.3 64.5,163.3" fill="#2fd0ee"/>' +
       '<polygon points="74.0,157.8 83.5,163.3 83.5,174.3 74.0,179.8 64.5,174.3 64.5,163.3" fill="url(#hxg)"/>' +
-      '<text x="74" y="172.8" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="10" fill="#fff" stroke="#333" stroke-width="2" paint-order="stroke">4</text>' +
       '<polygon points="102.0,165.5 111.5,171.0 111.5,182.0 102.0,187.5 92.5,182.0 92.5,171.0" fill="#7a2ed0"/>' +
       '<polygon points="102.0,163.0 111.5,168.5 111.5,179.5 102.0,185.0 92.5,179.5 92.5,168.5" fill="#b25cff"/>' +
       '<polygon points="102.0,162.9 111.5,168.4 111.5,179.4 102.0,184.9 92.5,179.4 92.5,168.4" fill="#1593ad"/>' +
@@ -349,7 +340,6 @@ window.PUZZLINN_GAMES = [
       '<polygon points="102.0,160.3 111.5,165.8 111.5,176.8 102.0,182.3 92.5,176.8 92.5,165.8" fill="#cc6a12"/>' +
       '<polygon points="102.0,157.8 111.5,163.3 111.5,174.3 102.0,179.8 92.5,174.3 92.5,163.3" fill="#ff9a2e"/>' +
       '<polygon points="102.0,157.8 111.5,163.3 111.5,174.3 102.0,179.8 92.5,174.3 92.5,163.3" fill="url(#hxg)"/>' +
-      '<text x="102" y="172.8" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="10" fill="#fff" stroke="#333" stroke-width="2" paint-order="stroke">1</text>' +
       '<polygon points="128.0,163.0 137.5,168.5 137.5,179.5 128.0,185.0 118.5,179.5 118.5,168.5" fill="none" stroke="#4a4f6a" stroke-width="1.4" stroke-dasharray="3 3"/>' +
       '</svg>',
     icon:
