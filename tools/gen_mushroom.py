@@ -3,7 +3,7 @@
 50개 스테이지를 만들어 mushroom-stages.js 로 씁니다.
 규칙: N×N 판, 색 구역 N개. 가로줄·세로줄·색 구역마다 버섯이 딱 1개.
       버섯끼리는 대각선을 포함해 맞닿으면 안 돼요.
-      바위 칸(16스테이지부터)에는 버섯을 둘 수 없고, 바위마다 상하좌우로 맞닿은 칸에 버섯이 정확히 1개 있어야 해요.
+      바위 칸(16스테이지부터)에는 버섯을 둘 수 없고, 바위에 적힌 숫자는 바위 주변 8칸(대각선 포함)에 있는 버섯 수예요.
 모든 판은 해답이 하나뿐이고, 사람이 쓰는 추리 단계(아래 rate)만으로 풀리는지 확인해요.
 판 크기는 난이도와 따로 섞여 나와요 (5×5 ~ 10×10). 뒤로 갈수록 바위가 늘고 더 어려운 추리 단계가 필요해요.
 
@@ -106,6 +106,20 @@ def random_solution(n, rnd):
             return sol
 
 
+def ring(n, r, c):
+    """주변 8칸 (대각선 포함)"""
+    for dr in (-1, 0, 1):
+        for dc in (-1, 0, 1):
+            rr, cc = r + dr, c + dc
+            if (dr or dc) and 0 <= rr < n and 0 <= cc < n:
+                yield rr, cc
+
+
+def rock_count(n, sol, r, c):
+    """해답 sol 에서 (r, c) 주변 8칸의 버섯 수"""
+    return sum(1 for rr, cc in ring(n, r, c) if sol[rr] == cc)
+
+
 def orth(n, r, c):
     for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         rr, cc = r + dr, c + dc
@@ -161,20 +175,22 @@ def connected_without(reg, n, g, skip):
 # 해답 세기 (최대 limit 개까지)
 # ---------------------------------------------------------------------------
 def solve(n, reg, rocks, limit=2):
+    """rocks: {(r, c): 숫자}"""
     rockset = set(rocks)
     rocks_by_row = {}
-    for (r, c) in rocks:
-        rocks_by_row.setdefault(r, []).append(c)
+    for (r, c), k in rocks.items():
+        rocks_by_row.setdefault(r, []).append((c, k))
     out = []
     cols = [-1] * n
 
     def rock_ok(r):
-        for c in rocks_by_row.get(r, []):
+        # r 줄 바위는 r-1, r, r+1 줄이 다 정해지면 확인
+        for c, want in rocks_by_row.get(r, []):
             k = 0
-            if r > 0 and cols[r - 1] == c: k += 1
-            if r + 1 < n and cols[r + 1] == c: k += 1
-            if cols[r] in (c - 1, c + 1): k += 1
-            if k != 1:
+            for rr in (r - 1, r, r + 1):
+                if 0 <= rr < n and abs(cols[rr] - c) <= 1:
+                    k += 1
+            if k != want:
                 return False
         return True
 
@@ -224,7 +240,8 @@ class Logic:
             self.units.append([(r, i) for r in range(n)])
         for g in range(n):
             self.units.append([(r, c) for r in range(n) for c in range(n) if reg[r][c] == g])
-        self.rock_nb = {k: list(orth(n, *k)) for k in self.rocks}
+        # 바위마다 (주변 8칸, 숫자)
+        self.rock_nb = {k: (list(ring(n, *k)), rocks[k]) for k in self.rocks}
 
     def copy(self):
         o = Logic.__new__(Logic)
@@ -247,10 +264,6 @@ class Logic:
         for k in self.cand:
             if self.reg[k[0]][k[1]] == g:
                 out.add(k)
-        # 바위 옆에 두면, 그 바위의 다른 이웃 칸은 못 써요
-        for rk, nb in self.rock_nb.items():
-            if cell in nb:
-                out.update(nb)
         out.discard(cell)
         return out
 
@@ -260,14 +273,18 @@ class Logic:
         self.placed.add(cell)
         self.cand.discard(cell)
         self.cand -= self.kills(cell)
+        # 숫자를 다 채운 바위의 나머지 주변 칸은 못 써요
+        for rk, (nb, want) in self.rock_nb.items():
+            if cell in nb and sum(1 for k in nb if k in self.placed) >= want:
+                self.cand -= set(nb)
 
     def check(self):
         for u in self.units:
             if not any(k in self.placed for k in u) and not any(k in self.cand for k in u):
                 raise Contradiction()
-        for rk, nb in self.rock_nb.items():
+        for rk, (nb, want) in self.rock_nb.items():
             m = sum(1 for k in nb if k in self.placed)
-            if m > 1 or (m == 0 and not any(k in self.cand for k in nb)):
+            if m > want or m + sum(1 for k in nb if k in self.cand) < want:
                 raise Contradiction()
 
     def done(self):
@@ -282,11 +299,17 @@ class Logic:
             if len(cs) == 1:
                 self.place(cs[0])
                 return True
-        for rk, nb in self.rock_nb.items():
-            if any(k in self.placed for k in nb):
-                continue
+        for rk, (nb, want) in self.rock_nb.items():
+            m = sum(1 for k in nb if k in self.placed)
             cs = [k for k in nb if k in self.cand]
-            if len(cs) == 1:
+            if not cs:
+                continue
+            if m == want:
+                # 숫자를 다 채웠으면 (0 바위 포함) 나머지 주변 칸 지우기
+                self.cand -= set(cs)
+                return True
+            if m + len(cs) == want:
+                # 남은 칸이 딱 필요한 만큼이면 거기가 버섯
                 self.place(cs[0])
                 return True
         return False
@@ -332,8 +355,11 @@ class Logic:
     # --- 단계 3: 두면 어떤 줄/구역/바위가 막혀 버리는 칸 지우기
     def step3(self):
         by = self.group_cands()
-        rock_open = {rk: set(k for k in nb if k in self.cand) for rk, nb in self.rock_nb.items()
-                     if not any(k in self.placed for k in nb)}
+        rock_open = {}
+        for rk, (nb, want) in self.rock_nb.items():
+            m = sum(1 for k in nb if k in self.placed)
+            if m < want:
+                rock_open[rk] = (set(k for k in nb if k in self.cand), want - m)
         for cell in sorted(self.cand):
             ks = self.kills(cell) | {cell}
             for key, s in by.items():
@@ -342,10 +368,11 @@ class Logic:
                 if s and s <= ks:
                     self.cand.discard(cell)
                     return True
-            for rk, s in rock_open.items():
-                if cell in s:
-                    continue
-                if s <= ks:
+            for rk, (s, need) in rock_open.items():
+                # 여기 두면 이 바위 숫자를 채울 칸이 모자라요
+                got = 1 if cell in s else 0
+                left = len(s - ks - {cell})
+                if got + left < need:
                     self.cand.discard(cell)
                     return True
         return False
@@ -428,7 +455,8 @@ def rate(n, reg, rocks):
 # ---------------------------------------------------------------------------
 # 해답이 하나가 되도록 고치기
 # ---------------------------------------------------------------------------
-def fix_by_regions(n, reg, sol, rnd, rocks=(), tries=60):
+def fix_by_regions(n, reg, sol, rnd, rocks=None, tries=60):
+    rocks = rocks or {}
     true_cells = set((r, sol[r]) for r in range(n))
     for _ in range(tries):
         sols = solve(n, reg, rocks, 2)
@@ -458,9 +486,6 @@ def rock_ok_cell(n, sol, cell, rocks):
     r, c = cell
     if sol[r] == c:
         return False
-    m = sum(1 for rr, cc in orth(n, r, c) if sol[rr] == cc)
-    if m != 1:
-        return False
     # 바위끼리 붙지 않게
     for rr, cc in orth(n, r, c):
         if (rr, cc) in rocks:
@@ -469,34 +494,44 @@ def rock_ok_cell(n, sol, cell, rocks):
 
 
 def add_rocks(n, reg, sol, rnd, lo, hi):
-    """다른 해답을 막는 바위부터 놓고, 모자라면 더 놓아요"""
-    rocks = []
+    """다른 해답을 가장 많이 막는 바위부터 놓아요 (숫자 = 정답에서 주변 8칸 버섯 수)"""
+    rocks = {}
     cands = [(r, c) for r in range(n) for c in range(n)]
-    for _ in range(40):
-        sols = solve(n, reg, rocks, 2)
-        if len(sols) == 1:
+    for _ in range(hi + 1):
+        sols = solve(n, reg, rocks, 60)
+        alts = [s for s in sols if s != sol]
+        if not alts:
             break
         if len(rocks) >= hi:
-            return None
-        alt = [s for s in sols if s != sol][0]
-        good = []
+            break
+        best, best_k = [], 0
         for cell in cands:
             if cell in rocks or not rock_ok_cell(n, sol, cell, rocks):
                 continue
             r, c = cell
-            # 다른 해답에서는 이 바위 규칙이 깨지는가
-            if alt[r] == c:
-                good.append(cell)
-                continue
-            m = sum(1 for rr, cc in orth(n, r, c) if alt[rr] == cc)
-            if m != 1:
-                good.append(cell)
-        if not good:
-            return None
-        rocks.append(rnd.choice(good))
-    if len(solve(n, reg, rocks, 2)) != 1:
-        return None
+            want = rock_count(n, sol, r, c)
+            # 이 바위 숫자로 막히는 다른 해답 수
+            k = sum(1 for a in alts if a[r] == c or rock_count(n, a, r, c) != want)
+            if k > best_k:
+                best, best_k = [cell], k
+            elif k == best_k and k:
+                best.append(cell)
+        if not best:
+            break
+        cell = rnd.choice(best)
+        rocks[cell] = rock_count(n, sol, *cell)
+    # 바위가 모자라면 단서용 바위를 더 놓아요
+    spare = [k for k in cands if k not in rocks and rock_ok_cell(n, sol, k, rocks)]
+    rnd.shuffle(spare)
+    for cell in spare:
+        if len(rocks) >= lo:
+            break
+        if rock_ok_cell(n, sol, cell, rocks):
+            rocks[cell] = rock_count(n, sol, *cell)
     if len(rocks) < lo:
+        return None
+    # 그래도 해답이 여럿이면 구역 모양을 조금 고쳐요
+    if len(solve(n, reg, rocks, 2)) != 1 and not fix_by_regions(n, reg, sol, rnd, rocks):
         return None
     return rocks
 
@@ -511,14 +546,14 @@ def make_stage(sid, rnd):
         reg = grow_regions(n, sol, rnd)
         if p['rocks'][1] > 0:
             # 바위가 꼭 필요하도록: 바위 없이는 해답이 여럿인 판에 바위를 더해 하나로 만들어요
-            pre = solve(n, reg, [], 2)
+            pre = solve(n, reg, {}, 2)
             if len(pre) < 2:
                 continue
             rocks = add_rocks(n, reg, sol, rnd, *p['rocks'])
             if rocks is None:
                 continue
         else:
-            rocks = []
+            rocks = {}
             if not fix_by_regions(n, reg, sol, rnd):
                 continue
         # 한 구역이 너무 크면 보기 안 좋아서 다시 (가장 큰 구역 ≤ 2n-2칸)
@@ -547,7 +582,7 @@ def make_stage(sid, rnd):
         'boss': p['boss'],
         'n': n,
         'regions': [''.join(chr(65 + g) for g in row) for row in reg],
-        'rocks': [[r, c] for r, c in sorted(rocks)],
+        'rocks': [[r, c, rocks[(r, c)]] for r, c in sorted(rocks)],
         'sol': sol,
         'level': lv,
         '_cnt': cnt,
@@ -588,7 +623,7 @@ def main():
         f.write('   tools/gen_mushroom.py 로 만든 50개 스테이지입니다. 직접 고치지 말고 생성기를 고쳐 주세요.\n')
         f.write('   n       : 판 크기 (n×n, 색 구역도 n개)\n')
         f.write('   regions : 줄마다 칸의 구역 글자 (A, B, C…)\n')
-        f.write('   rocks   : 바위 칸 [줄, 칸] · 바위마다 상하좌우로 맞닿은 버섯이 정확히 1개\n')
+        f.write('   rocks   : 바위 칸 [줄, 칸, 숫자] · 숫자 = 바위 주변 8칸(대각선 포함)의 버섯 수\n')
         f.write('   sol     : 정답 (줄마다 버섯이 있는 칸 번호) · 해답은 하나뿐\n')
         f.write('   level   : 풀 때 필요한 가장 어려운 추리 단계 (1~5) · boss : 10판마다 보스 (상자 보상)\n')
         f.write('========================================================= */\n')
