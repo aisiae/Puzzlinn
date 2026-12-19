@@ -28,9 +28,20 @@
   const ITEM_KEYS = Object.keys(ITEM_META);
   const Auth = window.PuzzlinnAuth || null;
 
-  // 타일 색 (번호 순서대로 스테이지에 등장). 어두운 바탕에서 서로 잘 구분되게 고른 9가지
-  // 선명하고 맑은 색 (빨강, 노랑, 초록, 파랑, 보라, 하늘, 주황, 분홍, 흰색)
-  const COLORS = ['#ff3d4f', '#ffd21f', '#33d65a', '#2f6dff', '#b147ff', '#1fd3f2', '#ff8a1f', '#ff5cb8', '#f4f4f6'];
+  // 타일 색 (번호 순서대로 스테이지에 등장). 선명한 3D 플라스틱 칩 팔레트
+  // (0:빨강, 1:노랑, 2:초록, 3:파랑, 4:보라, 5:하늘, 6:주황, 7:분홍, 8:흰색)
+  const CHIP_PALETTE = [
+    { topLight: '#ff4842', topBase: '#f92424', topDark: '#e3161a', bevelHi: '#ff7d78', sideMid: '#d91518', sideDark: '#9e0a10', groove: '#6b0509' }, // 0 빨강
+    { topLight: '#fff038', topBase: '#ffe008', topDark: '#f2c400', bevelHi: '#fff78c', sideMid: '#e8a200', sideDark: '#b86d00', groove: '#7a4200' }, // 1 노랑
+    { topLight: '#68f516', topBase: '#42e300', topDark: '#2ec400', bevelHi: '#a4ff66', sideMid: '#26a800', sideDark: '#166e00', groove: '#0c4500' }, // 2 초록
+    { topLight: '#4788ff', topBase: '#1e66ff', topDark: '#144ee0', bevelHi: '#85b3ff', sideMid: '#1246cc', sideDark: '#0b2c8c', groove: '#061a59' }, // 3 파랑
+    { topLight: '#c266ff', topBase: '#a43bff', topDark: '#8824e6', bevelHi: '#dca6ff', sideMid: '#781cc9', sideDark: '#4f0e8c', groove: '#300759' }, // 4 보라
+    { topLight: '#4ee2ff', topBase: '#12ccff', topDark: '#00b0eb', bevelHi: '#9cf0ff', sideMid: '#0096d6', sideDark: '#006299', groove: '#003d66' }, // 5 하늘
+    { topLight: '#ff9a38', topBase: '#ff7812', topDark: '#e65e00', bevelHi: '#ffc280', sideMid: '#d45200', sideDark: '#993300', groove: '#631d00' }, // 6 주황
+    { topLight: '#ff66cc', topBase: '#ff33b8', topDark: '#e61c9f', bevelHi: '#ffa6e0', sideMid: '#cc148a', sideDark: '#8f0a5e', groove: '#59043a' }, // 7 분홍
+    { topLight: '#ffffff', topBase: '#f6f8fc', topDark: '#e4e9f2', bevelHi: '#ffffff', sideMid: '#cfd6e2', sideDark: '#a6b0c2', groove: '#7c879b' }  // 8 흰색
+  ];
+  const COLORS = CHIP_PALETTE.map(p => p.topBase);
 
   const $ = id => document.getElementById(id);
 
@@ -556,30 +567,12 @@
   });
 
   /* ---------- 색 도우미 ---------- */
-  function shade(hex, f) {
-    const n = parseInt(hex.slice(1), 16);
-    let r = (n >> 16) & 255;
-    let g = (n >> 8) & 255;
-    let b = n & 255;
-    if (f < 0) {
-      r *= 1 + f;
-      g *= 1 + f;
-      b *= 1 + f;
-    } else {
-      r += (255 - r) * f;
-      g += (255 - g) * f;
-      b += (255 - b) * f;
-    }
-    return `rgb(${r | 0},${g | 0},${b | 0})`;
-  }
-  const FACE = COLORS.map(c => c);
-  const SIDE = COLORS.map(c => shade(c, -0.3)); // 타일 옆면
-  const RIM = COLORS.map(c => shade(c, 0.35)); // 타일 가장자리의 밝은 띠
-  const HIGH = COLORS.map(c => shade(c, 0.55)); // 윗면 광택
+  const FACE = CHIP_PALETTE.map(p => p.topBase);
+  const CHIP_ROUND = 0.27;
 
   /* 육각형 경로. 꼭짓점을 둥글게 깎아 부드러운 모양으로 그려요 (round = 반지름 대비 둥근 정도) */
   function hexPath(c, x, y, r, sq, round) {
-    const k = round == null ? 0.22 : round;
+    const k = round == null ? CHIP_ROUND : round;
     const pts = [];
     for (let i = 0; i < 6; i++) {
       const a = (Math.PI / 180) * (60 * i - 90);
@@ -603,70 +596,129 @@
   }
 
   function layerStep(r, n) {
-    const lh = r * 0.1;
-    const maxRise = r * 1.3;
+    const lh = r * 0.135;
+    const maxRise = r * 1.38;
     return n * lh > maxRise ? maxRise / n : lh;
   }
 
-  /* 더미 하나 그리기 (x, y = 바닥 칸 중심). 맨 위에 같은 색 장수를 표시 */
+  /* 더미 하나 그리기 (x, y = 바닥 칸 중심). 입체 베벨 플라스틱 칩 + 맨 위 같은 색 장수 표시 */
   function drawStack(c, s, x, y, r, opts) {
     if (!s || !s.length) return;
     const o = opts || {};
     const n = s.length;
     const lh = layerStep(r, n);
-    const ri = r * 0.9;
-    // 얇은 타일: 옆면 두께를 층 간격에 맞춰 얇게, 각 타일 윗가장자리에 밝은 띠를 둬서 겹겹이 쌓인 느낌
-    const thick = Math.max(1.6, Math.min(r * 0.09, lh * 0.95));
+    const ri = r * 0.92;
+    const thick = Math.max(2.2, Math.min(r * 0.145, lh * 1.08));
+
+    // 바닥 접지 그림자
+    hexPath(c, x, y + thick + r * 0.08, ri * 1.01, SQUASH, CHIP_ROUND);
+    c.fillStyle = 'rgba(0,0,0,0.34)';
+    c.fill();
+    hexPath(c, x, y + thick + r * 0.025, ri * 0.99, SQUASH, CHIP_ROUND);
+    c.fillStyle = 'rgba(0,0,0,0.22)';
+    c.fill();
+
+    // 같은 색이 연속될 때 옆면 그라데이션을 재사용해 성능을 유지해요
+    let lastCol = -1;
+    let sideGrad = null;
+    let rimGrad = null;
+
     for (let i = 0; i < n; i++) {
       const col = s[i];
+      const pal = CHIP_PALETTE[col] || CHIP_PALETTE[0];
       const yy = y - i * lh;
-      hexPath(c, x, yy + thick, ri, SQUASH);
-      c.fillStyle = SIDE[col];
+
+      if (col !== lastCol) {
+        lastCol = col;
+        sideGrad = c.createLinearGradient(x - ri, 0, x + ri, 0);
+        sideGrad.addColorStop(0, pal.sideDark);
+        sideGrad.addColorStop(0.22, pal.sideMid);
+        sideGrad.addColorStop(0.5, pal.topBase);
+        sideGrad.addColorStop(0.78, pal.sideMid);
+        sideGrad.addColorStop(1, pal.sideDark);
+
+        rimGrad = c.createLinearGradient(x - ri, 0, x + ri, 0);
+        rimGrad.addColorStop(0, pal.sideMid);
+        rimGrad.addColorStop(0.24, pal.topBase);
+        rimGrad.addColorStop(0.5, pal.bevelHi);
+        rimGrad.addColorStop(0.76, pal.topBase);
+        rimGrad.addColorStop(1, pal.sideMid);
+      }
+
+      // 1) 아래쪽 둥근 홈(칩 사이 음영선)
+      hexPath(c, x, yy + thick, ri, SQUASH, CHIP_ROUND);
+      c.fillStyle = pal.groove;
       c.fill();
-      hexPath(c, x, yy + thick * 0.35, ri, SQUASH);
-      c.fillStyle = RIM[col];
+
+      // 2) 입체 곡면 옆벽
+      hexPath(c, x, yy + thick * 0.64, ri, SQUASH, CHIP_ROUND);
+      c.fillStyle = sideGrad;
       c.fill();
-      hexPath(c, x, yy, ri, SQUASH);
-      c.fillStyle = FACE[col];
+
+      // 3) 둥근 앞쪽 테두리 광택 띠
+      hexPath(c, x, yy + thick * 0.26, ri * 0.996, SQUASH, CHIP_ROUND);
+      c.fillStyle = rimGrad;
       c.fill();
+
+      // 4) 중간 칩 윗면 (맨 위 칩은 아래에서 정밀하게 그림)
+      if (i < n - 1) {
+        hexPath(c, x, yy, ri * 0.985, SQUASH, CHIP_ROUND);
+        c.fillStyle = pal.topBase;
+        c.fill();
+      }
     }
+
+    // 맨 위 칩: 둥근 베벨 테두리 + 매끈한 플라스틱 윗면
     const topY = y - (n - 1) * lh;
     const tc = s[n - 1];
-    // 윗면 광택: 위쪽은 밝고 아래로 갈수록 본래 색이 되는 매끈한 그라데이션
-    const g = c.createLinearGradient(x - ri * 0.5, topY - ri * SQUASH, x + ri * 0.3, topY + ri * SQUASH);
-    g.addColorStop(0, HIGH[tc]);
-    g.addColorStop(0.45, FACE[tc]);
-    g.addColorStop(1, shade(COLORS[tc], -0.08));
-    hexPath(c, x, topY, ri, SQUASH);
-    c.fillStyle = g;
+    const tpal = CHIP_PALETTE[tc] || CHIP_PALETTE[0];
+
+    // 바깥 베벨 림
+    const bevelG = c.createLinearGradient(
+      x - ri * 0.65,
+      topY - ri * SQUASH * 0.85,
+      x + ri * 0.65,
+      topY + ri * SQUASH * 0.85
+    );
+    bevelG.addColorStop(0, tpal.bevelHi);
+    bevelG.addColorStop(0.42, tpal.topLight);
+    bevelG.addColorStop(0.78, tpal.topBase);
+    bevelG.addColorStop(1, tpal.sideMid);
+    hexPath(c, x, topY, ri, SQUASH, CHIP_ROUND);
+    c.fillStyle = bevelG;
     c.fill();
-    // 반사광 한 줄
-    c.save();
-    hexPath(c, x, topY, ri * 0.82, SQUASH);
-    c.clip();
-    c.globalAlpha = 0.22;
-    c.fillStyle = '#fff';
-    c.beginPath();
-    c.ellipse(x - ri * 0.25, topY - ri * SQUASH * 0.55, ri * 0.55, ri * SQUASH * 0.22, -0.35, 0, Math.PI * 2);
+
+    // 안쪽 매끈한 윗면
+    const faceY = topY - thick * 0.03;
+    const faceG = c.createLinearGradient(
+      x - ri * 0.55,
+      faceY - ri * SQUASH * 0.75,
+      x + ri * 0.55,
+      faceY + ri * SQUASH * 0.75
+    );
+    faceG.addColorStop(0, tpal.topLight);
+    faceG.addColorStop(0.55, tpal.topBase);
+    faceG.addColorStop(1, tpal.topDark);
+    hexPath(c, x, faceY, ri * 0.905, SQUASH, CHIP_ROUND);
+    c.fillStyle = faceG;
     c.fill();
-    c.restore();
+
+    // 윗면 베벨 가장자리 은은한 하이라이트 라인
+    const sheenG = c.createLinearGradient(x, faceY - ri * SQUASH, x, faceY + ri * SQUASH);
+    sheenG.addColorStop(0, tc === 8 ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.52)');
+    sheenG.addColorStop(0.42, 'rgba(255,255,255,0.12)');
+    sheenG.addColorStop(0.58, 'rgba(255,255,255,0)');
+    sheenG.addColorStop(1, 'rgba(0,0,0,0.08)');
+    hexPath(c, x, faceY, ri * 0.91, SQUASH, CHIP_ROUND);
+    c.lineWidth = Math.max(1, r * 0.036);
+    c.strokeStyle = sheenG;
+    c.stroke();
+
     if (o.outline) {
-      hexPath(c, x, topY, ri + 2, SQUASH);
+      hexPath(c, x, topY, ri + 2, SQUASH, CHIP_ROUND);
       c.lineWidth = 3;
       c.strokeStyle = o.outline;
       c.stroke();
-    }
-    if (!o.noCount) {
-      const run = E.topRun(s);
-      c.font = `900 ${Math.max(9, r * 0.44)}px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.lineWidth = Math.max(1.5, r * 0.08);
-      c.lineJoin = 'round';
-      c.strokeStyle = 'rgba(10,12,20,0.4)';
-      c.strokeText(String(run), x, topY + 1);
-      c.fillStyle = tc === 8 || tc === 1 ? '#2a2418' : '#fff';
-      c.fillText(String(run), x, topY + 1);
     }
   }
 
@@ -693,39 +745,90 @@
     if (flights.length || effects.length || pulsing || trayPop.some(t => now - t < 400)) requestDraw();
   }
 
+  /* 입체 베벨 육각 판 칸 하나 그리기 */
+  function drawBoardCell(c, x, y, r, state) {
+    const cr = r * 0.96;
+    const round = 0.22;
+    const depth = Math.max(2.5, r * 0.13);
+    const hover = state === 'hover';
+    const hint = state && typeof state === 'object' && state.hint;
+
+    // 1) 바닥 그림자
+    hexPath(c, x, y + depth + r * 0.06, cr * 1.01, SQUASH, round);
+    c.fillStyle = 'rgba(4,6,12,0.45)';
+    c.fill();
+
+    // 2) 타일 입체 옆면 (두께)
+    hexPath(c, x, y + depth, cr, SQUASH, round);
+    c.fillStyle = hover ? '#7a4d0e' : '#101422';
+    c.fill();
+
+    // 3) 바깥 베벨 테두리
+    const rimG = c.createLinearGradient(x - cr * 0.5, y - cr * SQUASH, x + cr * 0.5, y + cr * SQUASH);
+    if (hover) {
+      rimG.addColorStop(0, '#ffd87a');
+      rimG.addColorStop(1, '#c47b16');
+    } else {
+      rimG.addColorStop(0, '#3a4262');
+      rimG.addColorStop(0.55, '#252b42');
+      rimG.addColorStop(1, '#191d2e');
+    }
+    hexPath(c, x, y, cr, SQUASH, round);
+    c.fillStyle = rimG;
+    c.fill();
+
+    // 4) 안쪽 매끈한 윗면
+    const faceG = c.createLinearGradient(x, y - cr * SQUASH, x, y + cr * SQUASH);
+    if (hover) {
+      faceG.addColorStop(0, '#4f3c16');
+      faceG.addColorStop(1, '#33260e');
+    } else if (hint) {
+      faceG.addColorStop(0, '#2c334d');
+      faceG.addColorStop(1, '#20263b');
+    } else {
+      faceG.addColorStop(0, '#252b42');
+      faceG.addColorStop(1, '#1b2033');
+    }
+    hexPath(c, x, y, cr * 0.89, SQUASH, round);
+    c.fillStyle = faceG;
+    c.fill();
+
+    // 5) 은은한 상단 하이라이트 또는 배치 가능 힌트 테두리
+    hexPath(c, x, y, cr * 0.96, SQUASH, round);
+    if (hover) {
+      c.lineWidth = 2;
+      c.strokeStyle = '#ffd066';
+      c.stroke();
+    } else if (hint) {
+      c.lineWidth = 1.6;
+      c.strokeStyle = `rgba(242,169,59,${0.28 + 0.34 * state.pulse})`;
+      c.stroke();
+    } else {
+      c.lineWidth = 1;
+      c.strokeStyle = 'rgba(255,255,255,0.06)';
+      c.stroke();
+    }
+  }
+
   function draw(now) {
     ctx.clearRect(0, 0, W, H);
     ctx.lineJoin = 'round';
     const hoverCell = drag ? dropTarget(drag.x, drag.y - drag.lift) : -1;
     const pulse = 0.55 + 0.45 * Math.sin(now / 160);
 
-    // 판 바닥 칸
-    for (let i = 0; i < centers.length; i++) {
+    // 판 바닥 칸: 위쪽 줄부터 그려 입체 옆면이 자연스럽게 겹치도록
+    const order = centers.map((c, i) => i).sort((a, b) => centers[a][1] - centers[b][1] || centers[a][0] - centers[b][0]);
+    for (let k = 0; k < order.length; k++) {
+      const i = order[k];
       const [x, y] = centers[i];
-      hexPath(ctx, x, y + R * 0.1, R * 0.97, SQUASH, 0.12);
-      ctx.fillStyle = '#0c0e15';
-      ctx.fill();
-      hexPath(ctx, x, y, R * 0.97, SQUASH, 0.12);
       const empty = !stacks[i].length;
-      let fill = '#1c2030';
-      let stroke = '#2c3248';
-      if (empty && (selectedTray >= 0 || (mode === 'move' && moveFrom >= 0))) {
-        fill = '#222638';
-        stroke = `rgba(242,169,59,${0.25 + 0.3 * pulse})`;
-      }
-      if (i === hoverCell) {
-        fill = '#3a2e14';
-        stroke = '#f2a93b';
-      }
-      ctx.fillStyle = fill;
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = stroke;
-      ctx.stroke();
+      let st = null;
+      if (i === hoverCell) st = 'hover';
+      else if (empty && (selectedTray >= 0 || (mode === 'move' && moveFrom >= 0))) st = { hint: true, pulse };
+      drawBoardCell(ctx, x, y, R, st);
     }
 
     // 더미: 뒤쪽 줄(위)부터 그려야 앞 더미가 뒤를 가려요
-    const order = centers.map((c, i) => i).sort((a, b) => centers[a][1] - centers[b][1] || centers[a][0] - centers[b][0]);
     order.forEach(i => {
       const s = stacks[i];
       if (!s.length) return;
@@ -742,29 +845,32 @@
       ctx.globalAlpha = 1;
     }
 
-    // 손패 자리
+    // 손패 자리 (입체 육각 받침대)
     slots.forEach(([x, y], k) => {
-      hexPath(ctx, x, y + TR * 0.06, TR * 1.1, SQUASH);
-      ctx.fillStyle = '#171a26';
+      const sel = k === selectedTray;
+      const sr = TR * 1.12;
+      hexPath(ctx, x, y + TR * 0.14, sr, SQUASH, 0.24);
+      ctx.fillStyle = 'rgba(4,6,12,0.42)';
       ctx.fill();
-      ctx.setLineDash([4, 4]);
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = k === selectedTray ? '#f2a93b' : '#343a52';
+      hexPath(ctx, x, y + TR * 0.06, sr, SQUASH, 0.24);
+      ctx.fillStyle = sel ? '#2a2212' : '#151926';
+      ctx.fill();
+      ctx.lineWidth = sel ? 2 : 1.4;
+      ctx.strokeStyle = sel ? '#f2a93b' : '#2d344d';
       ctx.stroke();
-      ctx.setLineDash([]);
       const s = tray[k];
       if (!s || (drag && drag.slot === k)) return;
       const p = Math.min(1, Math.max(0, (now - trayPop[k]) / 260));
       const sc = p < 1 ? 0.6 + 0.4 * easeOutBack(p) : 1;
-      const lift = k === selectedTray ? TR * 0.25 : 0;
+      const lift = sel ? TR * 0.25 : 0;
       ctx.save();
       ctx.translate(x, y - lift);
       ctx.scale(sc, sc);
-      drawStack(ctx, s, 0, 0, TR, { outline: k === selectedTray ? '#f2a93b' : null });
+      drawStack(ctx, s, 0, 0, TR, { outline: sel ? '#f2a93b' : null });
       ctx.restore();
     });
 
-    // 날아가는 타일
+    // 날아가는 타일 (포물선 점프 + 살짝 커지는 입체감)
     for (let i = flights.length - 1; i >= 0; i--) {
       const f = flights[i];
       const t = (now - f.t0) / f.dur;
@@ -777,9 +883,15 @@
       const e = easeInOut(t);
       const [x0, y0] = f.from();
       const [x1, y1] = f.to();
+      const arc = Math.sin(Math.PI * t);
       const x = x0 + (x1 - x0) * e;
-      const y = y0 + (y1 - y0) * e - Math.sin(Math.PI * t) * R * 0.9;
-      drawStack(ctx, [f.color], x, y, R, { noCount: true });
+      const y = y0 + (y1 - y0) * e - arc * R * 0.95;
+      const sc = 1 + arc * 0.12;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(sc, sc);
+      drawStack(ctx, [f.color], 0, 0, R, { noCount: true });
+      ctx.restore();
     }
 
     // 손에 든 더미 (손가락에 가리지 않게 조금 위로 띄움)
@@ -1326,18 +1438,9 @@
     const cx = w / 2;
     const cy = h / 2 + r * 0.55;
     const pos = cells.map(([q, rr]) => [cx + r * SQ3 * (q + rr / 2), cy + r * 1.5 * rr * SQUASH]);
-    pos.forEach(([x, y]) => {
-      hexPath(c, x, y, r * 0.97, SQUASH, 0.12);
-      c.fillStyle = '#1c2030';
-      c.fill();
-      c.lineWidth = 1.5;
-      c.strokeStyle = '#2c3248';
-      c.stroke();
-    });
-    pos
-      .map((p, i) => i)
-      .sort((a, b) => pos[a][1] - pos[b][1])
-      .forEach(i => drawStack(c, piles[i], pos[i][0], pos[i][1], r, {}));
+    const order = pos.map((p, i) => i).sort((a, b) => pos[a][1] - pos[b][1] || pos[a][0] - pos[b][0]);
+    order.forEach(i => drawBoardCell(c, pos[i][0], pos[i][1], r, null));
+    order.forEach(i => drawStack(c, piles[i], pos[i][0], pos[i][1], r, {}));
   }
 
   /* =========================================================
