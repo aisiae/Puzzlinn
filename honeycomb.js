@@ -19,6 +19,7 @@
   const STORAGE_KEY = 'puzzlinn_honeycomb_save_v1'; // games.js 의 storageKey 와 같게
   const GUEST_STAGE_LIMIT = 1;
   const ADMIN_UNLOCK_KEY = 'puzzlinn_admin_unlock_all';
+  const HARD_DIFF = 2; // 이 난이도(어려움)부터는 '실수 없이 클리어' 보상
   const START_ITEMS = { hammer: 2, shuffle: 2, move: 1 };
   const ITEM_META = {
     hammer: { name: '망치', icon: '#item-hammer' },
@@ -451,7 +452,9 @@
     note.textContent =
       used > 0
         ? `이번 판 아이템 ${used}회 사용 · 최대 ★${used >= 3 ? 1 : 2}`
-        : '아이템을 쓰지 않고 깨면 별 3개 · 별 3개를 받으면 아이템 1개 선물';
+        : stage.diff < HARD_DIFF
+          ? '아이템을 쓰지 않고 깨면 별 3개 · 10판 깰 때마다 아이템 1개'
+          : '아이템을 쓰지 않고 처음 깨면 별 3개와 아이템 1개';
   }
 
   function useItem(key) {
@@ -1295,16 +1298,23 @@
     };
     save.current = null;
 
-    // 보상: 보스 판 상자 3개 (처음 깰 때만), 별 3개 1개
+    // 보상 (처음 깰 때만, 다시 하기로는 받지 않음)
+    // - 쉬움·보통(1~20판): 깬 스테이지가 10개가 될 때마다 아이템 1개
+    // - 어려움부터(21판~): 아이템을 하나도 쓰지 않고(실수 없이) 깨면 아이템 1개
     const gained = [];
     const reasons = [];
-    if (stage.boss && !(prev && prev.cleared)) {
-      gained.push(...grantRandomItems(3));
-      reasons.push('보스 상자 +3');
-    }
-    if (stars === 3) {
-      gained.push(...grantRandomItems(1));
-      reasons.push('별 3개 보상 +1');
+    const firstClear = !(prev && prev.cleared);
+    if (firstClear) {
+      if (stage.diff < HARD_DIFF) {
+        const n = totals().cleared;
+        if (n > 0 && n % 10 === 0) {
+          gained.push(...grantRandomItems(1));
+          reasons.push(`${n}판 클리어 보상 +1`);
+        }
+      } else if (used === 0) {
+        gained.push(...grantRandomItems(1));
+        reasons.push('실수 없이 클리어 +1');
+      }
     }
     persist();
     renderHud();
