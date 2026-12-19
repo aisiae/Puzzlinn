@@ -54,24 +54,92 @@
         <path d="M7.2 18.2c2.8-3.2 6.3-6.4 10.2-9.6" fill="none" stroke="#8a5216" stroke-width="1.5" stroke-linecap="round" opacity=".55" />
       </symbol>
 
-      <!-- 버섯 (시안 B 동화풍 점박이 버섯: 볼록한 붉은 갓 + 주름 밑면 + 통통한 기둥) -->
-      <symbol id="mush" viewBox="0 0 44 44">
-        <ellipse cx="22" cy="38.2" rx="11.5" ry="2.8" fill="#3a200d" opacity=".32" />
-        <!-- 통통한 크림 기둥 + 오른쪽 음영 -->
-        <path d="M15.8 24.5h12.4l.8 9.2c.2 2.4-1.6 4.4-4 4.4h-6c-2.4 0-4.2-2-4-4.4z" fill="#f7ebd2" stroke="#4f2c17" stroke-width="1.9" stroke-linejoin="round" />
-        <path d="M23.5 25.2h4l.7 8.4c.1 1.6-.9 3-2.5 3.3h-1.6c1.2-1 1.7-2.4 1.5-4z" fill="#e1caa3" />
-        <!-- 갓 아랫면 주름(길) -->
-        <ellipse cx="22" cy="24.6" rx="15.8" ry="4.4" fill="#d9c099" stroke="#4f2c17" stroke-width="1.8" />
-        <path d="M11 24.4c3 1.4 19 1.4 22 0" fill="none" stroke="#b39368" stroke-width="1.3" stroke-linecap="round" />
-        <!-- 볼록한 붉은 갓 + 그라데이션 느낌 음영 -->
-        <path d="M4.6 23.6C4.8 12.6 12.2 5.4 22 5.4s17.2 7.2 17.4 18.2c0 1.4-1.4 2.5-3.4 2.5-4.8-1.4-23.2-1.4-28 0-2 0-3.4-1.1-3.4-2.5z" fill="#d3503a" stroke="#4f2c17" stroke-width="1.9" stroke-linejoin="round" />
-        <path d="M25.5 6.4c6.6 2 11.4 8 12.1 16.4 0 .9-.7 1.6-1.8 1.8-2.2-.5-5-.8-8-.9 3-4.6 2.8-12.2-2.3-17.3z" fill="#b43925" opacity=".52" />
-        <path d="M9.6 16.4C11.8 11.2 16.2 8 21.2 7.6" fill="none" stroke="#f59a7f" stroke-width="2.3" stroke-linecap="round" opacity=".88" />
-        <!-- 따뜻한 크림 물방울 무늬 -->
-        <ellipse cx="14.2" cy="17.8" rx="2.9" ry="2.5" transform="rotate(-14 14.2 17.8)" fill="#fbf3df" />
-        <ellipse cx="23.4" cy="11.8" rx="3.2" ry="2.6" transform="rotate(8 23.4 11.8)" fill="#fbf3df" />
-        <ellipse cx="31.2" cy="17.6" rx="2.6" ry="2.3" transform="rotate(18 31.2 17.6)" fill="#fbf3df" />
-        <circle cx="22.4" cy="19.6" r="1.8" fill="#fbf3df" />
+      <!-- 버섯 · 아이템 일러스트용 그라데이션 (바깥 defs에 선언해 모든 브라우저에서 안정적으로 렌더링) -->
+      <radialGradient id="mush-cap-g" cx="38%" cy="28%" r="68%">
+        <stop offset="0%" stop-color="#e87950" />
+        <stop offset="48%" stop-color="#cb4d34" />
+        <stop offset="85%" stop-color="#a53322" />
+        <stop offset="100%" stop-color="#872619" />
+      </radialGradient>
+      <linearGradient id="mush-gill-g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#c9ad85" />
+        <stop offset="45%" stop-color="#ebdac0" />
+        <stop offset="100%" stop-color="#d7bc94" />
+      </linearGradient>
+      <radialGradient id="mush-stem-g" cx="44%" cy="55%" r="60%">
+        <stop offset="0%" stop-color="#fbf3e1" />
+        <stop offset="68%" stop-color="#ead7b6" />
+        <stop offset="100%" stop-color="#cdb187" />
+      </radialGradient>
+      <radialGradient id="ig-lens" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#f2fbff" />
+        <stop offset="55%" stop-color="#bfe2f5" />
+        <stop offset="100%" stop-color="#7db7d9" />
+      </radialGradient>
+      <linearGradient id="ig-rim" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f2cb6d" />
+        <stop offset="55%" stop-color="#d59c39" />
+        <stop offset="100%" stop-color="#a56c1f" />
+      </linearGradient>
+      <linearGradient id="ig-wood" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#c9935b" />
+        <stop offset="100%" stop-color="#87552b" />
+      </linearGradient>
+      <radialGradient id="if-halo" cx="50%" cy="55%" r="50%">
+        <stop offset="0%" stop-color="#fff48c" stop-opacity=".9" />
+        <stop offset="55%" stop-color="#ffd84a" stop-opacity=".35" />
+        <stop offset="100%" stop-color="#ffd84a" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="if-lamp" cx="42%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#fffce0" />
+        <stop offset="48%" stop-color="#ffe159" />
+        <stop offset="100%" stop-color="#e39d24" />
+      </radialGradient>
+      <linearGradient id="if-wing" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fffdf4" />
+        <stop offset="100%" stop-color="#cbe7dc" />
+      </linearGradient>
+      <linearGradient id="is-blade" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#e3eaee" />
+        <stop offset="50%" stop-color="#b4c2cb" />
+        <stop offset="100%" stop-color="#7c8e9b" />
+      </linearGradient>
+      <linearGradient id="is-wood" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#d49f64" />
+        <stop offset="100%" stop-color="#8f5b2d" />
+      </linearGradient>
+
+      <!-- 버섯 (시안 B 실루엣·질감: 종 모양 붉은 갓 + 방사형 주름 밑면 + 아래가 통통한 서양배형 기둥) -->
+      <symbol id="mush" viewBox="0 0 64 64">
+        <!-- 부드러운 바닥 그림자 -->
+        <ellipse cx="32" cy="56.5" rx="14" ry="3.6" fill="#3a200d" opacity=".26" />
+        <!-- 갓 아랫면 (넓게 보이는 주름 밑면) -->
+        <path d="M10.5 34.5C12.5 41.5 21.5 44.8 32 44.8s19.5-3.3 21.5-10.3C48 30 39.5 28.2 32 28.2S16 30 10.5 34.5z" fill="url(#mush-gill-g)" stroke="#4d2c15" stroke-width="2.4" stroke-linejoin="round" />
+        <!-- 방사형 버섯 주름선 -->
+        <g stroke="#a88860" stroke-width="1.25" stroke-linecap="round" opacity=".78">
+          <line x1="25" y1="36" x2="14" y2="34.5" />
+          <line x1="26" y1="35" x2="18.5" y2="31" />
+          <line x1="28.5" y1="34.5" x2="25" y2="29.5" />
+          <line x1="35.5" y1="34.5" x2="39" y2="29.5" />
+          <line x1="38" y1="35" x2="45.5" y2="31" />
+          <line x1="39" y1="36" x2="50" y2="34.5" />
+          <line x1="25" y1="38.5" x2="17" y2="39.5" />
+          <line x1="39" y1="38.5" x2="47" y2="39.5" />
+        </g>
+        <!-- 서양배 모양 통통한 기둥 (위가 좁고 아래가 둥글게 넓어짐) -->
+        <path d="M26 35.5c1.8-.8 10.2-.8 12 0 1.4 5.2 3.4 11 3.4 14.4 0 4.4-4 7.3-9.4 7.3s-9.4-2.9-9.4-7.3c0-3.4 2-9.2 3.4-14.4z" fill="url(#mush-stem-g)" stroke="#4d2c15" stroke-width="2.4" stroke-linejoin="round" />
+        <!-- 기둥 상단 갓 그림자 -->
+        <path d="M26.2 36.2c3.2 1.2 8.4 1.2 11.6 0l.7 3.2c-3.8 1.1-9.2 1.1-13 0z" fill="#b49266" opacity=".48" />
+        <!-- 종 모양 붉은 갓 (위가 둥글게 모이고 양옆으로 부드럽게 퍼지며 아래 테두리가 위로 아치형) -->
+        <path d="M8.2 33.4C7.8 29.4 12 22.8 17.4 16.4 22 11 26.8 8.2 32 8.2s10 2.8 14.6 8.2c5.4 6.4 9.6 13 9.2 17-.3 3.2-2.6 5.2-5.4 5.6-1.4-4.2-8.2-7.6-18.4-7.6s-17 3.4-18.4 7.6c-2.8-.4-5.1-2.4-5.4-5.6z" fill="url(#mush-cap-g)" stroke="#4d2c15" stroke-width="2.5" stroke-linejoin="round" />
+        <!-- 갓 아치 테두리 안쪽 은은한 음영 -->
+        <path d="M13.6 38.4c2.4-4.2 9.4-7 18.4-7s16 2.8 18.4 7" fill="none" stroke="#6b1d12" stroke-width="1.8" stroke-linecap="round" opacity=".55" />
+        <!-- 입체 곡면을 따라 배치된 복숭아-크림 물방울 무늬 5개 -->
+        <ellipse cx="25.2" cy="15.8" rx="4.4" ry="2.9" transform="rotate(-34 25.2 15.8)" fill="#f8d8be" />
+        <ellipse cx="42.2" cy="16.4" rx="3.4" ry="2.2" transform="rotate(42 42.2 16.4)" fill="#f5cfb0" />
+        <ellipse cx="16.6" cy="24.8" rx="3.5" ry="2.3" transform="rotate(-24 16.6 24.8)" fill="#f7d5b8" />
+        <ellipse cx="34.8" cy="23.2" rx="3.2" ry="2.8" fill="#f7d5b8" />
+        <ellipse cx="49.4" cy="26.2" rx="3.1" ry="2.1" transform="rotate(28 49.4 26.2)" fill="#f2c4a3" />
       </symbol>
 
       <!-- 시안 B 동화풍 크림 ✕ (갈색 외곽선 포함) -->
@@ -110,24 +178,53 @@
         <path d="M21 28l-7-3M21.6 22l-7-4M23 16.5l-6-5M24.8 11.5l-4-5M21.4 26l6-4M22.6 20l6-5M24.5 14.5l5-5" stroke="#5fd36f" stroke-width="2" stroke-linecap="round" />
       </symbol>
 
-      <!-- 아이템 아이콘 -->
-      <symbol id="item-glass" viewBox="0 0 24 24">
-        <circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.2" />
-        <path d="M14.5 14.5 20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-        <path d="M7.2 8.4a3.2 3.2 0 0 1 2.4-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7" />
+      <!-- 아이템 일러스트 아이콘 (버섯과 어울리는 동화풍 풀컬러 일러스트) -->
+      <symbol id="item-glass" viewBox="0 0 48 48">
+        <!-- 나무 손잡이 -->
+        <path d="M29 29l11.5 11.5c1.6 1.6 1.6 4.1 0 5.6-1.5 1.5-4 1.5-5.6 0L23.4 34.6z" fill="url(#ig-wood)" stroke="#4c2c15" stroke-width="2.2" stroke-linejoin="round" />
+        <!-- 황동 연결 고리 -->
+        <path d="M27.4 31.8l4.4-4.4 2.8 2.8-4.4 4.4z" fill="url(#ig-rim)" stroke="#4c2c15" stroke-width="1.8" stroke-linejoin="round" />
+        <!-- 황동 테두리 -->
+        <circle cx="20" cy="20" r="14.2" fill="url(#ig-rim)" stroke="#4c2c15" stroke-width="2.3" />
+        <!-- 유리 렌즈 -->
+        <circle cx="20" cy="20" r="10.4" fill="url(#ig-lens)" stroke="#4c2c15" stroke-width="1.8" />
+        <!-- 유리 반사광 -->
+        <path d="M13.8 16.8a7.4 7.4 0 0 1 6.4-4.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".92" />
+        <circle cx="14.6" cy="22.4" r="1.4" fill="#ffffff" opacity=".8" />
       </symbol>
-      <symbol id="item-firefly" viewBox="0 0 24 24">
-        <circle cx="12" cy="15.5" r="5.6" fill="currentColor" opacity=".25" />
-        <ellipse cx="12" cy="15.2" rx="3" ry="3.6" fill="currentColor" />
-        <circle cx="12" cy="8.6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.9" />
-        <path d="M10 10.6C7 8.4 4.4 9 3.6 11.4c2 .9 4.4.6 6.6-.6M14 10.6c3-2.2 5.6-1.6 6.4.8-2 .9-4.4.6-6.6-.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
-        <path d="M10.8 6.4 9.6 3.6M13.2 6.4l1.2-2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+
+      <symbol id="item-firefly" viewBox="0 0 48 48">
+        <!-- 따뜻한 빛무리 -->
+        <circle cx="24" cy="31" r="16" fill="url(#if-halo)" />
+        <!-- 더듬이 -->
+        <path d="M21 12.5C19.5 8.5 17 6.5 14.5 6.5M27 12.5C28.5 8.5 31 6.5 33.5 6.5" fill="none" stroke="#4d2d16" stroke-width="2" stroke-linecap="round" />
+        <circle cx="14.2" cy="6.6" r="1.6" fill="#4d2d16" />
+        <circle cx="33.8" cy="6.6" r="1.6" fill="#4d2d16" />
+        <!-- 반투명 날개 양쪽 -->
+        <path d="M21 21C12.5 15 5.5 17.5 6 23.2c.5 5.2 8.2 5.4 15.2.8z" fill="url(#if-wing)" stroke="#4d2d16" stroke-width="2.1" stroke-linejoin="round" />
+        <path d="M27 21c8.5-6 15.5-3.5 15 2.2-.5 5.2-8.2 5.4-15.2.8z" fill="url(#if-wing)" stroke="#4d2d16" stroke-width="2.1" stroke-linejoin="round" />
+        <!-- 빛나는 노란 배(랜턴) -->
+        <ellipse cx="24" cy="31.5" rx="7.2" ry="9" fill="url(#if-lamp)" stroke="#4d2d16" stroke-width="2.2" />
+        <path d="M18.2 29.8c3.6 1.4 8 1.4 11.6 0M18.8 34.4c3.2 1.2 7.2 1.2 10.4 0" fill="none" stroke="#b87618" stroke-width="1.3" stroke-linecap="round" opacity=".6" />
+        <!-- 갈색 몸통과 머리 -->
+        <ellipse cx="24" cy="21" rx="5.5" ry="4.4" fill="#7c5230" stroke="#4d2d16" stroke-width="2.1" />
+        <circle cx="24" cy="14.5" r="4.8" fill="#5e3a1e" stroke="#4d2d16" stroke-width="2.1" />
+        <circle cx="22.3" cy="14" r="1.1" fill="#fff7df" />
+        <circle cx="25.7" cy="14" r="1.1" fill="#fff7df" />
       </symbol>
-      <symbol id="item-shovel" viewBox="0 0 24 24">
-        <path d="M14.2 9.8 19 5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" />
-        <path d="M17.4 3.4l3.2 3.2" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" />
-        <path d="M12.6 8.2l3.2 3.2-3.6 3.6c-1.8 1.8-5 2.6-7.6 2.2-.4-2.6.4-5.8 2.2-7.6z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
-        <path d="M5.8 18.2 3.6 20.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+
+      <symbol id="item-shovel" viewBox="0 0 48 48">
+        <!-- 나무 손잡이 -->
+        <path d="M27.8 20.2l11-11c1.8-1.8 4.4-1.8 6 0 1.6 1.6 1.6 4.2 0 6l-11 11z" fill="url(#is-wood)" stroke="#4c2c15" stroke-width="2.2" stroke-linejoin="round" />
+        <path d="M37 11l3 3" stroke="#f0cca0" stroke-width="1.8" stroke-linecap="round" opacity=".7" />
+        <!-- 황동 이음쇠 -->
+        <path d="M24.2 19.6l4.2 4.2-3 3-4.2-4.2z" fill="#dba23f" stroke="#4c2c15" stroke-width="1.9" stroke-linejoin="round" />
+        <!-- 둥근 원예용 삽날 -->
+        <path d="M21 20.4l6.6 6.6-7.8 8.4c-3.8 4-9.8 5.6-14.2 4.6-1-4.4.6-10.4 4.6-14.2z" fill="url(#is-blade)" stroke="#4c2c15" stroke-width="2.3" stroke-linejoin="round" />
+        <!-- 삽날 입체 하이라이트 -->
+        <path d="M11.6 34.8c2.6-3.4 6.2-6.8 10.6-10.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".75" />
+        <!-- 작은 흙 점 포인트 -->
+        <circle cx="11.5" cy="36.2" r="2.1" fill="#7c5634" opacity=".65" />
       </symbol>
     </defs>
   </svg>
@@ -406,15 +503,15 @@
 
           <div class="mf-items">
             <button id="btn-item-glass" type="button" class="mf-item" aria-pressed="false">
-              <svg width="22" height="22"><use href="#item-glass" /></svg><span>돋보기</span>
+              <svg width="32" height="32"><use href="#item-glass" /></svg><span>돋보기</span>
               <i class="mf-count" data-count="glass">0</i>
             </button>
             <button id="btn-item-firefly" type="button" class="mf-item" aria-pressed="false">
-              <svg width="22" height="22"><use href="#item-firefly" /></svg><span>반딧불</span>
+              <svg width="32" height="32"><use href="#item-firefly" /></svg><span>반딧불</span>
               <i class="mf-count" data-count="firefly">0</i>
             </button>
             <button id="btn-item-shovel" type="button" class="mf-item">
-              <svg width="22" height="22"><use href="#item-shovel" /></svg><span>삽</span>
+              <svg width="32" height="32"><use href="#item-shovel" /></svg><span>삽</span>
               <i class="mf-count" data-count="shovel">0</i>
             </button>
           </div>
