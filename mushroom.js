@@ -34,18 +34,18 @@
   const ITEM_KEYS = Object.keys(ITEM_META);
   const Auth = window.PuzzlinnAuth || null;
 
-  // 색 구역 팔레트 (동화 속 깊은 숲 어스 톤 — 서로 뚜렷하게 구분되는 자연 색)
+  // 색 구역 팔레트 (시안 B 무광 채색 나무 블록 어스 톤)
   const REGION_COLORS = [
-    { bg: '#6aa84f', name: '초록' },
-    { bg: '#dba843', name: '황토' },
-    { bg: '#cf5676', name: '산딸기' },
-    { bg: '#e07f47', name: '주황' },
-    { bg: '#4f8fc4', name: '하늘' },
-    { bg: '#9a6cbc', name: '보라' },
-    { bg: '#ddc59c', name: '모래' },
-    { bg: '#44a894', name: '청록' },
-    { bg: '#d4524e', name: '다홍' },
-    { bg: '#8f9c48', name: '올리브' }
+    { bg: '#7ea463', name: '초록' },
+    { bg: '#d7a652', name: '황토' },
+    { bg: '#c9697b', name: '산딸기' },
+    { bg: '#d58756', name: '주황' },
+    { bg: '#6996b0', name: '하늘' },
+    { bg: '#a081b5', name: '보라' },
+    { bg: '#d4bc96', name: '모래' },
+    { bg: '#5ba08f', name: '청록' },
+    { bg: '#c6665c', name: '다홍' },
+    { bg: '#8b9659', name: '올리브' }
   ];
 
   // 난이도별 숲 챕터 이름 (스테이지 목록에 표시)
@@ -686,7 +686,7 @@
     let inner = '';
     if (rockSet.has(i)) inner = '<svg class="mf-rock"><use href="#rock" /></svg>';
     else if (m === 'm') inner = `<svg class="mf-mush${anim ? ' pop' : ''}"><use href="#mush" /></svg>`;
-    else if (m === 'x' || m === 's' || m === 'w') inner = `<i class="mf-x${anim ? ' pop' : ''}"></i>`;
+    else if (m === 'x' || m === 's' || m === 'w') inner = `<svg class="mf-x${anim ? ' pop' : ''}"><use href="#mark-x" /></svg>`;
     el.innerHTML = inner;
   }
 
@@ -695,9 +695,14 @@
     const w = wrapEl.clientWidth;
     const h = wrapEl.clientHeight;
     if (!w || !h) return;
-    // 원목 프레임 여백(패딩+테두리+이끼 장식 여유)을 감안해 보드 크기 계산
-    const framePad = frameEl ? (parseFloat(getComputedStyle(frameEl).paddingLeft) || 11) * 2 + 12 : 24;
-    const size = Math.max(180, Math.floor(Math.min(w - framePad - 8, h - framePad - 12, 660)));
+    // 원목 프레임(보드의 약 5.8% 두께)과 이끼 장식 여유를 감안해 보드 크기 계산
+    const avail = Math.min(w - 14, h - 18, 700);
+    const size = Math.max(180, Math.floor(avail / 1.12));
+    const pad = Math.max(12, Math.round(size * 0.058));
+    if (frameEl) {
+      frameEl.style.padding = pad + 'px';
+      frameEl.style.borderRadius = Math.round((size + pad * 2) * 0.055) + 'px';
+    }
     boardEl.style.width = size + 'px';
     boardEl.style.height = size + 'px';
     boardEl.style.setProperty('--cs', size / N + 'px');

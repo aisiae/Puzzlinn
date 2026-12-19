@@ -466,80 +466,122 @@ body.mushroom-page {
   padding: 6px 4px;
 }
 
-/* 조각된 오크 원목 보드 프레임 (시안 B 핵심) */
+/* 조각된 오크 원목 보드 프레임 (시안 B: 45도 사선 이음매 + 손그림 나뭇결 + 풍성한 이끼) */
 .mf-board-frame {
   position: relative;
   padding: 16px;
-  border-radius: 26px;
-  background:
-    radial-gradient(ellipse 60% 12% at 30% 6%, rgba(255, 236, 200, 0.28), transparent 70%),
-    repeating-radial-gradient(ellipse 140% 34% at 50% -8%, transparent 0 9px, rgba(110, 66, 30, 0.12) 9px 11px),
-    repeating-linear-gradient(90deg, rgba(255, 232, 194, 0.07) 0 2px, transparent 2px 13px),
-    linear-gradient(160deg, #d9a66b 0%, #c08a52 40%, #9e6a3a 100%);
-  border: 3px solid #6b431f;
+  border-radius: 22px;
+  background: #b58454;
   box-shadow:
-    inset 0 3px 2px rgba(255, 239, 206, 0.55),
-    inset 0 -4px 6px rgba(58, 33, 14, 0.45),
-    inset 0 0 0 2px rgba(255, 226, 180, 0.18),
     0 14px 30px rgba(38, 56, 30, 0.32),
-    0 4px 10px rgba(48, 30, 14, 0.25);
+    0 4px 10px rgba(48, 30, 14, 0.24);
 }
 
-/* 원목 프레임 모서리 이끼·잎사귀 장식 */
+.mf-wood-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  display: block;
+}
+
+/* 원목 프레임 모서리·가장자리 이끼·잎사귀 장식 (시안 B 배치) */
 .mf-deco {
   position: absolute;
   pointer-events: none;
   z-index: 4;
-  filter: drop-shadow(0 2px 2px rgba(42, 30, 14, 0.28));
+  filter: drop-shadow(0 2px 2px rgba(42, 28, 12, 0.28));
 }
 
-.mf-deco-tl { top: -12px; left: 10px; width: 86px; height: 28px; }
-.mf-deco-tr { top: -18px; right: 6px; width: 58px; height: 36px; }
-.mf-deco-bl { bottom: -11px; left: 18px; width: 70px; height: 24px; }
-.mf-deco-br { bottom: -14px; right: -10px; width: 40px; height: 40px; }
-.mf-deco-l { top: 38%; left: -9px; width: 22px; height: 60px; }
-.mf-deco-r { top: 18%; right: -8px; width: 20px; height: 56px; }
-.mf-deco-lf { top: 14%; left: -14px; width: 30px; height: 30px; }
+.mf-deco-tl {
+  top: -11px;
+  left: 18px;
+  width: 78px;
+  height: 27px;
+}
 
-/* 판: 따뜻한 원목 홈 안의 둥근 나무 블록 타일들 */
+.mf-deco-tr {
+  top: -15px;
+  right: 16px;
+  width: 56px;
+  height: 34px;
+}
+
+.mf-deco-ml {
+  top: 44px;
+  left: -14px;
+  width: 28px;
+  height: 26px;
+}
+
+.mf-deco-mr {
+  top: 28px;
+  right: -10px;
+  width: 24px;
+  height: 66px;
+}
+
+.mf-deco-ll {
+  bottom: 42px;
+  left: -9px;
+  width: 22px;
+  height: 60px;
+}
+
+.mf-deco-bl {
+  bottom: -10px;
+  left: 22px;
+  width: 68px;
+  height: 24px;
+}
+
+.mf-deco-br {
+  bottom: -10px;
+  right: -9px;
+  width: 30px;
+  height: 34px;
+}
+
+/* 판: 짙은 원목 홈 안에 꼭 맞게 끼워진 나무 블록 타일들 */
 .mf-board {
   --n: 5;
   --cs: 60px;
-  --gap: clamp(3px, calc(var(--cs) * 0.1), 8px);
+  --gap: clamp(2px, calc(var(--cs) * 0.055), 3.8px);
   position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   grid-template-rows: repeat(var(--n), minmax(0, 1fr));
   gap: var(--gap);
   padding: var(--gap);
-  border-radius: 14px;
-  background: linear-gradient(180deg, #5a3a1f, #6f4a28);
-  box-shadow:
-    inset 0 4px 8px rgba(30, 16, 6, 0.6),
-    inset 0 -1px 0 rgba(255, 220, 170, 0.15),
-    0 1px 0 rgba(255, 236, 200, 0.45);
+  border-radius: 10px;
+  background: #5b3a1e;
+  box-shadow: inset 0 3px 6px rgba(36, 18, 6, 0.58);
   touch-action: pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 
-/* 촉감 있는 둥근 나무 블록 타일 */
+/* 촉감 있는 무광 채색 나무 블록 타일 (시안 B 질감) */
 .mf-cell {
   position: relative;
   min-width: 0;
   min-height: 0;
-  border-radius: clamp(5px, calc(var(--cs) * 0.2), 13px);
+  border-radius: clamp(4.5px, calc(var(--cs) * 0.16), 9.5px);
   background-color: var(--rg);
   background-image:
-    radial-gradient(ellipse 80% 55% at 35% 18%, rgba(255, 255, 245, 0.22), transparent 70%),
-    linear-gradient(180deg, rgba(255, 250, 234, 0.16) 0%, rgba(255, 250, 234, 0) 45%, rgba(42, 24, 10, 0.14) 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%234a2b10' stroke-opacity='.09' stroke-width='1.1'%3E%3Cpath d='M0 14c22-2 46 3 80 0'/%3E%3Cpath d='M0 34c26 2 50-3 80 1'/%3E%3Cpath d='M0 56c20-2 48 2 80-1'/%3E%3Cpath d='M0 72c28 1 52-2 80 0'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff8e4' stroke-opacity='.09' stroke-width='1'%3E%3Cpath d='M0 24c25 1 48-2 80 1'/%3E%3Cpath d='M0 46c22-2 52 2 80 0'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, rgba(255, 250, 234, 0.15) 0%, rgba(255, 250, 234, 0) 38%, rgba(44, 24, 10, 0.15) 100%);
+  background-size: 100% 100%, 100% 100%;
+  border: 1.5px solid rgba(68, 39, 16, 0.44);
   box-shadow:
-    inset 0 2.5px 0 rgba(255, 252, 240, 0.45),
-    inset 2px 0 0 rgba(255, 252, 240, 0.12),
-    inset 0 -4px 0 rgba(40, 22, 8, 0.24),
-    inset 0 0 0 1px rgba(58, 34, 14, 0.2),
-    0 2px 2px rgba(20, 10, 4, 0.4);
+    inset 2px 2.5px 0 rgba(255, 249, 232, 0.34),
+    inset -2px -3.5px 0 rgba(52, 28, 10, 0.28),
+    inset 0 0 6px rgba(52, 28, 10, 0.08),
+    0 1.5px 2px rgba(36, 20, 8, 0.34);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -556,7 +598,7 @@ body.mushroom-page {
 }
 
 @media (hover: hover) {
-  .mf-cell:hover { filter: brightness(1.07); }
+  .mf-cell:hover { filter: brightness(1.06); }
 }
 
 .mf-cell:active {
@@ -576,10 +618,10 @@ body.mushroom-page {
 .mf-mush,
 .mf-rock {
   position: relative;
-  width: 78%;
-  height: 78%;
+  width: 88%;
+  height: 88%;
   pointer-events: none;
-  filter: drop-shadow(0 2px 1.5px rgba(42, 24, 10, 0.3));
+  filter: drop-shadow(0 2px 2px rgba(42, 24, 10, 0.32));
 }
 
 .mf-rock { width: 82%; height: 82%; }
@@ -591,29 +633,16 @@ body.mushroom-page {
   100% { transform: scale(1) translateY(0); opacity: 1; }
 }
 
-/* ✕ 표시 — 시안 B처럼 깔끔하고 또렷한 크림 화이트 ✕ */
+/* ✕ 표시 — 시안 B처럼 진한 갈색 외곽선이 감싼 크림 화이트 ✕ */
 .mf-x {
   position: relative;
-  width: 44%;
-  height: 44%;
+  width: 60%;
+  height: 60%;
+  color: #faf3e1;
   pointer-events: none;
-  filter: drop-shadow(0 1.5px 1px rgba(45, 26, 12, 0.38));
+  filter: drop-shadow(0 1.5px 1px rgba(45, 24, 10, 0.34));
 }
 
-.mf-x::before,
-.mf-x::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 116%;
-  height: max(3px, calc(var(--cs) * 0.11));
-  border-radius: 99px;
-  background: #f8eedb;
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.mf-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
 .mf-x.pop { animation: mf-xpop 0.18s ease-out both; }
 
 @keyframes mf-xpop {
@@ -621,19 +650,11 @@ body.mushroom-page {
   to { transform: scale(1); opacity: 1; }
 }
 
-/* 아이템으로 확인된 확실한 ✕ (따뜻한 황금빛) */
-.mf-cell.sure .mf-x::before,
-.mf-cell.sure .mf-x::after {
-  background: #ffe680;
-  box-shadow: 0 0 0 1px rgba(84, 52, 14, 0.35);
-}
+/* 아이템으로 확인된 확실한 ✕ (따뜻한 황금 크림) */
+.mf-cell.sure .mf-x { color: #ffe785; }
 
 /* 실수한 칸 ✕ */
-.mf-cell.wrong .mf-x::before,
-.mf-cell.wrong .mf-x::after {
-  background: #ff5447;
-  box-shadow: 0 0 0 1.5px rgba(255, 248, 232, 0.9);
-}
+.mf-cell.wrong .mf-x { color: #ff6254; }
 
 .mf-cell.shake { animation: mf-shake 0.38s ease; }
 
@@ -1290,7 +1311,7 @@ body.mushroom-page {
 }
 
 @media (max-width: 380px) {
-  .mf-board-frame { padding: 11px; border-radius: 20px; }
+  .mf-board-frame { padding: 8px; border-radius: 16px; }
   .mf-rules.four .mf-rule span { font-size: 9.5px; }
   .mf-rule { padding: 4px 5px; gap: 4px; }
   .mf-rule-pic { width: 22px; height: 22px; }
@@ -1368,16 +1389,9 @@ body.mushroom-page {
   }
 
   .mf-board-frame {
-    padding: 22px;
-    border-radius: 32px;
+    padding: 15px;
+    border-radius: 24px;
   }
-
-  /* 큰 판에서는 이끼·잎사귀도 조금 크게 */
-  .mf-deco { transform: scale(1.5); }
-  .mf-deco-tl, .mf-deco-lf { transform-origin: 0 0; }
-  .mf-deco-tr, .mf-deco-r { transform-origin: 100% 0; }
-  .mf-deco-bl, .mf-deco-l { transform-origin: 0 100%; }
-  .mf-deco-br { transform-origin: 100% 100%; }
 
   .mf-side {
     width: 340px;
