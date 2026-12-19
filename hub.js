@@ -213,7 +213,8 @@
     else if (s.p.cleared > 0) sub = `스테이지 ${s.next} · ${s.pct}%`;
     else sub = `${g.stages} 스테이지 · 새 게임`;
     const bar = !s.locked && s.p.cleared > 0 ? `<div class="bar"><i style="width:${Math.max(s.pct, 3)}%;background:${esc(g.color)}"></i></div>` : '';
-    return `<a class="tile" href="${esc(g.url)}"><div class="ic" style="background:${esc(g.color)}">${g.icon}${tag}` +
+    const pic = g.thumb ? `<span class="thumb">${g.thumb}</span>` : g.icon;
+    return `<a class="tile" href="${esc(g.url)}"><div class="ic${g.thumb ? ' has-thumb' : ''}" style="background:${esc(g.color)}">${pic}${tag}` +
       `${g.isNew ? '<span class="tag new">NEW</span>' : ''}</div><b>${esc(g.name)}</b><small>${esc(sub)}</small>${bar}</a>`;
   }
 

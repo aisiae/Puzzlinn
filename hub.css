@@ -493,6 +493,27 @@ main.wrap {
   transition: transform 0.12s ease;
 }
 
+/* 실제 게임 화면 미리보기 (games.js의 thumb) */
+.tile .ic.has-thumb {
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+.tile .ic .thumb {
+  position: absolute;
+  inset: 0;
+}
+
+.tile .ic .thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tile .ic .tag {
+  z-index: 1;
+}
+
 .tile:hover .ic {
   transform: translateY(-3px);
 }
