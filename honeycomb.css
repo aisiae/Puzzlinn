@@ -1,0 +1,471 @@
+/* =========================================================
+   벌집 정리 — 스타일 (honeycomb.css)
+   - 공통 버튼·모달·상단바·HUD는 style.css 것을 그대로 쓰고,
+     여기에는 이 게임에만 필요한 것(판, 아이템, 스테이지 목록)만 둡니다.
+   - 대표 색은 꿀색(--hc-accent). 게임 목록(games.js)의 color와 같게.
+========================================================= */
+.honeycomb-page {
+  --hc-accent: #f2a93b;
+  --hc-accent-soft: rgba(242, 169, 59, 0.16);
+}
+
+.honeycomb-page .title-text span {
+  color: var(--hc-accent);
+  text-shadow: 0 0 18px rgba(242, 169, 59, 0.45);
+}
+
+/* 마스터 난이도 배지 (style.css 에는 0~3까지만 있음) */
+.diff-4 { background: #3a2a10; color: #ffd27a; }
+
+/* ---------- ① 시작 화면 ---------- */
+.hc-start-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.hc-emblem {
+  width: 216px;
+  height: 216px;
+  background: var(--board-bg);
+  border: 2px solid var(--border);
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hc-emblem canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- ② 스테이지 고르기 ---------- */
+.hc-levels-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 2px 14px;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3f58 transparent;
+}
+
+.hc-level-section {
+  margin-bottom: 18px;
+}
+
+.hc-level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.hc-level {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  border: 1.6px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.hc-level:active {
+  transform: scale(0.95);
+}
+
+.hc-level b {
+  font-size: 17px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.hc-level .mini-stars svg {
+  width: 10px;
+  height: 10px;
+}
+
+.hc-level.next {
+  border-color: var(--hc-accent);
+  background: #33280f;
+  box-shadow: 0 0 0 3px var(--hc-accent-soft);
+}
+
+.hc-level.cleared {
+  background: #18281f;
+  border-color: #2d6a44;
+}
+
+.hc-level.boss {
+  border-color: var(--boss-gold);
+}
+
+.hc-level.boss::after {
+  content: "BOSS";
+  position: absolute;
+  bottom: -6px;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--boss-gold);
+  color: #2a1f05;
+}
+
+.hc-level.locked {
+  background: var(--recess);
+  color: #565b76;
+  cursor: default;
+}
+
+.hc-level.locked svg {
+  width: 15px;
+  height: 15px;
+}
+
+.hc-level .resume {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: var(--accent-gold);
+  color: #2a1f05;
+}
+
+/* ---------- ③ 게임 화면 ---------- */
+.hc-play {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hc-board-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* 캔버스: 한 손가락 끌기는 게임이, 두 손가락 확대는 브라우저가 맡아요 */
+.hc-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: default;
+  outline: none;
+}
+
+.hc-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hc-goal {
+  background: var(--card);
+  border: 1.6px solid var(--line);
+  border-radius: 13px;
+  padding: 8px 12px 9px;
+}
+
+.hc-goal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.hc-goal-num {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hc-goal-num b {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--hc-accent);
+}
+
+.hc-bar {
+  height: 9px;
+  border-radius: 99px;
+  background: var(--recess);
+  overflow: hidden;
+}
+
+.hc-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f2a93b, #ffd36b);
+  transition: width 0.25s ease;
+}
+
+.hc-side .hud-strip {
+  margin-bottom: 0;
+}
+
+.hc-items {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.hc-item {
+  position: relative;
+  border: 1.6px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 13px;
+  padding: 8px 4px 7px;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+
+.hc-item span {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.hc-item:active {
+  transform: scale(0.96);
+}
+
+.hc-item.empty {
+  opacity: 0.45;
+}
+
+.hc-item[aria-pressed="true"] {
+  border-color: var(--hc-accent);
+  background: #33280f;
+  color: var(--hc-accent);
+}
+
+.hc-item[aria-pressed="true"] span {
+  color: var(--hc-accent);
+}
+
+.hc-count {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 900;
+  min-width: 18px;
+  padding: 2px 5px;
+  border-radius: 7px;
+  background: var(--accent-gold);
+  color: #2a1f05;
+}
+
+.hc-item.empty .hc-count {
+  background: #3a3f58;
+  color: var(--text);
+}
+
+.hc-item-note {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.45;
+}
+
+.hc-item-note.warn {
+  color: var(--hc-accent);
+  font-weight: 800;
+}
+
+.hc-keys-help {
+  display: none;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* 클리어 모달: 통계 3칸 */
+.honeycomb-page .stats-row {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.reward-item-pill svg {
+  color: #ffd98a;
+}
+
+/* 휴대폰·태블릿 세로: 위에서부터 목표 → 판(손패 포함) → 빈 칸/시간 → 아이템 */
+@media (max-width: 959px) {
+  .hc-side {
+    display: contents;
+  }
+  .hc-goal { order: 0; }
+  .hc-board-wrap { order: 1; }
+  .hc-side .hud-strip { order: 2; display: none; }
+  .hc-items { order: 3; }
+  .hc-item-note { order: 4; margin-top: -4px; }
+}
+
+@media (max-width: 360px) {
+  .hc-item span {
+    font-size: 10px;
+  }
+}
+
+/* =========================================================
+   PC 가로 화면 (960px 이상): 판은 왼쪽, 정보와 아이템은 오른쪽
+========================================================= */
+@media (min-width: 960px) {
+  #hc-start.active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto auto 1fr;
+    grid-template-areas:
+      "top top"
+      "art ."
+      "art title"
+      "art sum"
+      "art act"
+      "art .";
+    column-gap: 56px;
+  }
+
+  #hc-start .start-top {
+    grid-area: top;
+  }
+
+  #hc-start .hc-start-center {
+    display: contents;
+  }
+
+  #hc-start .hc-emblem {
+    grid-area: art;
+    align-self: center;
+    justify-self: end;
+    width: min(400px, 34vw);
+    height: min(400px, 34vw);
+    border-radius: 36px;
+  }
+
+  #hc-start .hc-start-center > div:not(.hc-emblem):not(.summary-pill) {
+    grid-area: title;
+    text-align: left;
+  }
+
+  #hc-start .title-text {
+    font-size: 52px;
+  }
+
+  #hc-start .title-sub {
+    font-size: 16px;
+  }
+
+  #hc-start .summary-pill {
+    grid-area: sum;
+    justify-self: start;
+    margin: 20px 0;
+    font-size: 15px;
+  }
+
+  #hc-start .start-actions {
+    grid-area: act;
+    max-width: 420px;
+  }
+
+  #hc-start .account-note {
+    text-align: left;
+  }
+
+  .hc-level-grid {
+    grid-template-columns: repeat(10, 1fr);
+    gap: 12px;
+  }
+
+  .hc-level b {
+    font-size: 20px;
+  }
+
+  .hc-play {
+    flex-direction: row;
+    gap: 28px;
+  }
+
+  .hc-side {
+    width: 320px;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .hc-side .hud-strip {
+    gap: 10px;
+  }
+
+  .hc-side .hud-box {
+    padding: 12px 16px;
+  }
+
+  .hc-goal {
+    padding: 14px 16px;
+  }
+
+  .hc-goal-num b {
+    font-size: 22px;
+  }
+
+  .hc-items {
+    gap: 10px;
+  }
+
+  .hc-item {
+    padding: 14px 4px 11px;
+    border-radius: 16px;
+  }
+
+  .hc-item span {
+    font-size: 12.5px;
+  }
+
+  .hc-keys-help {
+    display: block;
+  }
+}
+
+/* 클리어 모달 보상 줄 */
+#clear-reward {
+  margin: 4px 0 14px;
+}
+#clear-reward .reward-banner {
+  flex-basis: 100%;
+  margin-bottom: 2px;
+}
