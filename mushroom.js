@@ -1,0 +1,1562 @@
+/* =========================================================
+   버섯 숲 — 게임 화면과 진행 (mushroom.js)
+   - 규칙: n×n 판, 색 구역 n개. 가로줄·세로줄·색 구역마다 버섯이 딱 1개.
+           버섯끼리는 대각선을 포함해 맞닿지 않아요.
+           바위 칸에는 버섯이 없고, 바위마다 상하좌우로 맞닿은 칸에 버섯이 정확히 1개 있어요.
+   - 스테이지: mushroom-stages.js (MUSHROOM_STAGES) ← tools/gen_mushroom.py 로 생성 (해답은 하나뿐)
+   - 조작: 칸을 한 번 누르면 ✕, 한 번 더 누르면 버섯. 끌면 ✕ 여러 개.
+           버섯이 없는 칸에 심으면 실수 (5번이면 끝)
+   - 아이템: 돋보기(칸 하나 살펴보기), 반딧불(줄 하나의 빈 칸 모두 ✕), 삽(버섯 하나 캐기)
+     받는 법은 헥사와 같아요: 별 3개 +1, 보스 판 처음 깨면 +3, 매일 첫 방문 +1
+   - 1스테이지는 규칙 튜토리얼, 2스테이지는 아이템 튜토리얼 (처음 깰 때까지)
+   - 10판을 깰 때마다 버섯 도감 카드 1장
+   - 진행 저장: localStorage + 로그인하면 Firestore users/{uid}/games/mushroom
+       { stages: { 스테이지id: { cleared, bestStars, bestTime } },
+         items: { glass, firefly, shovel }, cards: [카드id…], bonusDate, autoX, seenRock,
+         current: { id, marks, mistakes, used, time } }   ← marks 는 칸마다 한 글자 (. x m s w)
+========================================================= */
+(function () {
+  'use strict';
+
+  const STAGES = window.MUSHROOM_STAGES || [];
+  const DIFFS = window.MUSHROOM_DIFFICULTIES || ['쉬움', '보통', '어려움', '전문가', '마스터'];
+  const GAME_ID = 'mushroom'; // games.js 의 id 와 같게
+  const STORAGE_KEY = 'puzzlinn_mushroom_save_v1'; // games.js 의 storageKey 와 같게
+  const GUEST_STAGE_LIMIT = 1;
+  const ADMIN_UNLOCK_KEY = 'puzzlinn_admin_unlock_all';
+  const MAX_MISTAKES = 5;
+  const START_ITEMS = { glass: 2, firefly: 2, shovel: 1 };
+  const ITEM_META = {
+    glass: { name: '돋보기', icon: '#item-glass' },
+    firefly: { name: '반딧불', icon: '#item-firefly' },
+    shovel: { name: '삽', icon: '#item-shovel' }
+  };
+  const ITEM_KEYS = Object.keys(ITEM_META);
+  const Auth = window.PuzzlinnAuth || null;
+
+  // 색 구역 팔레트 (어두운 화면에서도 서로 잘 구분되는 숲 색)
+  const REGION_COLORS = [
+    { bg: '#5fae5a', name: '초록' },
+    { bg: '#e0a548', name: '주황' },
+    { bg: '#5aa6cf', name: '하늘' },
+    { bg: '#d27aa2', name: '분홍' },
+    { bg: '#9886da', name: '보라' },
+    { bg: '#dd7a5c', name: '다홍' },
+    { bg: '#4db8a4', name: '청록' },
+    { bg: '#cdc35a', name: '노랑' },
+    { bg: '#7891bd', name: '남색' },
+    { bg: '#b58f6c', name: '갈색' }
+  ];
+
+  // 버섯 도감 카드 (10판마다 1장)
+  const CARDS = [
+    { id: 'baby', need: 10, name: '아기 송이', desc: '숲에서 가장 먼저 만나는 수줍은 버섯. 비 온 다음 날 아침에 쏙 올라와요.', cap: '#c98b55', capHi: '#e6b07c', spot: '#f3dcc0', stem: '#f6ead3' },
+    { id: 'dot', need: 20, name: '점박이 빨강버섯', desc: '흰 점이 콕콕 박힌 숲의 마스코트. 예쁘지만 먹으면 안 돼요, 보기만 하세요!', cap: '#e8434f', capHi: '#ff8a8f', spot: '#fff7ec', stem: '#f6ead3' },
+    { id: 'gold', need: 30, name: '황금 나팔버섯', desc: '햇살이 드는 언덕에서 자라는 노란 버섯. 나팔처럼 생긴 갓에 이슬이 고여요.', cap: '#f2b630', capHi: '#ffe08a', spot: '#fff3c4', stem: '#ffe7a8' },
+    { id: 'moon', need: 40, name: '달빛 이끼버섯', desc: '깊은 밤 이끼 위에서 은은하게 파란빛을 내요. 반딧불이 길잡이로 삼는대요.', cap: '#4f8fe8', capHi: '#9cc6ff', spot: '#d8ecff', stem: '#e4f0ff', glow: '#6fb4ff' },
+    { id: 'rainbow', need: 50, name: '무지개 반딧불버섯', desc: '숲을 끝까지 지킨 사람만 만날 수 있는 전설의 버섯. 갓이 일곱 빛깔로 반짝여요.', cap: 'url(#rbw)', capHi: '#fff', spot: '#ffffff', stem: '#fff6e0', glow: '#ffd36b', rainbow: true }
+  ];
+
+  const $ = id => document.getElementById(id);
+
+  /* =========================================================
+     1. 저장
+  ========================================================= */
+  function normalizeSave(raw) {
+    const out = { stages: {}, items: Object.assign({}, START_ITEMS), cards: [], bonusDate: '', autoX: true, seenRock: false, current: null };
+    if (raw && typeof raw === 'object') {
+      if (raw.stages && typeof raw.stages === 'object') out.stages = raw.stages;
+      if (raw.items && typeof raw.items === 'object') {
+        ITEM_KEYS.forEach(k => {
+          const v = Number(raw.items[k]);
+          if (Number.isFinite(v) && v >= 0) out.items[k] = Math.floor(v);
+        });
+      }
+      if (Array.isArray(raw.cards)) out.cards = raw.cards.filter(id => CARDS.some(c => c.id === id));
+      if (typeof raw.bonusDate === 'string') out.bonusDate = raw.bonusDate;
+      if (typeof raw.autoX === 'boolean') out.autoX = raw.autoX;
+      if (raw.seenRock === true) out.seenRock = true;
+      if (validCurrent(raw.current)) out.current = raw.current;
+    }
+    return out;
+  }
+
+  function validCurrent(c) {
+    if (!c || typeof c !== 'object') return false;
+    const st = STAGES.find(s => s.id === c.id);
+    return !!(st && typeof c.marks === 'string' && c.marks.length === st.n * st.n && /^[.xmsw]+$/.test(c.marks));
+  }
+
+  let currentUid = null;
+  function localKey() {
+    return currentUid ? `${STORAGE_KEY}__${currentUid}` : STORAGE_KEY;
+  }
+
+  function readLocal(key) {
+    try {
+      return JSON.parse(localStorage.getItem(key));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  let save = normalizeSave(readLocal(localKey()));
+
+  function persist() {
+    try {
+      localStorage.setItem(localKey(), JSON.stringify(save));
+    } catch (_) {}
+    if (currentUid && Auth) {
+      Auth.saveGame(GAME_ID, {
+        stages: save.stages,
+        items: save.items,
+        cards: save.cards,
+        bonusDate: save.bonusDate,
+        autoX: save.autoX,
+        seenRock: save.seenRock,
+        current: save.current
+      });
+    }
+  }
+
+  /* 게스트 기록과 계정 기록을 합칩니다 (더 좋은 기록을 남김). 아이템 수는 계정(base) 쪽을 따라요 */
+  function mergeSaves(base, extra) {
+    const out = normalizeSave(base);
+    const add = normalizeSave(extra);
+    Object.keys(add.stages).forEach(k => {
+      const a = out.stages[k];
+      const b = add.stages[k];
+      if (!b || !b.cleared) return;
+      if (!a || !a.cleared) {
+        out.stages[k] = b;
+        return;
+      }
+      out.stages[k] = {
+        cleared: true,
+        bestStars: Math.max(a.bestStars || 0, b.bestStars || 0),
+        bestTime: a.bestTime && b.bestTime ? Math.min(a.bestTime, b.bestTime) : a.bestTime || b.bestTime || null
+      };
+    });
+    if (!(base && base.items)) out.items = add.items;
+    add.cards.forEach(id => {
+      if (!out.cards.includes(id)) out.cards.push(id);
+    });
+    if (add.bonusDate > out.bonusDate) out.bonusDate = add.bonusDate;
+    if (add.seenRock) out.seenRock = true;
+    if (!out.current && add.current) out.current = add.current;
+    return out;
+  }
+
+  function record(id) {
+    return save.stages[id] || null;
+  }
+
+  function totals() {
+    let cleared = 0;
+    let stars = 0;
+    STAGES.forEach(s => {
+      const r = record(s.id);
+      if (r && r.cleared) {
+        cleared++;
+        stars += r.bestStars || 0;
+      }
+    });
+    return { cleared, stars, total: STAGES.length, maxStars: STAGES.length * 3 };
+  }
+
+  function grantRandomItems(count) {
+    const gained = [];
+    for (let i = 0; i < count; i++) {
+      const k = ITEM_KEYS[Math.floor(Math.random() * ITEM_KEYS.length)];
+      save.items[k] = (save.items[k] || 0) + 1;
+      gained.push(k);
+    }
+    return gained;
+  }
+
+  function itemPillsHtml(keys) {
+    const counts = {};
+    keys.forEach(k => (counts[k] = (counts[k] || 0) + 1));
+    return Object.keys(counts)
+      .map(
+        (k, i) =>
+          `<div class="reward-item-pill" style="animation-delay:${i * 0.08}s"><svg width="26" height="26"><use href="${ITEM_META[k].icon}" /></svg>` +
+          `${ITEM_META[k].name} +${counts[k]}</div>`
+      )
+      .join('');
+  }
+
+  /* 깬 판 수에 맞춰 도감 카드를 채워요 (새로 받은 카드 목록을 돌려줌) */
+  function syncCards() {
+    const t = totals();
+    const fresh = [];
+    CARDS.forEach(c => {
+      if (t.cleared >= c.need && !save.cards.includes(c.id)) {
+        save.cards.push(c.id);
+        fresh.push(c);
+      }
+    });
+    return fresh;
+  }
+
+  /* =========================================================
+     2. 잠금 규칙: 앞 판을 깨면 다음 판이 열려요.
+        로그인 기능이 켜져 있고 로그인 전이면 1스테이지만.
+  ========================================================= */
+  function authActive() {
+    return !!(Auth && Auth.isConfigured());
+  }
+  function loggedIn() {
+    return !!currentUid;
+  }
+  function adminUnlockAll() {
+    if (!Auth || !Auth.isAdmin()) return false;
+    try {
+      return localStorage.getItem(ADMIN_UNLOCK_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+  function needsLogin(idx) {
+    return authActive() && !loggedIn() && idx >= GUEST_STAGE_LIMIT;
+  }
+  function isUnlocked(idx) {
+    if (needsLogin(idx)) return false;
+    if (adminUnlockAll() || idx === 0) return true;
+    const r = record(STAGES[idx - 1].id);
+    return !!(r && r.cleared);
+  }
+
+  /* =========================================================
+     3. 화면 전환 / 토스트 / 모달
+  ========================================================= */
+  const screens = { start: $('mf-start'), levels: $('mf-levels'), game: $('mf-game') };
+  function showScreen(name) {
+    Object.keys(screens).forEach(k => screens[k].classList.toggle('active', k === name));
+    if (name === 'start') renderStart();
+    if (name === 'levels') renderLevels();
+    if (name === 'game') fitBoard();
+    if (name !== 'game') stopTimer();
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  function closeModals() {
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => {
+      if (m.id !== 'modal-signup') m.classList.remove('open');
+    });
+  }
+  function modalOpen() {
+    return !!document.querySelector('.modal-backdrop.open');
+  }
+
+  /* =========================================================
+     4. 그림 (버섯 카드, 작은 판)
+  ========================================================= */
+  function cardArt(card, locked) {
+    const id = 'g' + card.id;
+    if (locked) {
+      return (
+        '<svg viewBox="0 0 120 120" class="mf-card-art">' +
+        '<path d="M42 64h36l-4 34a7 7 0 0 1-7 6H53a7 7 0 0 1-7-6z" fill="#2a2e40"/>' +
+        '<path d="M14 66c0-28 21-50 46-50s46 22 46 50c0 4-3 6-7 6H21c-4 0-7-2-7-6z" fill="#2a2e40"/>' +
+        '<text x="60" y="56" text-anchor="middle" font-size="26" font-weight="900" fill="#4a5070" font-family="Pretendard,sans-serif">?</text></svg>'
+      );
+    }
+    const glow = card.glow
+      ? `<circle cx="60" cy="58" r="50" fill="url(#${id}gl)"/>` +
+        `<defs><radialGradient id="${id}gl"><stop offset="0" stop-color="${card.glow}" stop-opacity=".55"/><stop offset="1" stop-color="${card.glow}" stop-opacity="0"/></radialGradient></defs>`
+      : '';
+    const rbw = card.rainbow
+      ? '<defs><linearGradient id="rbw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5a63"/><stop offset=".2" stop-color="#ffa23a"/>' +
+        '<stop offset=".4" stop-color="#ffe04a"/><stop offset=".6" stop-color="#5fd36f"/><stop offset=".8" stop-color="#4f9bff"/><stop offset="1" stop-color="#a86bff"/></linearGradient></defs>'
+      : '';
+    return (
+      `<svg viewBox="0 0 120 120" class="mf-card-art">${rbw}${glow}` +
+      '<ellipse cx="60" cy="106" rx="30" ry="6" fill="#000" opacity=".25"/>' +
+      `<path d="M42 64h36l-4 34a7 7 0 0 1-7 6H53a7 7 0 0 1-7-6z" fill="${card.stem}" stroke="#3b1f17" stroke-width="3.4" stroke-linejoin="round"/>` +
+      '<path d="M50 76q10 4 20 0" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>' +
+      `<path d="M14 66c0-28 21-50 46-50s46 22 46 50c0 4-3 6-7 6H21c-4 0-7-2-7-6z" fill="${card.cap}" stroke="#3b1f17" stroke-width="3.4" stroke-linejoin="round"/>` +
+      `<path d="M26 46c5-13 17-22 31-23" fill="none" stroke="${card.capHi}" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/>` +
+      `<g fill="${card.spot}"><circle cx="38" cy="54" r="6.5"/><circle cx="63" cy="38" r="8"/><circle cx="84" cy="56" r="6"/><circle cx="61" cy="59" r="4"/></g>` +
+      '<g fill="#3b1f17"><circle cx="52" cy="85" r="2.4"/><circle cx="68" cy="85" r="2.4"/></g>' +
+      '<path d="M55 91q5 4 10 0" fill="none" stroke="#3b1f17" stroke-width="2.4" stroke-linecap="round"/>' +
+      '</svg>'
+    );
+  }
+
+  function cardHtml(card, owned, fresh) {
+    return (
+      `<div class="mf-card${owned ? '' : ' locked'}${fresh ? ' fresh' : ''}">` +
+      `<div class="mf-card-pic">${cardArt(card, !owned)}</div>` +
+      `<b>${owned ? card.name : '???'}</b>` +
+      `<span>${owned ? card.desc : `${card.need}판을 깨면 만날 수 있어요`}</span></div>`
+    );
+  }
+
+  // 시작 화면 그림: 1스테이지 판에 버섯을 다 찾은 모습
+  function boardSvg(st) {
+    const n = st.n;
+    const cs = 100 / n;
+    let s = `<svg viewBox="-3 -3 106 106" xmlns="http://www.w3.org/2000/svg">`;
+    s += '<rect x="-3" y="-3" width="106" height="106" rx="7" fill="#0f1119"/>';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const g = st.regions[r].charCodeAt(c) - 65;
+        s += `<rect x="${c * cs}" y="${r * cs}" width="${cs}" height="${cs}" fill="${REGION_COLORS[g].bg}"/>`;
+      }
+    }
+    s += regionLinesSvg(st, cs, 1.6, '#10131c');
+    for (let r = 0; r < n; r++) {
+      const c = st.sol[r];
+      s += `<use href="#mush" x="${c * cs + cs * 0.08}" y="${r * cs + cs * 0.06}" width="${cs * 0.84}" height="${cs * 0.84}"/>`;
+    }
+    return s + '</svg>';
+  }
+
+  function regionLinesSvg(st, cs, w, color) {
+    const n = st.n;
+    const g = (r, c) => st.regions[r].charCodeAt(c);
+    let d = '';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (c + 1 < n && g(r, c) !== g(r, c + 1)) d += `M${(c + 1) * cs} ${r * cs}v${cs}`;
+        if (r + 1 < n && g(r, c) !== g(r + 1, c)) d += `M${c * cs} ${(r + 1) * cs}h${cs}`;
+      }
+    }
+    d += `M0 0H${n * cs}V${n * cs}H0Z`;
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="square"/>`;
+  }
+
+  /* =========================================================
+     5. 시작 화면 · 스테이지 목록 · 도감
+  ========================================================= */
+  function renderStart() {
+    const t = totals();
+    $('start-cleared').textContent = `${t.cleared} / ${t.total}`;
+    $('start-stars').textContent = `★ ${t.stars} / ${t.maxStars}`;
+    $('start-cards').textContent = `${save.cards.length} / ${CARDS.length}`;
+    const cur = save.current ? STAGES.findIndex(s => s.id === save.current.id) : -1;
+    $('btn-start-play').textContent =
+      cur >= 0 && isUnlocked(cur) ? `스테이지 ${STAGES[cur].id} 이어하기` : t.cleared ? '다음 스테이지 하기' : '시작하기';
+    if (STAGES.length && !$('mf-emblem').firstChild) $('mf-emblem').innerHTML = boardSvg(STAGES[0]);
+    renderAccountUi();
+  }
+
+  let levelFilter = 'all';
+  function renderLevels() {
+    const t = totals();
+    $('levels-stars').textContent = `${t.stars} / ${t.maxStars}`;
+    $('levels-progress').textContent = `${t.cleared} / ${t.total}`;
+
+    const tabs = [['all', '전체']].concat(DIFFS.map((d, i) => [String(i), d]));
+    $('levels-tabs').innerHTML = tabs
+      .map(([k, label]) => `<button type="button" class="tab-chip${k === levelFilter ? ' active' : ''}" data-filter="${k}">${label}</button>`)
+      .join('');
+
+    const nextIdx = firstOpenIdx();
+    const curId = save.current ? save.current.id : null;
+    let html = '';
+    DIFFS.forEach((label, d) => {
+      if (levelFilter !== 'all' && Number(levelFilter) !== d) return;
+      const list = STAGES.map((s, i) => [s, i]).filter(([s]) => s.diff === d);
+      if (!list.length) return;
+      const done = list.filter(([s]) => (record(s.id) || {}).cleared).length;
+      html +=
+        `<div class="mf-level-section"><div class="section-header"><span class="section-title">` +
+        `<span class="diff-badge diff-${d}">${label}</span></span><span class="section-sub">${done} / ${list.length}</span></div>` +
+        `<div class="mf-level-grid">`;
+      list.forEach(([s, i]) => {
+        const r = record(s.id);
+        const open = isUnlocked(i);
+        let cls = 'mf-level' + (s.boss ? ' boss' : '');
+        let inner;
+        const size = `<small>${s.n}×${s.n}${s.rocks.length ? ' · 바위' : ''}</small>`;
+        if (!open) {
+          cls += ' locked';
+          inner = `<svg><use href="#ico-lock" /></svg><b>${s.id}</b>`;
+        } else {
+          if (r && r.cleared) cls += ' cleared';
+          else if (i === nextIdx) cls += ' next';
+          const stars = r && r.cleared ? r.bestStars || 0 : 0;
+          inner =
+            `<b>${s.id}</b>${size}<span class="mini-stars">` +
+            [1, 2, 3].map(n => `<svg fill="${n <= stars ? '#f4c430' : '#343952'}"><use href="#ico-star" /></svg>`).join('') +
+            '</span>';
+        }
+        if (curId === s.id && open) inner += '<span class="resume">이어하기</span>';
+        if (s.id <= 2 && open && !(r && r.cleared)) inner += `<span class="tut">${s.id === 1 ? '규칙 배우기' : '아이템 배우기'}</span>`;
+        html += `<button type="button" class="${cls}" data-idx="${i}" aria-label="스테이지 ${s.id} ${DIFFS[s.diff]} ${s.n}칸${s.boss ? ' 보스' : ''}${open ? '' : ' 잠김'}">${inner}</button>`;
+      });
+      html += '</div></div>';
+    });
+    $('levels-scroll').innerHTML = html;
+  }
+
+  function firstOpenIdx() {
+    for (let i = 0; i < STAGES.length; i++) {
+      const r = record(STAGES[i].id);
+      if (isUnlocked(i) && !(r && r.cleared)) return i;
+    }
+    return -1;
+  }
+
+  $('levels-tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-filter]');
+    if (!b) return;
+    levelFilter = b.dataset.filter;
+    renderLevels();
+  });
+
+  $('levels-scroll').addEventListener('click', e => {
+    const b = e.target.closest('[data-idx]');
+    if (!b) return;
+    tryOpenStage(Number(b.dataset.idx));
+  });
+
+  function tryOpenStage(idx) {
+    if (needsLogin(idx)) {
+      openAccountModal('locked');
+      return;
+    }
+    if (!isUnlocked(idx)) {
+      toast('앞 스테이지를 먼저 깨 주세요');
+      return;
+    }
+    startStage(idx, !!(save.current && save.current.id === STAGES[idx].id));
+  }
+
+  function openBook(freshIds) {
+    const t = totals();
+    $('book-desc').textContent = `10판을 깰 때마다 새 버섯 카드가 모여요 · 지금 ${t.cleared}판 · ${save.cards.length} / ${CARDS.length}장`;
+    $('book-grid').innerHTML = CARDS.map(c => cardHtml(c, save.cards.includes(c.id), freshIds && freshIds.includes(c.id))).join('');
+    $('modal-book').classList.add('open');
+  }
+  $('btn-start-book').addEventListener('click', () => openBook());
+  $('btn-book-close').addEventListener('click', () => $('modal-book').classList.remove('open'));
+
+  /* =========================================================
+     6. 규칙 설명
+  ========================================================= */
+  // 규칙 그림: 작은 3×3 판
+  function miniRule(kind) {
+    const cell = (x, y, fill) => `<rect x="${x * 12 + 1}" y="${y * 12 + 1}" width="11" height="11" rx="2" fill="${fill}"/>`;
+    const m = (x, y) => `<use href="#mush" x="${x * 12 + 1.5}" y="${y * 12 + 1}" width="10" height="10"/>`;
+    const x = (cx, cy, col) =>
+      `<path d="M${cx * 12 + 4} ${cy * 12 + 4}l5 5M${cx * 12 + 9} ${cy * 12 + 4}l-5 5" stroke="${col || '#1d2130'}" stroke-width="1.8" stroke-linecap="round"/>`;
+    let s = '<svg viewBox="0 0 37 37" class="mf-rule-pic">';
+    const G = '#5fae5a', O = '#e0a548', B = '#5aa6cf', R = '#8a8f9e';
+    if (kind === 'region') {
+      [[0, 0, G], [1, 0, G], [2, 0, O], [0, 1, G], [1, 1, O], [2, 1, O], [0, 2, B], [1, 2, B], [2, 2, B]].forEach(a => (s += cell(...a)));
+      s += m(0, 0) + m(2, 1) + x(1, 0) + x(0, 1) + x(1, 1) + x(2, 0);
+    } else if (kind === 'line') {
+      for (let i = 0; i < 9; i++) s += cell(i % 3, Math.floor(i / 3), '#5aa6cf');
+      s += m(1, 1) + x(0, 1) + x(2, 1) + x(1, 0) + x(1, 2);
+    } else if (kind === 'touch') {
+      for (let i = 0; i < 9; i++) s += cell(i % 3, Math.floor(i / 3), '#d27aa2');
+      s += m(1, 1);
+      [[0, 0], [1, 0], [2, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2]].forEach(([a, b]) => (s += x(a, b)));
+    } else if (kind === 'rock') {
+      for (let i = 0; i < 9; i++) s += cell(i % 3, Math.floor(i / 3), '#9886da');
+      s += `<use href="#rock" x="13" y="13" width="11" height="11"/>` + m(1, 0) + x(0, 1) + x(2, 1) + x(1, 2);
+    }
+    return s + '</svg>';
+  }
+
+  const RULES = {
+    region: ['색 구역마다 버섯 1개', '같은 색으로 묶인 구역에는 버섯이 꼭 하나 있어요.'],
+    line: ['가로·세로 줄마다 1개', '가로줄 하나, 세로줄 하나에도 버섯이 딱 하나씩 있어요.'],
+    touch: ['버섯끼리는 안 붙어요', '버섯 주변 8칸(대각선 포함)에는 다른 버섯이 없어요.'],
+    rock: ['바위 옆에 딱 1개', '바위 칸에는 버섯이 없어요. 바위의 위·아래·왼쪽·오른쪽 칸 중 정확히 한 곳에 버섯이 있어요.']
+  };
+
+  // 게임 화면 옆(아래) 작은 규칙 카드용 짧은 문구
+  const SHORT_RULES = { region: '구역마다 1개', line: '가로·세로 줄마다 1개', touch: '서로 안 붙어요', rock: '바위 옆에 딱 1개' };
+
+  function renderRulesPanel() {
+    const keys = ['region', 'line', 'touch'].concat(stage && stage.rocks.length ? ['rock'] : []);
+    $('rules').innerHTML = keys
+      .map(k => `<div class="mf-rule${k === 'rock' ? ' rock' : ''}">${miniRule(k)}<span>${SHORT_RULES[k]}</span></div>`)
+      .join('');
+    $('rules').classList.toggle('four', keys.length === 4);
+  }
+
+  let rulesAfter = null;
+  function openRules(opts) {
+    opts = opts || {};
+    const keys = ['region', 'line', 'touch'].concat(opts.rock || (stage && stage.rocks.length) ? ['rock'] : []);
+    $('rules-pill').textContent = opts.rockIntro ? 'NEW RULE' : 'HOW TO PLAY';
+    $('rules-title').textContent = opts.rockIntro ? '새 규칙: 바위' : opts.tutorial ? '버섯 숲에 오신 걸 환영해요!' : '버섯 숲 규칙';
+    let html = keys
+      .filter(k => !opts.rockIntro || k === 'rock')
+      .map(k => `<div class="mf-rule-row${opts.rockIntro && k === 'rock' ? ' hl' : ''}">${miniRule(k)}<div><b>${RULES[k][0]}</b><span>${RULES[k][1]}</span></div></div>`)
+      .join('');
+    if (opts.rockIntro) {
+      html += '<p class="mf-rule-foot">이제부터 판에 바위가 나와요. 바위는 단서이기도 해요. 바위 옆 칸 중 버섯이 들어갈 수 있는 곳이 하나뿐이면 거기가 정답이에요.</p>';
+    } else {
+      html +=
+        '<p class="mf-rule-foot">칸을 <b>한 번</b> 누르면 ✕(여기엔 없음 메모), <b>한 번 더</b> 누르면 버섯을 심어요. 끌면 ✕를 여러 칸에 한꺼번에 표시해요.<br />' +
+        `버섯이 없는 칸에 심으면 기회가 하나 줄어요 (${MAX_MISTAKES}번).</p>`;
+    }
+    $('rules-list').innerHTML = html;
+    $('btn-rules-ok').textContent = opts.tutorial ? '튜토리얼 시작' : '알겠어요';
+    rulesAfter = opts.after || null;
+    $('modal-rules').classList.add('open');
+  }
+  $('btn-rules-ok').addEventListener('click', () => {
+    $('modal-rules').classList.remove('open');
+    const f = rulesAfter;
+    rulesAfter = null;
+    if (f) f();
+  });
+  $('btn-help').addEventListener('click', () => openRules());
+
+  /* =========================================================
+     7. 게임 상태
+  ========================================================= */
+  let stageIdx = 0;
+  let stage = null;
+  let N = 0;
+  let reg = []; // 칸 번호 → 구역 번호
+  let rockSet = new Set();
+  let solSet = new Set();
+  let marks = []; // 칸마다 '.' 빈칸, 'x' ✕(내 메모), 'm' 버섯, 's' 확실한 ✕(아이템), 'w' 잘못 심은 칸
+  let mistakes = 0;
+  let used = 0;
+  let elapsed = 0;
+  let finished = false;
+  let mode = null; // null | 'glass' | 'firefly'
+  let cursor = -1; // 키보드 커서
+  let tut = null; // 튜토리얼 상태 { kind: 'rules' | 'items', phase }
+
+  const idx = (r, c) => r * N + c;
+  const rc = i => [Math.floor(i / N), i % N];
+
+  function startStage(i, resume) {
+    stageIdx = i;
+    stage = STAGES[i];
+    N = stage.n;
+    reg = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) reg.push(stage.regions[r].charCodeAt(c) - 65);
+    rockSet = new Set(stage.rocks.map(([r, c]) => idx(r, c)));
+    solSet = new Set(stage.sol.map((c, r) => idx(r, c)));
+    const cur = resume && save.current && save.current.id === stage.id ? save.current : null;
+    if (cur) {
+      marks = cur.marks.split('');
+      mistakes = Number(cur.mistakes) || 0;
+      used = Number(cur.used) || 0;
+      elapsed = Number(cur.time) || 0;
+    } else {
+      marks = new Array(N * N).fill('.');
+      mistakes = 0;
+      used = 0;
+      elapsed = 0;
+    }
+    finished = false;
+    mode = null;
+    cursor = -1;
+
+    $('game-title').textContent = String(stage.id).padStart(2, '0');
+    const badge = $('game-diff');
+    badge.textContent = DIFFS[stage.diff];
+    badge.className = `diff-badge diff-${stage.diff}`;
+    $('game-boss').style.display = stage.boss ? '' : 'none';
+    $('hud-total').textContent = N;
+    closeModals();
+    buildBoard();
+    renderRulesPanel();
+    showScreen('game');
+
+    // 튜토리얼: 1판 = 규칙, 2판 = 아이템 (처음 깰 때까지)
+    const firstTime = !(record(stage.id) || {}).cleared;
+    tut = null;
+    if (firstTime && stage.id === 1) tut = { kind: 'rules', phase: 'play', explainedX: found() > 0 };
+    if (firstTime && stage.id === 2) tut = { kind: 'items', phase: (cur && cur.tut) || 'glass' };
+    renderAll();
+    saveCurrent();
+    startTimer();
+
+    if (tut && tut.kind === 'rules' && !cur) openRules({ tutorial: true, after: renderAll });
+    else if (stage.rocks.length && !save.seenRock) {
+      save.seenRock = true;
+      persist();
+      openRules({ rockIntro: true });
+    }
+  }
+
+  function found() {
+    let k = 0;
+    for (let i = 0; i < marks.length; i++) if (marks[i] === 'm') k++;
+    return k;
+  }
+
+  function saveCurrent() {
+    if (!stage || finished) return;
+    save.current = { id: stage.id, marks: marks.join(''), mistakes, used, time: elapsed };
+    if (tut && tut.kind === 'items') save.current.tut = tut.phase;
+    persist();
+  }
+
+  /* 버섯을 i 에 두면 버섯이 올 수 없게 되는 칸들 */
+  function killsOf(i) {
+    const [r, c] = rc(i);
+    const out = new Set();
+    for (let k = 0; k < N; k++) {
+      out.add(idx(r, k));
+      out.add(idx(k, c));
+    }
+    for (let dr = -1; dr <= 1; dr++)
+      for (let dc = -1; dc <= 1; dc++) {
+        const rr = r + dr;
+        const cc = c + dc;
+        if (rr >= 0 && rr < N && cc >= 0 && cc < N) out.add(idx(rr, cc));
+      }
+    for (let k = 0; k < N * N; k++) if (reg[k] === reg[i]) out.add(k);
+    // 바위 옆에 두면 그 바위의 다른 이웃 칸에는 버섯이 없어요
+    rockSet.forEach(rk => {
+      const nb = orthOf(rk);
+      if (nb.includes(i)) nb.forEach(k => out.add(k));
+    });
+    out.delete(i);
+    return out;
+  }
+
+  function orthOf(i) {
+    const [r, c] = rc(i);
+    const out = [];
+    if (r > 0) out.push(idx(r - 1, c));
+    if (r < N - 1) out.push(idx(r + 1, c));
+    if (c > 0) out.push(idx(r, c - 1));
+    if (c < N - 1) out.push(idx(r, c + 1));
+    return out;
+  }
+
+  /* =========================================================
+     8. 판 그리기 (DOM)
+  ========================================================= */
+  const boardEl = $('board');
+  const wrapEl = $('board-wrap');
+  let cellEls = [];
+
+  function buildBoard() {
+    boardEl.style.setProperty('--n', N);
+    let html = '';
+    for (let i = 0; i < N * N; i++) {
+      const col = REGION_COLORS[reg[i] % REGION_COLORS.length].bg;
+      const [r, c] = rc(i);
+      html += `<div class="mf-cell${rockSet.has(i) ? ' rock' : ''}" role="gridcell" data-i="${i}" style="--rg:${col}" aria-label="${r + 1}줄 ${c + 1}칸"></div>`;
+    }
+    const cs = 100;
+    html +=
+      `<svg class="mf-lines" viewBox="0 0 ${N * cs} ${N * cs}" preserveAspectRatio="none" aria-hidden="true">` +
+      regionLinesSvg(stage, cs, 6, '#0d1017') +
+      '</svg>';
+    boardEl.innerHTML = html;
+    boardEl.classList.remove('grown');
+    cellEls = Array.from(boardEl.querySelectorAll('.mf-cell'));
+    cellEls.forEach((el, i) => paintCell(i));
+    fitBoard();
+  }
+
+  function paintCell(i, anim) {
+    const el = cellEls[i];
+    if (!el) return;
+    const m = marks[i];
+    el.classList.toggle('has-x', m === 'x' || m === 's' || m === 'w');
+    el.classList.toggle('sure', m === 's');
+    el.classList.toggle('wrong', m === 'w');
+    el.classList.toggle('has-m', m === 'm');
+    let inner = '';
+    if (rockSet.has(i)) inner = '<svg class="mf-rock"><use href="#rock" /></svg>';
+    else if (m === 'm') inner = `<svg class="mf-mush${anim ? ' pop' : ''}"><use href="#mush" /></svg>`;
+    else if (m === 'x' || m === 's' || m === 'w') inner = `<i class="mf-x${anim ? ' pop' : ''}"></i>`;
+    el.innerHTML = inner;
+  }
+
+  function fitBoard() {
+    if (!stage) return;
+    const w = wrapEl.clientWidth;
+    const h = wrapEl.clientHeight;
+    if (!w || !h) return;
+    const size = Math.floor(Math.min(w, h, 720));
+    boardEl.style.width = size + 'px';
+    boardEl.style.height = size + 'px';
+    boardEl.style.setProperty('--cs', size / N + 'px');
+  }
+  if (window.ResizeObserver) new ResizeObserver(fitBoard).observe(wrapEl);
+  window.addEventListener('resize', fitBoard);
+
+  function renderAll() {
+    renderHud();
+    renderCoach();
+    renderHighlights();
+  }
+
+  const DEFAULT_SUB = '한 번 누르면 ✕, 두 번 누르면 버섯';
+  function renderHud() {
+    if (!stage) return;
+    $('hud-found').textContent = found();
+    let hearts = '';
+    for (let k = 0; k < MAX_MISTAKES; k++) hearts += `<svg class="${k < MAX_MISTAKES - mistakes ? 'on' : 'off'}"><use href="#ico-heart" /></svg>`;
+    $('hud-hearts').innerHTML = hearts;
+    const free = tutFreeItems();
+    ITEM_KEYS.forEach(k => {
+      const btn = $(`btn-item-${k}`);
+      const n = save.items[k] || 0;
+      btn.querySelector('.mf-count').textContent = free ? '무료' : n;
+      btn.classList.toggle('empty', !free && n <= 0);
+      if (btn.hasAttribute('aria-pressed')) btn.setAttribute('aria-pressed', String(mode === k));
+    });
+    let sub = DEFAULT_SUB;
+    if (mode === 'glass') sub = '살펴볼 칸을 누르세요 (돋보기를 다시 누르면 취소)';
+    else if (mode === 'firefly') sub = '밝힐 가로줄의 칸을 누르세요 (버섯을 찾은 줄이면 세로줄)';
+    const subEl = $('game-sub');
+    if (subEl.textContent !== sub) subEl.textContent = sub;
+    const ax = $('btn-autox');
+    ax.setAttribute('aria-pressed', String(save.autoX));
+    ax.querySelector('b').textContent = save.autoX ? '켜짐' : '꺼짐';
+    const note = $('item-note');
+    const lost = used + mistakes;
+    note.classList.toggle('warn', lost > 0);
+    note.textContent =
+      free
+        ? '튜토리얼에서는 아이템이 줄지 않아요'
+        : lost > 0
+        ? `실수 ${mistakes} · 아이템 ${used} · 최대 ★${lost >= 3 ? 1 : 2}`
+        : '아이템 없이, 실수 없이 깨면 별 3개';
+    boardEl.classList.toggle('mode-glass', mode === 'glass');
+    boardEl.classList.toggle('mode-firefly', mode === 'firefly');
+  }
+
+  /* =========================================================
+     9. 조작: 누르기 · 끌기 · 키보드
+  ========================================================= */
+  let press = null; // { start, startMark, dragging, last, paint }
+
+  function cellFromPoint(x, y) {
+    const rect = boardEl.getBoundingClientRect();
+    const c = Math.floor(((x - rect.left) / rect.width) * N);
+    const r = Math.floor(((y - rect.top) / rect.height) * N);
+    if (r < 0 || r >= N || c < 0 || c >= N) return -1;
+    return idx(r, c);
+  }
+
+  boardEl.addEventListener('pointerdown', e => {
+    if (!stage || finished || modalOpen()) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const i = cellFromPoint(e.clientX, e.clientY);
+    if (i < 0) return;
+    e.preventDefault();
+    cursor = -1;
+    if (mode) {
+      useModeOn(i);
+      return;
+    }
+    if (rockSet.has(i)) {
+      toast('바위에는 버섯이 자라지 않아요');
+      return;
+    }
+    press = { start: i, startMark: marks[i], dragging: false, last: i, paint: null };
+    if (marks[i] === '.') {
+      press.paint = 'x';
+      setMark(i, 'x');
+    } else if (marks[i] === 'x') {
+      press.paint = 'clear';
+    }
+    try {
+      boardEl.setPointerCapture(e.pointerId);
+    } catch (_) {}
+  });
+
+  boardEl.addEventListener('pointermove', e => {
+    if (!press) return;
+    const i = cellFromPoint(e.clientX, e.clientY);
+    if (i < 0 || i === press.last) return;
+    press.last = i;
+    if (!press.paint) return;
+    if (!press.dragging) {
+      press.dragging = true;
+      if (press.paint === 'clear') setMark(press.start, '.');
+    }
+    if (press.paint === 'x' && marks[i] === '.' && !rockSet.has(i)) setMark(i, 'x');
+    if (press.paint === 'clear' && marks[i] === 'x') setMark(i, '.');
+  });
+
+  function endPress(e, cancel) {
+    if (!press) return;
+    const p = press;
+    press = null;
+    if (cancel || p.dragging) {
+      afterEdit();
+      return;
+    }
+    // 끌지 않고 뗐으면: 빈칸 → ✕ (누를 때 이미), ✕ → 버섯 심기
+    const i = p.start;
+    if (p.startMark === 'x') tryMushroom(i);
+    else if (p.startMark === 'm') toast('찾은 버섯이에요');
+    else if (p.startMark === 's') toast('여기에는 버섯이 없어요');
+    else if (p.startMark === 'w') toast('버섯이 없는 칸이에요');
+    afterEdit();
+  }
+  boardEl.addEventListener('pointerup', e => endPress(e, false));
+  boardEl.addEventListener('pointercancel', e => endPress(e, true));
+
+  function setMark(i, m, anim) {
+    if (marks[i] === m) return;
+    marks[i] = m;
+    paintCell(i, anim !== false);
+  }
+
+  function afterEdit() {
+    renderAll();
+    saveCurrent();
+  }
+
+  function plant(i) {
+    setMark(i, 'm');
+    cellEls[i].classList.remove('flash-ok');
+    void cellEls[i].offsetWidth;
+    cellEls[i].classList.add('flash-ok');
+    if (save.autoX || tut) {
+      killsOf(i).forEach(k => {
+        if (marks[k] === '.' && !rockSet.has(k)) setMark(k, 'x');
+      });
+    }
+    if (found() === N) win();
+  }
+
+  function tryMushroom(i) {
+    if (finished) return;
+    if (solSet.has(i)) {
+      plant(i);
+      if (tut && tut.kind === 'rules' && !tut.explainedX && !finished) {
+        tut.explainedX = true;
+        tut.pause = 'x';
+      }
+      return;
+    }
+    // 버섯이 없는 칸
+    const el = cellEls[i];
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+    if (tut && tut.kind === 'rules') {
+      setMark(i, '.');
+      toast('여기에는 버섯이 없어요. 반짝이는 칸을 찾아보세요');
+      return;
+    }
+    mistakes++;
+    setMark(i, 'w');
+    toast(mistakes >= MAX_MISTAKES ? '기회를 모두 썼어요' : `버섯이 없는 칸이에요 · 남은 기회 ${MAX_MISTAKES - mistakes}`);
+    if (mistakes >= MAX_MISTAKES) fail();
+  }
+
+  // 키보드 (PC): 방향키 이동, Space/X = ✕, Enter/M = 버섯
+  document.addEventListener('keydown', e => {
+    if (!screens.game.classList.contains('active') || !stage || finished || modalOpen()) return;
+    const k = e.key;
+    if (k === 'Escape' && mode) {
+      mode = null;
+      renderAll();
+      return;
+    }
+    const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    if (moves[k]) {
+      e.preventDefault();
+      if (cursor < 0) cursor = idx(Math.floor(N / 2), Math.floor(N / 2));
+      else {
+        const [r, c] = rc(cursor);
+        const rr = Math.min(N - 1, Math.max(0, r + moves[k][0]));
+        const cc = Math.min(N - 1, Math.max(0, c + moves[k][1]));
+        cursor = idx(rr, cc);
+      }
+      renderHighlights();
+      return;
+    }
+    if (cursor < 0) return;
+    if (k === ' ' || k === 'x' || k === 'X') {
+      e.preventDefault();
+      if (mode) return useModeOn(cursor);
+      if (rockSet.has(cursor)) return;
+      if (marks[cursor] === '.') setMark(cursor, 'x');
+      else if (marks[cursor] === 'x') setMark(cursor, '.');
+      afterEdit();
+    } else if (k === 'Enter' || k === 'm' || k === 'M') {
+      e.preventDefault();
+      if (mode) return useModeOn(cursor);
+      if (rockSet.has(cursor) || marks[cursor] === 'm' || marks[cursor] === 's' || marks[cursor] === 'w') return;
+      tryMushroom(cursor);
+      afterEdit();
+    }
+  });
+
+  $('btn-autox').addEventListener('click', () => {
+    save.autoX = !save.autoX;
+    persist();
+    renderHud();
+    toast(save.autoX ? '버섯을 심으면 못 오는 칸에 ✕를 자동으로 표시해요' : '자동 ✕를 껐어요');
+  });
+
+  /* =========================================================
+     10. 아이템
+  ========================================================= */
+  function tutFreeItems() {
+    return !!(tut && tut.kind === 'items' && tut.phase !== 'done');
+  }
+
+  function spendItem(key) {
+    if (tutFreeItems()) return;
+    save.items[key] = Math.max(0, (save.items[key] || 0) - 1);
+    used++;
+  }
+
+  function canUse(key) {
+    if (busyOrDone()) return false;
+    if (tut && tut.kind === 'items' && tut.phase !== 'done' && tut.phase !== 'free') {
+      if (tut.phase !== key) {
+        toast(`먼저 반짝이는 ${ITEM_META[tut.phase].name}을 써 보세요`);
+        return false;
+      }
+      return true;
+    }
+    if (!tutFreeItems() && (save.items[key] || 0) <= 0) {
+      toast(`${ITEM_META[key].name} 아이템이 없어요`);
+      return false;
+    }
+    return true;
+  }
+
+  function busyOrDone() {
+    return !stage || finished;
+  }
+
+  function toggleMode(key) {
+    if (mode === key) {
+      mode = null;
+      renderAll();
+      return;
+    }
+    if (!canUse(key)) return;
+    mode = key;
+    renderAll();
+  }
+  $('btn-item-glass').addEventListener('click', () => toggleMode('glass'));
+  $('btn-item-firefly').addEventListener('click', () => toggleMode('firefly'));
+  $('btn-item-shovel').addEventListener('click', () => {
+    if (!canUse('shovel')) return;
+    mode = null;
+    const left = [];
+    solSet.forEach(i => {
+      if (marks[i] !== 'm') left.push(i);
+    });
+    if (!left.length) return;
+    const i = left[Math.floor(Math.random() * left.length)];
+    spendItem('shovel');
+    const el = cellEls[i];
+    el.classList.add('dig');
+    setTimeout(() => el.classList.remove('dig'), 700);
+    plant(i);
+    toast('삽으로 버섯 하나를 캤어요!');
+    advanceItemTut('shovel');
+    afterEdit();
+  });
+
+  function useModeOn(i) {
+    const key = mode;
+    if (key === 'glass') {
+      if (rockSet.has(i) || marks[i] === 'm' || marks[i] === 's' || marks[i] === 'w') {
+        toast('이미 알고 있는 칸이에요. 다른 칸을 골라 주세요');
+        return;
+      }
+      spendItem('glass');
+      mode = null;
+      const el = cellEls[i];
+      el.classList.remove('lens');
+      void el.offsetWidth;
+      el.classList.add('lens');
+      if (solSet.has(i)) {
+        plant(i);
+        toast('돋보기: 여기에 버섯이 있어요!');
+      } else {
+        setMark(i, 's');
+        toast('돋보기: 여기에는 버섯이 없어요');
+      }
+      advanceItemTut('glass');
+      afterEdit();
+    } else if (key === 'firefly') {
+      const [r, c] = rc(i);
+      const rowDone = stage.sol[r] !== undefined && marks[idx(r, stage.sol[r])] === 'm';
+      let cells = [];
+      let label = '';
+      if (!rowDone) {
+        for (let k = 0; k < N; k++) cells.push(idx(r, k));
+        label = `${r + 1}번째 가로줄`;
+      } else {
+        const solRow = stage.sol.indexOf(c);
+        if (marks[idx(solRow, c)] === 'm') {
+          toast('이 칸의 가로줄과 세로줄은 이미 버섯을 찾았어요');
+          return;
+        }
+        for (let k = 0; k < N; k++) cells.push(idx(k, c));
+        label = `${c + 1}번째 세로줄`;
+      }
+      spendItem('firefly');
+      mode = null;
+      let n = 0;
+      cells.forEach((k, j) => {
+        const el = cellEls[k];
+        setTimeout(() => {
+          el.classList.remove('glow');
+          void el.offsetWidth;
+          el.classList.add('glow');
+        }, j * 45);
+        if (!solSet.has(k) && !rockSet.has(k) && marks[k] !== 's' && marks[k] !== 'w') {
+          setMark(k, 's');
+          n++;
+        }
+      });
+      toast(`반딧불: ${label}의 빈 칸 ${n}개를 ✕로 밝혔어요`);
+      advanceItemTut('firefly');
+      afterEdit();
+    }
+  }
+
+  /* =========================================================
+     11. 튜토리얼 (코치 말풍선)
+  ========================================================= */
+  // 버섯이 올 수 있는 칸 (찾은 버섯 기준으로만 계산, 내 ✕ 메모는 믿지 않음)
+  function logicCands() {
+    const cand = new Set();
+    for (let i = 0; i < N * N; i++) if (!rockSet.has(i) && marks[i] !== 's' && marks[i] !== 'w' && marks[i] !== 'm') cand.add(i);
+    for (let i = 0; i < N * N; i++) if (marks[i] === 'm') killsOf(i).forEach(k => cand.delete(k));
+    return cand;
+  }
+
+  // 한 곳밖에 없는 구역/줄을 찾아요
+  function findSingle() {
+    const cand = logicCands();
+    const units = [];
+    const regSize = {};
+    for (let g = 0; g < N; g++) {
+      const cells = [];
+      for (let i = 0; i < N * N; i++) if (reg[i] === g) cells.push(i);
+      regSize[g] = cells.length;
+      units.push({ type: 'region', id: g, cells });
+    }
+    for (let r = 0; r < N; r++) units.push({ type: 'row', id: r, cells: Array.from({ length: N }, (_, c) => idx(r, c)) });
+    for (let c = 0; c < N; c++) units.push({ type: 'col', id: c, cells: Array.from({ length: N }, (_, r) => idx(r, c)) });
+    units.sort((a, b) => (a.type === 'region' ? 0 : 1) - (b.type === 'region' ? 0 : 1) || a.cells.length - b.cells.length);
+    for (const u of units) {
+      if (u.cells.some(i => marks[i] === 'm')) continue;
+      const cs = u.cells.filter(i => cand.has(i));
+      if (cs.length === 1) return Object.assign({ cell: cs[0], size: u.type === 'region' ? regSize[u.id] : N }, u);
+    }
+    // 못 찾으면 남은 정답 칸 하나
+    for (const i of solSet) if (marks[i] !== 'm') return { type: 'any', cell: i, cells: [i] };
+    return null;
+  }
+
+  let coachTarget = null; // { cells: [...], unit: [...], item: 'glass' }
+
+  function setCoach(title, text, btnLabel) {
+    const box = $('coach');
+    box.hidden = false;
+    $('coach-title').textContent = title;
+    $('coach-text').innerHTML = text;
+    const b = $('coach-btn');
+    b.hidden = !btnLabel;
+    if (btnLabel) b.textContent = btnLabel;
+  }
+
+  function renderCoach() {
+    coachTarget = null;
+    document.querySelectorAll('.mf-item.coach-pulse').forEach(b => b.classList.remove('coach-pulse'));
+    if (!tut || finished || !stage) {
+      $('coach').hidden = true;
+      return;
+    }
+    if (tut.kind === 'rules') {
+      if (tut.pause === 'x') {
+        setCoach(
+          '잘했어요! 🎉',
+          '버섯을 심으면 <b>같은 가로줄·세로줄·색 구역</b>과 <b>바로 옆 8칸</b>에는 버섯이 올 수 없어요. 그래서 ✕가 저절로 표시돼요.',
+          '다음'
+        );
+        return;
+      }
+      const s = findSingle();
+      if (!s) {
+        $('coach').hidden = true;
+        return;
+      }
+      coachTarget = { cells: [s.cell], unit: s.cells };
+      const [r, c] = rc(s.cell);
+      const col = REGION_COLORS[reg[s.cell] % REGION_COLORS.length].name;
+      const tap = marks[s.cell] === 'x' ? '반짝이는 칸을 <b>한 번 더</b> 눌러 버섯을 심어 보세요.' : '반짝이는 칸을 <b>두 번</b> 눌러 버섯을 심어 보세요. (한 번 = ✕, 두 번 = 버섯)';
+      const left = N - found();
+      let msg;
+      if (s.type === 'region' && s.size === 1)
+        msg = `<b>${col} 구역</b>은 칸이 하나뿐이에요. 구역마다 버섯이 꼭 하나 있으니 여기에 버섯이 있어요. ${tap}`;
+      else if (s.type === 'region')
+        msg = `<b>${col} 구역</b>에서 ✕가 없는 칸은 이제 여기 하나뿐이에요. 그러니 버섯은 여기에 있어요. ${tap}`;
+      else if (s.type === 'row') msg = `<b>${r + 1}번째 가로줄</b>에 버섯이 들어갈 수 있는 칸은 여기 하나뿐이에요. ${tap}`;
+      else if (s.type === 'col') msg = `<b>${c + 1}번째 세로줄</b>에 버섯이 들어갈 수 있는 칸은 여기 하나뿐이에요. ${tap}`;
+      else msg = `반짝이는 칸에 버섯이 있어요. ${tap}`;
+      setCoach(left === 1 ? '마지막 버섯!' : `튜토리얼 · 버섯 ${found()} / ${N}`, msg, '');
+      return;
+    }
+    // 아이템 튜토리얼
+    const ph = tut.phase;
+    if (ph === 'glass') {
+      const c = [...solSet].find(i => marks[i] !== 'm');
+      coachTarget = { cells: mode === 'glass' && c !== undefined ? [c] : [], item: 'glass' };
+      setCoach(
+        '아이템 써 보기 1 / 3 · 돋보기',
+        mode === 'glass'
+          ? '이제 반짝이는 칸을 눌러 보세요. 버섯이 있으면 바로 심어 주고, 없으면 확실한 ✕를 놓아 줘요.'
+          : '<b>돋보기</b>는 칸 하나에 버섯이 있는지 알려 줘요. 아래 돋보기 버튼을 눌러 보세요.',
+        ''
+      );
+    } else if (ph === 'firefly') {
+      let best = -1;
+      let bestN = -1;
+      for (let r = 0; r < N; r++) {
+        if (marks[idx(r, stage.sol[r])] === 'm') continue;
+        let k = 0;
+        for (let c = 0; c < N; c++) if (marks[idx(r, c)] !== 's' && !solSet.has(idx(r, c))) k++;
+        if (k > bestN) {
+          bestN = k;
+          best = r;
+        }
+      }
+      const row = best >= 0 ? Array.from({ length: N }, (_, c) => idx(best, c)) : [];
+      coachTarget = { cells: mode === 'firefly' ? row : [], unit: row, item: 'firefly' };
+      setCoach(
+        '아이템 써 보기 2 / 3 · 반딧불',
+        mode === 'firefly'
+          ? '반짝이는 가로줄의 칸을 아무거나 눌러 보세요. 버섯이 없는 칸이 모두 ✕로 밝혀져요.'
+          : '<b>반딧불</b>은 줄 하나를 밝혀서 버섯이 없는 칸을 모두 ✕로 표시해 줘요. 반딧불 버튼을 눌러 보세요.',
+        ''
+      );
+    } else if (ph === 'shovel') {
+      coachTarget = { cells: [], item: 'shovel' };
+      setCoach('아이템 써 보기 3 / 3 · 삽', '<b>삽</b>은 숨어 있는 버섯 하나를 바로 캐 줘요. 삽 버튼을 눌러 보세요.', '');
+    } else if (ph === 'free') {
+      setCoach(
+        '아이템 사용 끝!',
+        '아이템은 <b>별 3개</b>로 깨면 1개, 10판마다 나오는 <b>보스 판</b>을 처음 깨면 3개, <b>매일 첫 방문</b>에 1개씩 받아요. ' +
+          '아이템을 쓰면 별이 줄어드니 꼭 필요할 때 쓰세요. 이제 남은 버섯을 직접 찾아 보세요!',
+        '알겠어요'
+      );
+    } else {
+      $('coach').hidden = true;
+    }
+    if (coachTarget && coachTarget.item && !mode) $(`btn-item-${coachTarget.item}`).classList.add('coach-pulse');
+  }
+
+  function advanceItemTut(key) {
+    if (!tut || tut.kind !== 'items' || tut.phase !== key) return;
+    tut.phase = key === 'glass' ? 'firefly' : key === 'firefly' ? 'shovel' : 'free';
+  }
+
+  $('coach-btn').addEventListener('click', () => {
+    if (!tut) return;
+    if (tut.kind === 'rules' && tut.pause) tut.pause = null;
+    else if (tut.kind === 'items' && tut.phase === 'free') tut.phase = 'done';
+    afterEdit();
+  });
+
+  function renderHighlights() {
+    const target = new Set((coachTarget && coachTarget.cells) || []);
+    const unit = new Set((coachTarget && coachTarget.unit) || []);
+    cellEls.forEach((el, i) => {
+      el.classList.toggle('coach-target', target.has(i));
+      el.classList.toggle('coach-unit', unit.has(i) && !target.has(i));
+      el.classList.toggle('cursor', i === cursor);
+    });
+  }
+
+  /* =========================================================
+     12. 타이머
+  ========================================================= */
+  let timer = null;
+  function fmtTime(s) {
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+  function startTimer() {
+    stopTimer();
+    $('hud-time').textContent = fmtTime(elapsed);
+    timer = setInterval(() => {
+      if (finished || modalOpen() || document.hidden) return;
+      elapsed++;
+      $('hud-time').textContent = fmtTime(elapsed);
+      if (elapsed % 15 === 0) saveCurrent();
+    }, 1000);
+  }
+  function stopTimer() {
+    clearInterval(timer);
+    timer = null;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && stage && !finished) saveCurrent();
+  });
+
+  /* =========================================================
+     13. 성공 (숲이 자라는 연출) / 실패
+  ========================================================= */
+  function starsFor(lost) {
+    return lost === 0 ? 3 : lost <= 2 ? 2 : 1;
+  }
+
+  const SPROUTS = ['#sp-grass', '#sp-fern', '#sp-flower', '#sp-grass', '#sp-tree', '#sp-fern'];
+  function growForest() {
+    const mush = [];
+    for (let i = 0; i < N * N; i++) if (marks[i] === 'm') mush.push(rc(i));
+    let maxD = 0;
+    cellEls.forEach((el, i) => {
+      const [r, c] = rc(i);
+      const d = Math.min(...mush.map(([a, b]) => Math.max(Math.abs(a - r), Math.abs(b - c))));
+      maxD = Math.max(maxD, d);
+      el.style.setProperty('--d', d);
+      if (marks[i] !== 'm' && !rockSet.has(i)) {
+        const sp = SPROUTS[(r * 7 + c * 13 + stage.id) % SPROUTS.length];
+        el.insertAdjacentHTML('beforeend', `<svg class="mf-sprout"><use href="${sp}" /></svg>`);
+      }
+    });
+    // 반딧불 몇 마리
+    let flies = '';
+    for (let k = 0; k < 9; k++) {
+      flies += `<i class="mf-fly" style="left:${8 + ((k * 37) % 84)}%;top:${10 + ((k * 53) % 76)}%;animation-delay:${(k % 5) * 0.25 + 0.4}s"></i>`;
+    }
+    boardEl.insertAdjacentHTML('beforeend', `<div class="mf-flies">${flies}</div>`);
+    boardEl.classList.add('grown');
+    return 700 + maxD * 110;
+  }
+
+  function win() {
+    finished = true;
+    stopTimer();
+    mode = null;
+    const tutorialRun = !!tut;
+    tut = null;
+    const lost = mistakes + used;
+    const stars = starsFor(lost);
+    const prev = record(stage.id);
+    save.stages[stage.id] = {
+      cleared: true,
+      bestStars: Math.max(stars, (prev && prev.bestStars) || 0),
+      bestTime: prev && prev.bestTime ? Math.min(prev.bestTime, elapsed) : elapsed
+    };
+    save.current = null;
+
+    // 보상: 보스 판 상자 3개 (처음 깰 때만), 별 3개 1개
+    const gained = [];
+    const reasons = [];
+    if (stage.boss && !(prev && prev.cleared)) {
+      gained.push(...grantRandomItems(3));
+      reasons.push('보스 상자 +3');
+    }
+    if (stars === 3) {
+      gained.push(...grantRandomItems(1));
+      reasons.push('별 3개 보상 +1');
+    }
+    const fresh = syncCards();
+    persist();
+    renderAll();
+
+    $('clear-pill').textContent = stage.boss ? 'BOSS CLEAR!' : 'STAGE CLEAR!';
+    $('clear-pill').className = `modal-pill ${stage.boss ? 'boss' : 'clear'}`;
+    $('clear-stars').innerHTML = [1, 2, 3]
+      .map(n => {
+        const sz = n === 2 ? 42 : 34;
+        return `<svg width="${sz}" height="${sz}"${n === 2 ? ' class="mid"' : ''} fill="${n <= stars ? '#f4c430' : '#343952'}"><use href="#ico-star" /></svg>`;
+      })
+      .join('');
+    $('clear-mistakes').textContent = `${mistakes}회`;
+    $('clear-items').textContent = `${used}회`;
+    $('clear-time').textContent = fmtTime(elapsed);
+    $('clear-desc').textContent =
+      stage.id === 1 && tutorialRun
+        ? '규칙을 다 익혔어요! 다음 판에서는 아이템 쓰는 법을 알려 드릴게요'
+        : stage.id === 2 && tutorialRun
+        ? '아이템 쓰는 법까지 익혔어요! 이제 혼자서 숲을 키워 보세요'
+        : stars === 3
+        ? `버섯 ${N}개를 실수 없이, 아이템 없이 찾았어요`
+        : `버섯 ${N}개를 모두 찾았어요 · 실수와 아이템이 없으면 별 3개예요`;
+    const cardBox = $('clear-card');
+    if (fresh.length) {
+      cardBox.style.display = '';
+      cardBox.innerHTML = '<div class="reward-banner">버섯 도감 카드 획득!</div>' + fresh.map(c => cardHtml(c, true, true)).join('');
+    } else {
+      cardBox.style.display = 'none';
+      cardBox.innerHTML = '';
+    }
+    const rw = $('clear-reward');
+    if (gained.length) {
+      rw.style.display = '';
+      rw.innerHTML = `<div class="reward-banner">${reasons.join(' · ')}</div>` + itemPillsHtml(gained);
+    } else {
+      rw.style.display = 'none';
+      rw.innerHTML = '';
+    }
+    const next = nextStageIdx();
+    $('btn-clear-next').style.display = next >= 0 ? '' : 'none';
+    const wait = growForest();
+    setTimeout(() => {
+      if (finished && screens.game.classList.contains('active')) $('modal-clear').classList.add('open');
+    }, wait + 1300);
+  }
+
+  function fail() {
+    finished = true;
+    stopTimer();
+    mode = null;
+    save.current = null;
+    persist();
+    renderAll();
+    setTimeout(() => $('modal-fail').classList.add('open'), 450);
+  }
+
+  function nextStageIdx() {
+    return stageIdx + 1 < STAGES.length ? stageIdx + 1 : -1;
+  }
+
+  $('btn-fail-retry').addEventListener('click', () => startStage(stageIdx));
+  $('btn-fail-list').addEventListener('click', () => {
+    $('modal-fail').classList.remove('open');
+    showScreen('levels');
+  });
+  $('btn-clear-next').addEventListener('click', () => {
+    const n = nextStageIdx();
+    $('modal-clear').classList.remove('open');
+    if (n >= 0) tryOpenStage(n);
+  });
+  $('btn-clear-retry').addEventListener('click', () => startStage(stageIdx));
+  $('btn-clear-list').addEventListener('click', () => {
+    $('modal-clear').classList.remove('open');
+    showScreen('levels');
+  });
+
+  $('btn-restart').addEventListener('click', () => {
+    if (finished) return startStage(stageIdx);
+    $('modal-restart').classList.add('open');
+  });
+  $('btn-restart-ok').addEventListener('click', () => startStage(stageIdx));
+  $('btn-restart-cancel').addEventListener('click', () => $('modal-restart').classList.remove('open'));
+
+  /* ---------- 하루 첫 접속 선물 ---------- */
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function checkDailyBonus() {
+    const today = todayStr();
+    if (save.bonusDate >= today || modalOpen()) return;
+    save.bonusDate = today;
+    const gained = grantRandomItems(1);
+    persist();
+    renderHud();
+    $('reward-pill').textContent = 'DAILY BONUS';
+    $('reward-title').textContent = '오늘 첫 방문 선물!';
+    $('reward-desc').textContent = '매일 처음 오면 아이템 1개를 드려요.';
+    $('reward-items').innerHTML = itemPillsHtml(gained);
+    $('modal-reward').classList.add('open');
+  }
+  $('btn-reward-ok').addEventListener('click', () => $('modal-reward').classList.remove('open'));
+
+  /* =========================================================
+     14. 시작 화면 버튼
+  ========================================================= */
+  $('btn-start-play').addEventListener('click', () => {
+    const cur = save.current ? STAGES.findIndex(s => s.id === save.current.id) : -1;
+    if (cur >= 0 && isUnlocked(cur)) return startStage(cur, true);
+    const n = firstOpenIdx();
+    if (n >= 0) return startStage(n);
+    if (authActive() && !loggedIn()) return openAccountModal('locked');
+    showScreen('levels');
+  });
+  $('btn-start-levels').addEventListener('click', () => showScreen('levels'));
+  $('btn-levels-back').addEventListener('click', () => showScreen('start'));
+  $('btn-game-levels').addEventListener('click', () => {
+    saveCurrent();
+    showScreen('levels');
+  });
+
+  /* =========================================================
+     15. 로그인 / 회원가입 / 계정
+  ========================================================= */
+  const modalAccount = $('modal-account');
+  const modalSignup = $('modal-signup');
+
+  function renderAccountUi() {
+    const st = Auth ? Auth.getState() : null;
+    const loginBtn = $('btn-start-login');
+    const note = $('start-note');
+    const accBtn = $('btn-account');
+    if (!authActive()) {
+      loginBtn.style.display = 'none';
+      note.style.display = 'none';
+      accBtn.style.display = 'none';
+      return;
+    }
+    accBtn.style.display = '';
+    if (loggedIn() && st && st.user) {
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      loginBtn.style.display = 'none';
+      note.style.display = 'block';
+      note.textContent = `${name}님 · 진행 상황이 계정에 저장되고 있어요`;
+      accBtn.classList.add('signed-in');
+      accBtn.textContent = name.slice(0, 1).toUpperCase();
+    } else {
+      loginBtn.style.display = 'inline-flex';
+      note.style.display = 'block';
+      note.textContent = `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지를 체험할 수 있어요`;
+      accBtn.classList.remove('signed-in');
+      accBtn.innerHTML = '<svg width="20" height="20"><use href="#ico-user" /></svg>';
+    }
+  }
+
+  function openAccountModal(reason) {
+    const st = Auth ? Auth.getState() : null;
+    if (loggedIn() && st && st.user) {
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      const t = totals();
+      $('account-pill').textContent = st.isAdmin ? 'ADMIN' : 'MY ACCOUNT';
+      $('account-title').textContent = '내 계정';
+      $('account-desc').textContent = `버섯 숲 완료 ${t.cleared} / ${t.total} · ★ ${t.stars} · 도감 ${save.cards.length}장`;
+      $('account-profile').style.display = 'flex';
+      $('account-avatar').textContent = name.slice(0, 1).toUpperCase();
+      $('account-name').textContent = name;
+      $('account-email').textContent = st.user.email;
+      $('btn-account-google').style.display = 'none';
+      $('btn-account-logout').style.display = 'inline-flex';
+    } else {
+      $('account-pill').textContent = 'LOGIN';
+      $('account-title').textContent = reason === 'locked' ? '로그인이 필요해요' : '로그인 / 회원가입';
+      $('account-desc').innerHTML =
+        (reason === 'locked' ? `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지까지 체험할 수 있어요.<br />` : '') +
+        '구글 계정으로 로그인하면 모든 스테이지가 열리고<br />깬 곳까지 저장돼서 다음에 이어서 할 수 있어요.';
+      $('account-profile').style.display = 'none';
+      $('btn-account-google').style.display = 'inline-flex';
+      $('btn-account-logout').style.display = 'none';
+    }
+    modalAccount.classList.add('open');
+  }
+
+  async function startGoogleLogin() {
+    if (!authActive()) {
+      toast('로그인 준비 중이에요');
+      return;
+    }
+    try {
+      await Auth.signIn();
+      modalAccount.classList.remove('open');
+    } catch (err) {
+      const code = err && err.code;
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+      toast(code === 'auth/unauthorized-domain' ? '이 주소가 Firebase 승인 도메인에 없어요' : '로그인에 실패했어요. 잠시 후 다시 시도해 주세요');
+      console.error('[login]', err);
+    }
+  }
+
+  $('btn-account').addEventListener('click', () => openAccountModal());
+  $('btn-start-login').addEventListener('click', startGoogleLogin);
+  $('btn-account-google').addEventListener('click', startGoogleLogin);
+  $('btn-account-close').addEventListener('click', () => modalAccount.classList.remove('open'));
+  $('btn-account-logout').addEventListener('click', async () => {
+    modalAccount.classList.remove('open');
+    await Auth.signOut();
+    toast('로그아웃했어요');
+  });
+  $('signup-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('btn-signup-submit');
+    btn.disabled = true;
+    try {
+      await Auth.completeSignup($('signup-nickname').value);
+      modalSignup.classList.remove('open');
+      toast('가입 완료! 진행 상황이 계정에 저장돼요');
+    } catch (err) {
+      console.error('[signup]', err);
+      toast('가입에 실패했어요. 다시 시도해 주세요');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  $('btn-signup-cancel').addEventListener('click', () => {
+    modalSignup.classList.remove('open');
+    Auth.signOut();
+  });
+
+  let authSeq = 0;
+  async function onAuthState(st) {
+    const seq = ++authSeq;
+    const uid = st.user ? st.user.uid : null;
+
+    if (uid && st.needsSignup) {
+      const input = $('signup-nickname');
+      if (!input.value) input.value = (st.user.displayName || '').slice(0, 12);
+      modalSignup.classList.add('open');
+    } else {
+      modalSignup.classList.remove('open');
+    }
+
+    if (uid !== currentUid) {
+      if (uid) {
+        const guest = normalizeSave(readLocal(STORAGE_KEY));
+        let cloud = null;
+        try {
+          cloud = await Auth.loadGame(GAME_ID);
+        } catch (err) {
+          console.error('[load]', err);
+        }
+        if (seq !== authSeq) return;
+        currentUid = uid;
+        const cached = readLocal(localKey());
+        let merged = mergeSaves(cloud || cached || { items: guest.items }, guest);
+        if (cloud && cached) merged = mergeSaves(merged, cached);
+        save = merged;
+        syncCards();
+        persist();
+      } else {
+        currentUid = null;
+        save = normalizeSave(readLocal(localKey()));
+      }
+      if (screens.game.classList.contains('active')) {
+        if (needsLogin(stageIdx)) showScreen('levels');
+        else renderHud();
+      }
+    }
+    if (screens.start.classList.contains('active')) renderStart();
+    if (screens.levels.classList.contains('active')) renderLevels();
+    renderAccountUi();
+    if (modalAccount.classList.contains('open') && uid) openAccountModal();
+    if (st.ready && !(uid && st.needsSignup)) checkDailyBonus();
+  }
+
+  // 자동 테스트용 읽기 전용 정보 (게임에는 영향 없음)
+  window.MushroomDebug = {
+    state: () => ({ id: stage && stage.id, marks: marks.join(''), mistakes, used, finished, mode, tut: tut && Object.assign({}, tut) }),
+    coach: () => coachTarget
+  };
+
+  /* =========================================================
+     16. 시작
+  ========================================================= */
+  // 주소에 ?stage=번호 가 있으면 그 스테이지로 바로 (예: mushroom.html?stage=5)
+  renderStart();
+  if (Auth) Auth.onChange(onAuthState);
+  else checkDailyBonus();
+  const q = new URLSearchParams(location.search).get('stage');
+  if (q) {
+    const i = STAGES.findIndex(s => String(s.id) === q);
+    if (i >= 0 && isUnlocked(i)) startStage(i, true);
+  }
+})();

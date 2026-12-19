@@ -1,0 +1,957 @@
+/* =========================================================
+   버섯 숲 — 스타일 (mushroom.css)
+   - 공통 버튼·모달·상단바·HUD는 style.css 것을 그대로 쓰고,
+     여기에는 이 게임에만 필요한 것(판, 아이템, 튜토리얼, 도감)만 둡니다.
+   - 대표 색은 숲 초록(--mf-accent). 게임 목록(games.js)의 color와 같게.
+========================================================= */
+.mushroom-page {
+  --mf-accent: #4cc46e;
+  --mf-accent-soft: rgba(76, 196, 110, 0.18);
+  --mf-deep: #15281c;
+}
+
+.mushroom-page .title-text span {
+  color: var(--mf-accent);
+  text-shadow: 0 0 18px rgba(76, 196, 110, 0.45);
+}
+
+/* 마스터 난이도 배지 (style.css 에는 0~3까지만 있음) */
+.diff-4 { background: #3a2a10; color: #ffd27a; }
+
+/* ---------- ① 시작 화면 ---------- */
+.mf-start-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.mf-emblem {
+  width: 210px;
+  height: 210px;
+  padding: 16px;
+  background: radial-gradient(circle at 50% 30%, #1f3a28, #121a16 70%);
+  border: 2px solid #2d5a3b;
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 0 30px rgba(76, 196, 110, 0.12);
+}
+
+.mf-emblem svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mf-start-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mf-start-row .btn {
+  gap: 6px;
+}
+
+/* ---------- ② 스테이지 고르기 ---------- */
+.mf-levels-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 2px 14px;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3f58 transparent;
+}
+
+.mf-level-section {
+  margin-bottom: 18px;
+}
+
+.mf-level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.mf-level {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  border: 1.6px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.mf-level:active { transform: scale(0.95); }
+
+.mf-level b {
+  font-size: 17px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.mf-level small {
+  font-size: 8.5px;
+  font-weight: 800;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mf-level .mini-stars svg {
+  width: 10px;
+  height: 10px;
+}
+
+.mf-level.next {
+  border-color: var(--mf-accent);
+  background: var(--mf-deep);
+  box-shadow: 0 0 0 3px var(--mf-accent-soft);
+}
+
+.mf-level.cleared {
+  background: #18281f;
+  border-color: #2d6a44;
+}
+
+.mf-level.boss { border-color: var(--boss-gold); }
+
+.mf-level.boss::after {
+  content: "BOSS";
+  position: absolute;
+  bottom: -6px;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--boss-gold);
+  color: #2a1f05;
+}
+
+.mf-level.locked {
+  background: var(--recess);
+  color: #565b76;
+  cursor: default;
+}
+
+.mf-level.locked svg {
+  width: 15px;
+  height: 15px;
+}
+
+.mf-level .resume,
+.mf-level .tut {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: var(--accent-gold);
+  color: #2a1f05;
+  white-space: nowrap;
+}
+
+.mf-level .tut {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  top: auto;
+  bottom: -7px;
+  background: var(--mf-accent);
+  color: #0b2414;
+}
+
+/* ---------- ③ 게임 화면 ---------- */
+.mf-play {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.mf-board-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 판: 한 손가락 누르기·끌기는 게임이, 두 손가락 확대는 브라우저가 맡아요 */
+.mf-board {
+  --n: 5;
+  --cs: 60px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--n), minmax(0, 1fr));
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0d1017;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.mf-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: var(--rg);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+/* 살짝 위에서 빛이 드는 느낌 */
+.mf-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(0, 0, 0, 0.06));
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .mf-cell:hover { filter: brightness(1.1); }
+}
+
+.mf-cell.rock { cursor: default; }
+.mf-cell.rock::before { background: linear-gradient(180deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.22)); }
+
+/* 구역 경계선 */
+.mf-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mf-mush,
+.mf-rock {
+  position: relative;
+  width: 86%;
+  height: 86%;
+  pointer-events: none;
+}
+
+.mf-rock { width: 80%; height: 80%; }
+
+.mf-mush.pop { animation: mf-pop 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+
+@keyframes mf-pop {
+  0% { transform: scale(0.2) translateY(30%); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* ✕ 표시 */
+.mf-x {
+  position: relative;
+  width: 46%;
+  height: 46%;
+  pointer-events: none;
+}
+
+.mf-x::before,
+.mf-x::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 118%;
+  height: max(2.5px, calc(var(--cs) * 0.075));
+  border-radius: 9px;
+  background: rgba(16, 19, 28, 0.62);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.mf-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.mf-x.pop { animation: mf-xpop 0.18s ease-out both; }
+
+@keyframes mf-xpop {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.mf-cell.sure .mf-x::before,
+.mf-cell.sure .mf-x::after { background: rgba(255, 255, 255, 0.92); box-shadow: 0 0 0 1.5px rgba(16, 19, 28, 0.45); }
+
+.mf-cell.wrong .mf-x::before,
+.mf-cell.wrong .mf-x::after { background: #ff3b3b; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.7); }
+
+.mf-cell.shake { animation: mf-shake 0.38s ease; }
+
+@keyframes mf-shake {
+  20% { transform: translateX(-12%); }
+  40% { transform: translateX(10%); }
+  60% { transform: translateX(-7%); }
+  80% { transform: translateX(4%); }
+}
+
+.mf-cell.flash-ok::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255, 255, 210, 0.75), rgba(255, 255, 210, 0) 70%);
+  animation: mf-fade 0.6s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes mf-fade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* 아이템 효과 */
+.mf-cell.lens::after {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.8);
+  animation: mf-lens 0.7s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes mf-lens {
+  0% { transform: scale(1.6); opacity: 0; }
+  40% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.1); opacity: 0; }
+}
+
+.mf-cell.glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255, 236, 120, 0.85), rgba(255, 236, 120, 0) 72%);
+  animation: mf-fade 0.9s ease-out forwards;
+  pointer-events: none;
+}
+
+.mf-cell.dig { animation: mf-dig 0.6s ease; }
+
+@keyframes mf-dig {
+  0%, 100% { filter: none; }
+  30% { filter: brightness(0.6) sepia(0.6); transform: translateY(4%); }
+}
+
+.mf-board.mode-glass .mf-cell,
+.mf-board.mode-firefly .mf-cell { cursor: crosshair; }
+
+/* 키보드 커서 */
+.mf-cell.cursor { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px rgba(0, 0, 0, 0.35); z-index: 2; }
+
+/* 튜토리얼 강조 */
+.mf-cell.coach-unit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.mf-cell.coach-target { z-index: 3; }
+
+.mf-cell.coach-target::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 6px;
+  border: 3px solid #fff7b0;
+  box-shadow: 0 0 0 2px rgba(16, 19, 28, 0.5), 0 0 16px rgba(255, 244, 150, 0.9);
+  animation: mf-target 1s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes mf-target {
+  0%, 100% { transform: scale(0.9); opacity: 0.75; }
+  50% { transform: scale(1); opacity: 1; }
+}
+
+.mf-item.coach-pulse {
+  border-color: #fff7b0 !important;
+  box-shadow: 0 0 0 3px rgba(255, 244, 150, 0.35), 0 0 18px rgba(255, 244, 150, 0.55);
+  animation: mf-pulse 1s ease-in-out infinite;
+}
+
+@keyframes mf-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* ---------- 숲이 자라는 연출 (클리어) ---------- */
+.mf-sprout {
+  position: absolute;
+  left: 15%;
+  bottom: 6%;
+  width: 70%;
+  height: 70%;
+  transform-origin: 50% 100%;
+  transform: scale(0);
+  pointer-events: none;
+}
+
+.mf-board.grown .mf-cell::before {
+  background: linear-gradient(180deg, rgba(90, 210, 110, 0.55), rgba(30, 100, 50, 0.55));
+  opacity: 0;
+  animation: mf-green 0.5s ease-out forwards;
+  animation-delay: calc(var(--d) * 0.11s + 0.15s);
+}
+
+@keyframes mf-green {
+  to { opacity: 1; }
+}
+
+.mf-board.grown .mf-x { animation: mf-fade 0.3s ease-out forwards; animation-delay: calc(var(--d) * 0.11s); }
+
+.mf-board.grown .mf-sprout {
+  animation: mf-sprout 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
+  animation-delay: calc(var(--d) * 0.11s + 0.25s);
+}
+
+@keyframes mf-sprout {
+  to { transform: scale(1); }
+}
+
+.mf-board.grown .mf-cell.has-m .mf-mush {
+  animation: mf-bounce 0.8s ease-in-out 2;
+}
+
+@keyframes mf-bounce {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.22) translateY(-6%); }
+}
+
+.mf-flies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mf-fly {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff7a8;
+  box-shadow: 0 0 10px 4px rgba(255, 240, 120, 0.75);
+  opacity: 0;
+  animation: mf-fly 2.4s ease-in-out infinite;
+}
+
+@keyframes mf-fly {
+  0% { opacity: 0; transform: translate(0, 0); }
+  30% { opacity: 1; }
+  70% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(14px, -26px); }
+}
+
+/* ---------- 오른쪽(모바일은 아래) 정보 ---------- */
+.mf-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mf-hud {
+  grid-template-columns: 1fr 1fr 1fr;
+  margin-bottom: 0;
+}
+
+.mf-hud .hud-box {
+  padding: 7px 10px;
+  gap: 6px;
+}
+
+.mf-hud .hud-v b {
+  color: var(--mf-accent);
+}
+
+.mf-hearts {
+  display: flex;
+  gap: 2px;
+}
+
+.mf-hearts svg {
+  width: 13px;
+  height: 13px;
+  fill: #ff5a6a;
+  transition: fill 0.2s ease, transform 0.2s ease;
+}
+
+.mf-hearts svg.off {
+  fill: #3a3f58;
+  transform: scale(0.85);
+}
+
+/* 규칙 카드 줄 */
+.mf-rules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.mf-rules.four { grid-template-columns: repeat(4, 1fr); }
+
+.mf-rule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 1.6px solid var(--line);
+  border-radius: 11px;
+  padding: 5px 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.mf-rule.rock { border-color: #5b5f72; }
+
+.mf-rule-pic {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.mf-items {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mf-item {
+  position: relative;
+  border: 1.6px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 13px;
+  padding: 8px 4px 7px;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+
+.mf-item span {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.mf-item:active { transform: scale(0.96); }
+.mf-item.empty { opacity: 0.45; }
+
+.mf-item[aria-pressed="true"] {
+  border-color: var(--mf-accent);
+  background: var(--mf-deep);
+  color: var(--mf-accent);
+}
+
+.mf-item[aria-pressed="true"] span { color: var(--mf-accent); }
+
+.mf-count {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 900;
+  min-width: 18px;
+  padding: 2px 5px;
+  border-radius: 7px;
+  background: var(--accent-gold);
+  color: #2a1f05;
+}
+
+.mf-item.empty .mf-count {
+  background: #3a3f58;
+  color: var(--text);
+}
+
+.mf-tools-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mf-item-note {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.mf-item-note.warn {
+  color: var(--accent-gold);
+  font-weight: 800;
+}
+
+.mf-toggle {
+  flex-shrink: 0;
+  border: 1.6px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mf-toggle[aria-pressed="true"] b { color: var(--mf-accent); }
+.mf-toggle[aria-pressed="false"] b { color: #6b7090; }
+
+.mf-keys-help {
+  display: none;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ---------- 튜토리얼 말풍선 ---------- */
+.mf-coach {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: linear-gradient(135deg, #22402c, #1a2b22);
+  border: 1.6px solid #3f8a57;
+  border-radius: 14px;
+  padding: 9px 12px;
+  animation: mf-coach-in 0.3s ease-out;
+}
+
+.mf-coach[hidden] { display: none; }
+
+@keyframes mf-coach-in {
+  from { transform: translateY(-6px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.mf-coach-mush {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  animation: mf-pulse 1.6s ease-in-out infinite;
+}
+
+.mf-coach-mush svg {
+  width: 100%;
+  height: 100%;
+}
+
+.mf-coach-body {
+  flex: 1;
+  min-width: 0;
+}
+
+#coach-title {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #9ff0b5;
+  margin-bottom: 2px;
+}
+
+.mf-coach-body p {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #e8f5ec;
+}
+
+.mf-coach-body p b { color: #fff3a0; }
+
+.mf-coach-btn {
+  margin-top: 6px;
+  border: none;
+  border-radius: 9px;
+  padding: 6px 14px;
+  background: var(--mf-accent);
+  color: #0b2414;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.mf-coach-btn[hidden] { display: none; }
+
+/* ---------- 규칙 모달 ---------- */
+.mf-rules-card { max-width: 400px; }
+
+.mf-rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0 14px;
+  text-align: left;
+}
+
+.mf-rule-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--recess);
+  border: 1.6px solid var(--line);
+  border-radius: 13px;
+  padding: 9px 12px;
+}
+
+.mf-rule-row.hl { border-color: var(--accent-gold); }
+
+.mf-rule-row .mf-rule-pic {
+  width: 46px;
+  height: 46px;
+}
+
+.mf-rule-row b {
+  display: block;
+  font-size: 14px;
+  font-weight: 900;
+  margin-bottom: 1px;
+}
+
+.mf-rule-row span {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.mf-rule-foot {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+  padding: 2px 4px;
+}
+
+.mf-rule-foot b { color: var(--text); }
+
+/* ---------- 버섯 도감 ---------- */
+.mf-book-card { max-width: 560px; }
+
+.mf-book-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 4px 0 14px;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.mf-card {
+  background: linear-gradient(180deg, #243a2c, #18221d);
+  border: 1.6px solid #3a6a4a;
+  border-radius: 14px;
+  padding: 10px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.mf-card.locked {
+  background: var(--recess);
+  border-color: var(--line);
+}
+
+.mf-card.fresh { animation: mf-card-in 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both; border-color: var(--accent-gold); }
+
+@keyframes mf-card-in {
+  from { transform: rotateY(90deg) scale(0.8); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.mf-card-pic {
+  width: 84px;
+  height: 84px;
+}
+
+.mf-card-art {
+  width: 100%;
+  height: 100%;
+}
+
+.mf-card b {
+  font-size: 13.5px;
+  font-weight: 900;
+}
+
+.mf-card span {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.mf-clear-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
+.mf-clear-card .mf-card { max-width: 240px; }
+
+.mushroom-page .stats-row { grid-template-columns: repeat(3, 1fr); }
+
+.reward-item-pill svg { color: #a6f0bb; }
+
+#clear-reward { margin: 4px 0 14px; }
+#clear-reward .reward-banner { flex-basis: 100%; margin-bottom: 2px; }
+
+/* 휴대폰·태블릿 세로: 위에서부터 코치 → 기회/찾은 수 → 판 → 규칙 → 아이템 */
+@media (max-width: 959px) {
+  .mf-side { display: contents; }
+  .mf-coach { order: 0; }
+  .mf-hud { order: 1; }
+  .mf-board-wrap { order: 2; }
+  .mf-rules { order: 3; }
+  .mf-items { order: 4; }
+  .mf-tools-row { order: 5; margin-top: -2px; }
+  .mf-hud .mf-time-box { display: none; }
+  .mf-hud { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 380px) {
+  .mf-rules.four .mf-rule span { font-size: 9.5px; }
+  .mf-rule { padding: 4px 5px; gap: 4px; }
+  .mf-rule-pic { width: 22px; height: 22px; }
+  .mf-item span { font-size: 10px; }
+}
+
+@media (max-height: 700px) and (max-width: 959px) {
+  .mf-rules { display: none; }
+}
+
+/* =========================================================
+   PC 가로 화면 (960px 이상): 판은 왼쪽, 정보와 아이템은 오른쪽
+========================================================= */
+@media (min-width: 960px) {
+  #mf-start.active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto auto 1fr;
+    grid-template-areas:
+      "top top"
+      "art ."
+      "art title"
+      "art sum"
+      "art act"
+      "art .";
+    column-gap: 56px;
+  }
+
+  #mf-start .start-top { grid-area: top; }
+  #mf-start .mf-start-center { display: contents; }
+
+  #mf-start .mf-emblem {
+    grid-area: art;
+    align-self: center;
+    justify-self: end;
+    width: min(400px, 34vw);
+    height: min(400px, 34vw);
+    padding: 28px;
+    border-radius: 36px;
+  }
+
+  #mf-start .mf-start-center > div:not(.mf-emblem):not(.summary-pill) {
+    grid-area: title;
+    text-align: left;
+  }
+
+  #mf-start .title-text { font-size: 52px; }
+  #mf-start .title-sub { font-size: 16px; }
+
+  #mf-start .summary-pill {
+    grid-area: sum;
+    justify-self: start;
+    margin: 20px 0;
+    font-size: 15px;
+  }
+
+  #mf-start .start-actions {
+    grid-area: act;
+    max-width: 420px;
+  }
+
+  #mf-start .account-note { text-align: left; }
+
+  .mf-level-grid {
+    grid-template-columns: repeat(10, 1fr);
+    gap: 12px;
+  }
+
+  .mf-level b { font-size: 20px; }
+  .mf-level small { font-size: 10px; }
+
+  .mf-play {
+    flex-direction: row;
+    gap: 28px;
+  }
+
+  .mf-side {
+    width: 340px;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .mf-hud {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .mf-hud .hud-box { padding: 11px 16px; }
+  .mf-hearts svg { width: 16px; height: 16px; }
+
+  .mf-rules { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mf-rules.four { grid-template-columns: 1fr 1fr; }
+  .mf-rule { padding: 8px 10px; font-size: 12px; }
+  .mf-rule-pic { width: 34px; height: 34px; }
+
+  .mf-coach { padding: 12px 14px; }
+  .mf-coach-body p { font-size: 13.5px; }
+
+  .mf-items { gap: 10px; }
+
+  .mf-item {
+    padding: 14px 4px 11px;
+    border-radius: 16px;
+  }
+
+  .mf-item span { font-size: 12.5px; }
+  .mf-keys-help { display: block; }
+
+  .mf-book-grid { grid-template-columns: repeat(3, 1fr); max-height: 60vh; }
+}

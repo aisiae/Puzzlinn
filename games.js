@@ -258,14 +258,12 @@ window.PUZZLINN_GAMES = [
       '<polygon points="88.6,15.7 98.7,21.6 98.7,33.3 88.6,39.1 78.4,33.3 78.4,21.6" fill="#ff9a2e" stroke="#ff9a2e" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="88.6,15.7 98.7,21.6 98.7,33.3 88.6,39.1 78.4,33.3 78.4,21.6" fill="url(#hxg)"/>' +
       '<ellipse cx="84.6" cy="21.4" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 84.6 21.4)"/>' +
-      '<text x="88.6" y="31.4" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">2</text>' +
       '<polygon points="77.1,43.2 87.3,49.1 87.3,60.8 77.1,66.6 67.0,60.8 67.0,49.1" fill="#1f9a45" stroke="#1f9a45" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="77.1,40.7 87.3,46.6 87.3,58.3 77.1,64.1 67.0,58.3 67.0,46.6" fill="#3fd46b" stroke="#3fd46b" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="77.1,40.6 87.3,46.5 87.3,58.2 77.1,64.0 67.0,58.2 67.0,46.5" fill="#2a55c8" stroke="#2a55c8" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="77.1,38.1 87.3,44.0 87.3,55.7 77.1,61.5 67.0,55.7 67.0,44.0" fill="#4f86ff" stroke="#4f86ff" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="77.1,38.1 87.3,44.0 87.3,55.7 77.1,61.5 67.0,55.7 67.0,44.0" fill="url(#hxg)"/>' +
       '<ellipse cx="73.1" cy="43.8" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 73.1 43.8)"/>' +
-      '<text x="77.1" y="53.8" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">1</text>' +
       '<polygon points="100.0,43.2 110.1,49.1 110.1,60.8 100.0,66.6 89.9,60.8 89.9,49.1" fill="#7a2ed0" stroke="#7a2ed0" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="100.0,40.7 110.1,46.6 110.1,58.3 100.0,64.1 89.9,58.3 89.9,46.6" fill="#b25cff" stroke="#b25cff" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="100.0,40.6 110.1,46.5 110.1,58.2 100.0,64.0 89.9,58.2 89.9,46.5" fill="#7a2ed0" stroke="#7a2ed0" stroke-width="2" stroke-linejoin="round"/>' +
@@ -276,7 +274,6 @@ window.PUZZLINN_GAMES = [
       '<polygon points="100.0,32.9 110.1,38.8 110.1,50.5 100.0,56.3 89.9,50.5 89.9,38.8" fill="#ff5a63" stroke="#ff5a63" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="100.0,32.9 110.1,38.8 110.1,50.5 100.0,56.3 89.9,50.5 89.9,38.8" fill="url(#hxg)"/>' +
       '<ellipse cx="96.0" cy="38.6" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 96.0 38.6)"/>' +
-      '<text x="100.0" y="48.6" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">5</text>' +
       '<polygon points="134.3,63.0 144.4,68.9 144.4,80.5 134.3,86.4 124.2,80.5 124.2,68.9" fill="#2a55c8" stroke="#2a55c8" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="134.3,60.5 144.4,66.4 144.4,78.0 134.3,83.9 124.2,78.0 124.2,66.4" fill="#4f86ff" stroke="#4f86ff" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="134.3,60.4 144.4,66.3 144.4,78.0 134.3,83.8 124.2,78.0 124.2,66.3" fill="#7a2ed0" stroke="#7a2ed0" stroke-width="2" stroke-linejoin="round"/>' +
@@ -295,7 +292,6 @@ window.PUZZLINN_GAMES = [
       '<polygon points="122.9,75.1 133.0,81.0 133.0,92.6 122.9,98.5 112.7,92.6 112.7,81.0" fill="#b25cff" stroke="#b25cff" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="122.9,75.1 133.0,81.0 133.0,92.6 122.9,98.5 112.7,92.6 112.7,81.0" fill="url(#hxg)"/>' +
       '<ellipse cx="118.9" cy="80.8" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 118.9 80.8)"/>' +
-      '<text x="122.9" y="90.8" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">3</text>' +
       '<polygon points="88.6,102.6 98.7,108.5 98.7,120.1 88.6,126.0 78.4,120.1 78.4,108.5" fill="#c99c10" stroke="#c99c10" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="88.6,100.1 98.7,106.0 98.7,117.6 88.6,123.5 78.4,117.6 78.4,106.0" fill="#ffd23a" stroke="#ffd23a" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="88.6,100.0 98.7,105.9 98.7,117.5 88.6,123.4 78.4,117.5 78.4,105.9" fill="#c99c10" stroke="#c99c10" stroke-width="2" stroke-linejoin="round"/>' +
@@ -306,14 +302,12 @@ window.PUZZLINN_GAMES = [
       '<polygon points="88.6,92.3 98.7,98.2 98.7,109.8 88.6,115.7 78.4,109.8 78.4,98.2" fill="#ffd23a" stroke="#ffd23a" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="88.6,92.3 98.7,98.2 98.7,109.8 88.6,115.7 78.4,109.8 78.4,98.2" fill="url(#hxg)"/>' +
       '<ellipse cx="84.6" cy="98.0" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 84.6 98.0)"/>' +
-      '<text x="88.6" y="108.0" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">6</text>' +
       '<polygon points="111.4,102.6 121.6,108.5 121.6,120.1 111.4,126.0 101.3,120.1 101.3,108.5" fill="#1593ad" stroke="#1593ad" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="111.4,100.1 121.6,106.0 121.6,117.6 111.4,123.5 101.3,117.6 101.3,106.0" fill="#2fd0ee" stroke="#2fd0ee" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="111.4,100.0 121.6,105.9 121.6,117.5 111.4,123.4 101.3,117.5 101.3,105.9" fill="#7a2ed0" stroke="#7a2ed0" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="111.4,97.5 121.6,103.4 121.6,115.0 111.4,120.9 101.3,115.0 101.3,103.4" fill="#b25cff" stroke="#b25cff" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="111.4,97.5 121.6,103.4 121.6,115.0 111.4,120.9 101.3,115.0 101.3,103.4" fill="url(#hxg)"/>' +
       '<ellipse cx="107.4" cy="103.2" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 107.4 103.2)"/>' +
-      '<text x="111.4" y="113.2" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">1</text>' +
       '<polygon points="100.0,122.4 110.1,128.2 110.1,139.9 100.0,145.8 89.9,139.9 89.9,128.2" fill="#c99c10" stroke="#c99c10" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="100.0,119.9 110.1,125.8 110.1,137.4 100.0,143.3 89.9,137.4 89.9,125.8" fill="#ffd23a" stroke="#ffd23a" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="100.0,119.8 110.1,125.7 110.1,137.3 100.0,143.2 89.9,137.3 89.9,125.7" fill="#1f9a45" stroke="#1f9a45" stroke-width="2" stroke-linejoin="round"/>' +
@@ -322,7 +316,6 @@ window.PUZZLINN_GAMES = [
       '<polygon points="100.0,114.7 110.1,120.5 110.1,132.2 100.0,138.1 89.9,132.2 89.9,120.5" fill="#3fd46b" stroke="#3fd46b" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="100.0,114.7 110.1,120.5 110.1,132.2 100.0,138.1 89.9,132.2 89.9,120.5" fill="url(#hxg)"/>' +
       '<ellipse cx="96.0" cy="120.4" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 96.0 120.4)"/>' +
-      '<text x="100.0" y="130.4" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">2</text>' +
       '<polygon points="122.9,122.4 133.0,128.2 133.0,139.9 122.9,145.8 112.7,139.9 112.7,128.2" fill="#2a55c8" stroke="#2a55c8" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="122.9,119.9 133.0,125.8 133.0,137.4 122.9,143.3 112.7,137.4 112.7,125.8" fill="#4f86ff" stroke="#4f86ff" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="122.9,119.8 133.0,125.7 133.0,137.3 122.9,143.2 112.7,137.3 112.7,125.7" fill="#cc6a12" stroke="#cc6a12" stroke-width="2" stroke-linejoin="round"/>' +
@@ -333,7 +326,6 @@ window.PUZZLINN_GAMES = [
       '<polygon points="122.9,112.1 133.0,118.0 133.0,129.7 122.9,135.5 112.7,129.7 112.7,118.0" fill="#b25cff" stroke="#b25cff" stroke-width="2" stroke-linejoin="round"/>' +
       '<polygon points="122.9,112.1 133.0,118.0 133.0,129.7 122.9,135.5 112.7,129.7 112.7,118.0" fill="url(#hxg)"/>' +
       '<ellipse cx="118.9" cy="117.8" rx="4" ry="1.6" fill="#fff" opacity=".45" transform="rotate(-20 118.9 117.8)"/>' +
-      '<text x="122.9" y="127.8" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="11" fill="#fff" stroke="#3a2a55" stroke-width="2.4" paint-order="stroke">3</text>' +
       '<polygon points="74.0,165.5 83.5,171.0 83.5,182.0 74.0,187.5 64.5,182.0 64.5,171.0" fill="#1593ad"/>' +
       '<polygon points="74.0,163.0 83.5,168.5 83.5,179.5 74.0,185.0 64.5,179.5 64.5,168.5" fill="#2fd0ee"/>' +
       '<polygon points="74.0,162.9 83.5,168.4 83.5,179.4 74.0,184.9 64.5,179.4 64.5,168.4" fill="#1593ad"/>' +
@@ -341,7 +333,6 @@ window.PUZZLINN_GAMES = [
       '<polygon points="74.0,160.3 83.5,165.8 83.5,176.8 74.0,182.3 64.5,176.8 64.5,165.8" fill="#1593ad"/>' +
       '<polygon points="74.0,157.8 83.5,163.3 83.5,174.3 74.0,179.8 64.5,174.3 64.5,163.3" fill="#2fd0ee"/>' +
       '<polygon points="74.0,157.8 83.5,163.3 83.5,174.3 74.0,179.8 64.5,174.3 64.5,163.3" fill="url(#hxg)"/>' +
-      '<text x="74" y="172.8" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="10" fill="#fff" stroke="#333" stroke-width="2" paint-order="stroke">4</text>' +
       '<polygon points="102.0,165.5 111.5,171.0 111.5,182.0 102.0,187.5 92.5,182.0 92.5,171.0" fill="#7a2ed0"/>' +
       '<polygon points="102.0,163.0 111.5,168.5 111.5,179.5 102.0,185.0 92.5,179.5 92.5,168.5" fill="#b25cff"/>' +
       '<polygon points="102.0,162.9 111.5,168.4 111.5,179.4 102.0,184.9 92.5,179.4 92.5,168.4" fill="#1593ad"/>' +
@@ -349,7 +340,6 @@ window.PUZZLINN_GAMES = [
       '<polygon points="102.0,160.3 111.5,165.8 111.5,176.8 102.0,182.3 92.5,176.8 92.5,165.8" fill="#cc6a12"/>' +
       '<polygon points="102.0,157.8 111.5,163.3 111.5,174.3 102.0,179.8 92.5,174.3 92.5,163.3" fill="#ff9a2e"/>' +
       '<polygon points="102.0,157.8 111.5,163.3 111.5,174.3 102.0,179.8 92.5,174.3 92.5,163.3" fill="url(#hxg)"/>' +
-      '<text x="102" y="172.8" text-anchor="middle" font-family="Pretendard,Apple SD Gothic Neo,sans-serif" font-weight="900" font-size="10" fill="#fff" stroke="#333" stroke-width="2" paint-order="stroke">1</text>' +
       '<polygon points="128.0,163.0 137.5,168.5 137.5,179.5 128.0,185.0 118.5,179.5 118.5,168.5" fill="none" stroke="#4a4f6a" stroke-width="1.4" stroke-dasharray="3 3"/>' +
       '</svg>',
     icon:
@@ -382,5 +372,103 @@ window.PUZZLINN_GAMES = [
       '<path d="M80 44l17 9.8v8L80 71.6l-17-9.8v-8z" fill="#a8641a" stroke="#a8641a" stroke-width="2.2" stroke-linejoin="round"/><path d="M80 36l17 9.8v8L80 63.6l-17-9.8v-8z" fill="#f2a93b" stroke="#f2a93b" stroke-width="2.2" stroke-linejoin="round"/>' +
       '<path d="M80 28l17 9.8v8L80 55.6l-17-9.8v-8z" fill="#ffd36b" stroke="#ffd36b" stroke-width="2.2" stroke-linejoin="round"/>' +
       '<path d="M46 60l17 9.8v8L46 87.6l-17-9.8v-8z" fill="#a33b40" stroke="#a33b40" stroke-width="2.2" stroke-linejoin="round"/><path d="M46 52l17 9.8v8L46 79.6l-17-9.8v-8z" fill="#f2545b" stroke="#f2545b" stroke-width="2.2" stroke-linejoin="round"/></svg>'
+  },
+  {
+    id: 'mushroom',
+    name: '버섯 숲',
+    desc: '색 구역·가로줄·세로줄마다 버섯 하나, 바위 단서와 아이템으로 숲을 키워요',
+    url: 'mushroom.html',
+    color: '#4cb86a',
+    color2: '#1c4a2b',
+    category: '논리 퍼즐',
+    stages: 50,
+    freeStages: 1,
+    storageKey: 'puzzlinn_mushroom_save_v1',
+    isNew: true,
+    doneLabel: '스테이지 다시 하기',
+    thumb:
+      '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fd07e"/>' +
+      '<stop offset="1" stop-color="#1f7a40"/></linearGradient></defs><rect width="200" height="200" fill="url(#tgm)"/>' +
+      '<rect x="12" y="12" width="176" height="176" rx="14" fill="#0d1017" stroke="#000" stroke-opacity=".3" stroke-width="2"/>' +
+      '<rect x="16" y="16" width="24.3" height="24.3" fill="#5aa6cf"/><rect x="40" y="16" width="24.3" height="24.3" fill="#5aa6cf"/>' +
+      '<rect x="64" y="16" width="24.3" height="24.3" fill="#5aa6cf"/><rect x="88" y="16" width="24.3" height="24.3" fill="#e0a548"/>' +
+      '<rect x="112" y="16" width="24.3" height="24.3" fill="#e0a548"/><rect x="136" y="16" width="24.3" height="24.3" fill="#5fae5a"/>' +
+      '<rect x="160" y="16" width="24.3" height="24.3" fill="#5fae5a"/><rect x="16" y="40" width="24.3" height="24.3" fill="#5aa6cf"/>' +
+      '<rect x="40" y="40" width="24.3" height="24.3" fill="#5aa6cf"/><rect x="64" y="40" width="24.3" height="24.3" fill="#5aa6cf"/>' +
+      '<rect x="88" y="40" width="24.3" height="24.3" fill="#e0a548"/><rect x="112" y="40" width="24.3" height="24.3" fill="#e0a548"/>' +
+      '<rect x="136" y="40" width="24.3" height="24.3" fill="#e0a548"/><rect x="160" y="40" width="24.3" height="24.3" fill="#5fae5a"/>' +
+      '<rect x="16" y="64" width="24.3" height="24.3" fill="#5aa6cf"/><rect x="40" y="64" width="24.3" height="24.3" fill="#5aa6cf"/>' +
+      '<rect x="64" y="64" width="24.3" height="24.3" fill="#5aa6cf"/><rect x="88" y="64" width="24.3" height="24.3" fill="#e0a548"/>' +
+      '<rect x="112" y="64" width="24.3" height="24.3" fill="#e0a548"/><rect x="136" y="64" width="24.3" height="24.3" fill="#d27aa2"/>' +
+      '<rect x="160" y="64" width="24.3" height="24.3" fill="#d27aa2"/><rect x="16" y="88" width="24.3" height="24.3" fill="#9886da"/>' +
+      '<rect x="40" y="88" width="24.3" height="24.3" fill="#5aa6cf"/><rect x="64" y="88" width="24.3" height="24.3" fill="#5aa6cf"/>' +
+      '<rect x="88" y="88" width="24.3" height="24.3" fill="#e0a548"/><rect x="112" y="88" width="24.3" height="24.3" fill="#e0a548"/>' +
+      '<rect x="136" y="88" width="24.3" height="24.3" fill="#d27aa2"/><rect x="160" y="88" width="24.3" height="24.3" fill="#d27aa2"/>' +
+      '<rect x="16" y="112" width="24.3" height="24.3" fill="#9886da"/><rect x="40" y="112" width="24.3" height="24.3" fill="#9886da"/>' +
+      '<rect x="64" y="112" width="24.3" height="24.3" fill="#9886da"/><rect x="88" y="112" width="24.3" height="24.3" fill="#4db8a4"/>' +
+      '<rect x="112" y="112" width="24.3" height="24.3" fill="#d27aa2"/><rect x="136" y="112" width="24.3" height="24.3" fill="#d27aa2"/>' +
+      '<rect x="160" y="112" width="24.3" height="24.3" fill="#d27aa2"/><rect x="16" y="136" width="24.3" height="24.3" fill="#9886da"/>' +
+      '<rect x="40" y="136" width="24.3" height="24.3" fill="#9886da"/><rect x="64" y="136" width="24.3" height="24.3" fill="#4db8a4"/>' +
+      '<rect x="88" y="136" width="24.3" height="24.3" fill="#4db8a4"/><rect x="112" y="136" width="24.3" height="24.3" fill="#dd7a5c"/>' +
+      '<rect x="136" y="136" width="24.3" height="24.3" fill="#d27aa2"/><rect x="160" y="136" width="24.3" height="24.3" fill="#d27aa2"/>' +
+      '<rect x="16" y="160" width="24.3" height="24.3" fill="#9886da"/><rect x="40" y="160" width="24.3" height="24.3" fill="#9886da"/>' +
+      '<rect x="64" y="160" width="24.3" height="24.3" fill="#4db8a4"/><rect x="88" y="160" width="24.3" height="24.3" fill="#4db8a4"/>' +
+      '<rect x="112" y="160" width="24.3" height="24.3" fill="#4db8a4"/><rect x="136" y="160" width="24.3" height="24.3" fill="#4db8a4"/>' +
+      '<rect x="160" y="160" width="24.3" height="24.3" fill="#d27aa2"/>' +
+      '<path d="M88 16v24M136 16v24M136 40h24M88 40v24M160 40v24M136 64h24M160 64h24M16 88h24M88 64v24M136 64v24M40 88v24M40 112h24M88 88v24M64 112h24M88 112h24M136 88v24M112 112h24M88 112v24M64 136h24M112 112v24M112 136h24M64 136v24M112 136v24M136 136v24M112 160h24M136 160h24M64 160v24M160 160v24M16 16h168v168h-168z" fill="none" stroke="#0d1017" stroke-width="2.4"/>' +
+      '<path d="M47.2 23.2l9.6 9.6M56.8 23.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<g transform="translate(90.2 18.2) scale(0.492)">' +
+      '<path d="M6 29.5 8.8 17.5 15.6 9.8 25.6 9.4 32.4 15.8 34.6 28.2 28 33 12 33.2z" fill="#8a8f9e" stroke="#2a2d38" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M8.8 17.5 15.6 9.8 25.6 9.4 32.4 15.8 25 17.6 14.6 19.6z" fill="#b2b7c4"/></g>' +
+      '<path d="M23.2 47.2l9.6 9.6M32.8 47.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<g transform="translate(42.2 42.2) scale(0.492)">' +
+      '<path d="M6 29.5 8.8 17.5 15.6 9.8 25.6 9.4 32.4 15.8 34.6 28.2 28 33 12 33.2z" fill="#8a8f9e" stroke="#2a2d38" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M8.8 17.5 15.6 9.8 25.6 9.4 32.4 15.8 25 17.6 14.6 19.6z" fill="#b2b7c4"/></g>' +
+      '<path d="M71.2 47.2l9.6 9.6M80.8 47.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<g transform="translate(162.2 42.2) scale(0.492)">' +
+      '<path d="M6 29.5 8.8 17.5 15.6 9.8 25.6 9.4 32.4 15.8 34.6 28.2 28 33 12 33.2z" fill="#8a8f9e" stroke="#2a2d38" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M8.8 17.5 15.6 9.8 25.6 9.4 32.4 15.8 25 17.6 14.6 19.6z" fill="#b2b7c4"/></g>' +
+      '<path d="M23.2 71.2l9.6 9.6M32.8 71.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<g transform="translate(39.8 63.8) scale(0.612)">' +
+      '<path d="M14.2 21.5h11.6l-1.2 11a2.6 2.6 0 0 1-2.6 2.3h-4a2.6 2.6 0 0 1-2.6-2.3z" fill="#f6ead3" stroke="#3b1f17" stroke-width="2.2"/>' +
+      '<path d="M4.5 21.8C4.5 12.5 11.5 5.2 20 5.2s15.5 7.3 15.5 16.6c0 1.3-1 2-2.4 2H6.9c-1.4 0-2.4-.7-2.4-2z" fill="#e8434f" stroke="#3b1f17" stroke-width="2.2"/>' +
+      '<g fill="#fff7ec"><circle cx="13" cy="17.6" r="2.4"/><circle cx="21.6" cy="12.6" r="2.8"/><circle cx="28.4" cy="18.4" r="2.2"/></g></g>' +
+      '<path d="M71.2 71.2l9.6 9.6M80.8 71.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M95.2 71.2l9.6 9.6M104.8 71.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M119.2 71.2l9.6 9.6M128.8 71.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M143.2 71.2l9.6 9.6M152.8 71.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M167.2 71.2l9.6 9.6M176.8 71.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M23.2 95.2l9.6 9.6M32.8 95.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M47.2 95.2l9.6 9.6M56.8 95.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M71.2 95.2l9.6 9.6M80.8 95.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<g transform="translate(15.8 111.8) scale(0.612)">' +
+      '<path d="M14.2 21.5h11.6l-1.2 11a2.6 2.6 0 0 1-2.6 2.3h-4a2.6 2.6 0 0 1-2.6-2.3z" fill="#f6ead3" stroke="#3b1f17" stroke-width="2.2"/>' +
+      '<path d="M4.5 21.8C4.5 12.5 11.5 5.2 20 5.2s15.5 7.3 15.5 16.6c0 1.3-1 2-2.4 2H6.9c-1.4 0-2.4-.7-2.4-2z" fill="#e8434f" stroke="#3b1f17" stroke-width="2.2"/>' +
+      '<g fill="#fff7ec"><circle cx="13" cy="17.6" r="2.4"/><circle cx="21.6" cy="12.6" r="2.8"/><circle cx="28.4" cy="18.4" r="2.2"/></g></g>' +
+      '<path d="M47.2 119.2l9.6 9.6M56.8 119.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M71.2 119.2l9.6 9.6M80.8 119.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M95.2 119.2l9.6 9.6M104.8 119.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M119.2 119.2l9.6 9.6M128.8 119.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M143.2 119.2l9.6 9.6M152.8 119.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M167.2 119.2l9.6 9.6M176.8 119.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M23.2 143.2l9.6 9.6M32.8 143.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M47.2 143.2l9.6 9.6M56.8 143.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M71.2 143.2l9.6 9.6M80.8 143.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M95.2 143.2l9.6 9.6M104.8 143.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M23.2 167.2l9.6 9.6M32.8 167.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M47.2 167.2l9.6 9.6M56.8 167.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<g transform="translate(63.8 159.8) scale(0.612)">' +
+      '<path d="M14.2 21.5h11.6l-1.2 11a2.6 2.6 0 0 1-2.6 2.3h-4a2.6 2.6 0 0 1-2.6-2.3z" fill="#f6ead3" stroke="#3b1f17" stroke-width="2.2"/>' +
+      '<path d="M4.5 21.8C4.5 12.5 11.5 5.2 20 5.2s15.5 7.3 15.5 16.6c0 1.3-1 2-2.4 2H6.9c-1.4 0-2.4-.7-2.4-2z" fill="#e8434f" stroke="#3b1f17" stroke-width="2.2"/>' +
+      '<g fill="#fff7ec"><circle cx="13" cy="17.6" r="2.4"/><circle cx="21.6" cy="12.6" r="2.8"/><circle cx="28.4" cy="18.4" r="2.2"/></g></g>' +
+      '<path d="M95.2 167.2l9.6 9.6M104.8 167.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M119.2 167.2l9.6 9.6M128.8 167.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M143.2 167.2l9.6 9.6M152.8 167.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M167.2 167.2l9.6 9.6M176.8 167.2l-9.6 9.6" stroke="#10131c" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<rect x="138" y="90" width="20" height="20" rx="4" fill="none" stroke="#fff7b0" stroke-width="2.4"/></svg>',
+    icon:
+      '<svg viewBox="0 0 48 48"><path d="M17 25h14l-1.6 12.4A3 3 0 0 1 26.4 40h-4.8a3 3 0 0 1-3-2.6z" fill="#fff"/>' +
+      '<path d="M5 25.6C5 15 13.6 7 24 7s19 8 19 18.6c0 1.6-1.2 2.4-2.8 2.4H7.8C6.2 28 5 27.2 5 25.6z" fill="#fff"/>' +
+      '<g fill="#4cb86a"><circle cx="15" cy="20" r="3"/><circle cx="25" cy="14" r="3.4"/><circle cx="33" cy="21" r="2.6"/></g></svg>'
   }
 ];
