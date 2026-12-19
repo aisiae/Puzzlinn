@@ -2,7 +2,7 @@
    버섯 숲 — 게임 화면과 진행 (mushroom.js)
    - 규칙: n×n 판, 색 구역 n개. 가로줄·세로줄·색 구역마다 버섯이 딱 1개.
            버섯끼리는 대각선을 포함해 맞닿지 않아요.
-           바위 칸에는 버섯이 없고, 바위마다 상하좌우로 맞닿은 칸에 버섯이 정확히 1개 있어요.
+           바위 칸에는 버섯이 없고, 바위에 적힌 숫자는 바위 주변 8칸(대각선 포함)에 있는 버섯 수예요.
    - 스테이지: mushroom-stages.js (MUSHROOM_STAGES) ← tools/gen_mushroom.py 로 생성 (해답은 하나뿐)
    - 조작: 칸을 한 번 누르면 ✕, 한 번 더 누르면 버섯. 끌면 ✕ 여러 개.
            버섯이 없는 칸에 심으면 실수 (5번이면 끝)
@@ -13,7 +13,7 @@
    - 10판을 깰 때마다 버섯 도감 카드 1장
    - 진행 저장: localStorage + 로그인하면 Firestore users/{uid}/games/mushroom
        { stages: { 스테이지id: { cleared, bestStars, bestTime } },
-         items: { glass, firefly, shovel }, cards: [카드id…], bonusDate, seenRock,
+         items: { glass, firefly, shovel }, cards: [카드id…], bonusDate, seenRock (2 = 바위 숫자 규칙 안내를 봄),
          current: { id, marks, mistakes, used, time } }   ← marks 는 칸마다 한 글자 (. x m s w)
 ========================================================= */
 (function () {
@@ -29,6 +29,8 @@
   const START_ITEMS = { glass: 2, firefly: 2, shovel: 1 };
   // 이 난이도(어려움)부터는 실수 없이 깬 판마다 아이템 1개, 그 전에는 10판마다 1개
   const HARD_REWARD_DIFF = 2;
+  // 바위 규칙 버전 (2 = 바위 숫자: 주변 8칸의 버섯 수)
+  const ROCK_RULE_VER = 2;
   const ITEM_META = {
     glass: { name: '돋보기', icon: '#item-glass' },
     firefly: { name: '반딧불', icon: '#item-firefly' },
@@ -93,7 +95,8 @@
       }
       if (Array.isArray(raw.cards)) out.cards = raw.cards.filter(id => CARDS.some(c => c.id === id));
       if (typeof raw.bonusDate === 'string') out.bonusDate = raw.bonusDate;
-      if (raw.seenRock === true) out.seenRock = true;
+      // 예전 '바위 옆에 1개' 규칙 안내(true)를 본 사람도 새 숫자 규칙 안내는 한 번 더 보여 줘요
+      if (raw.seenRock === ROCK_RULE_VER) out.seenRock = ROCK_RULE_VER;
       if (validCurrent(raw.current)) out.current = raw.current;
     }
     return out;
@@ -159,7 +162,7 @@
       if (!out.cards.includes(id)) out.cards.push(id);
     });
     if (add.bonusDate > out.bonusDate) out.bonusDate = add.bonusDate;
-    if (add.seenRock) out.seenRock = true;
+    if (add.seenRock === ROCK_RULE_VER) out.seenRock = ROCK_RULE_VER;
     if (!out.current && add.current) out.current = add.current;
     return out;
   }
@@ -487,7 +490,10 @@
       [[0, 0], [1, 0], [2, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2]].forEach(([a, b]) => (s += x(a, b)));
     } else if (kind === 'rock') {
       for (let i = 0; i < 9; i++) s += cell(i % 3, Math.floor(i / 3), '#9b74b8');
-      s += `<use href="#rock" x="12.8" y="12.8" width="11" height="11"/>` + m(1, 0) + x(0, 1) + x(2, 1) + x(1, 2);
+      s +=
+        `<use href="#rock" x="12.6" y="12.4" width="11.4" height="11.4"/>` +
+        `<text x="18.3" y="21.6" text-anchor="middle" font-size="7.4" font-weight="900" fill="#fffbef" stroke="#2f2013" stroke-width="1.6" paint-order="stroke">2</text>` +
+        m(0, 0) + m(2, 1) + x(1, 0) + x(2, 0) + x(0, 1) + x(0, 2) + x(1, 2) + x(2, 2);
     }
     return s + '</svg>';
   }
@@ -496,11 +502,11 @@
     region: ['색 구역마다 버섯 1개', '같은 색으로 묶인 구역에는 버섯이 꼭 하나 있어요.'],
     line: ['가로·세로 줄마다 1개', '가로줄 하나, 세로줄 하나에도 버섯이 딱 하나씩 있어요.'],
     touch: ['버섯끼리는 안 붙어요', '버섯 주변 8칸(대각선 포함)에는 다른 버섯이 없어요.'],
-    rock: ['바위 옆에 딱 1개', '바위 칸에는 버섯이 없어요. 바위의 위·아래·왼쪽·오른쪽 칸 중 정확히 한 곳에 버섯이 있어요.']
+    rock: ['바위 숫자 = 주변 버섯 수', '바위 칸에는 버섯이 없어요. 바위에 적힌 숫자는 바위를 둘러싼 8칸(대각선 포함)에 있는 버섯 수예요.']
   };
 
   // 게임 화면 옆(아래) 작은 규칙 카드용 짧은 문구
-  const SHORT_RULES = { region: '구역마다 1개', line: '가로·세로 줄마다 1개', touch: '서로 안 붙어요', rock: '바위 옆에 딱 1개' };
+  const SHORT_RULES = { region: '구역마다 1개', line: '가로·세로 줄마다 1개', touch: '서로 안 붙어요', rock: '바위 숫자 = 주변 버섯' };
 
   function renderRulesPanel() {
     const keys = ['region', 'line', 'touch'].concat(stage && stage.rocks.length ? ['rock'] : []);
@@ -521,7 +527,9 @@
       .map(k => `<div class="mf-rule-row${opts.rockIntro && k === 'rock' ? ' hl' : ''}">${miniRule(k)}<div><b>${RULES[k][0]}</b><span>${RULES[k][1]}</span></div></div>`)
       .join('');
     if (opts.rockIntro) {
-      html += '<p class="mf-rule-foot">이제부터 판에 바위가 나와요. 바위는 단서이기도 해요. 바위 옆 칸 중 버섯이 들어갈 수 있는 곳이 하나뿐이면 거기가 정답이에요.</p>';
+      html +=
+        '<p class="mf-rule-foot">이제부터 판에 숫자가 적힌 바위가 나와요. 지뢰찾기처럼 바위 주변 8칸에 버섯이 몇 개 있는지 알려 주는 단서예요.<br />' +
+        '<b>0</b>이면 주변 8칸이 모두 ✕, 숫자만큼 버섯을 찾았다면 나머지 주변 칸도 ✕예요. 숫자를 다 채우고 주변 칸 표시까지 끝낸 바위는 흐려져요.</p>';
     } else {
       html +=
         '<p class="mf-rule-foot">칸을 <b>한 번</b> 누르면 ✕(여기엔 없음 메모), <b>한 번 더</b> 누르면 버섯을 심어요. 끌면 ✕를 여러 칸에 한꺼번에 표시해요.<br />' +
@@ -548,6 +556,7 @@
   let N = 0;
   let reg = []; // 칸 번호 → 구역 번호
   let rockSet = new Set();
+  let rockNum = new Map(); // 바위 칸 → 숫자 (주변 8칸의 버섯 수)
   let solSet = new Set();
   let marks = []; // 칸마다 '.' 빈칸, 'x' ✕(내 메모), 'm' 버섯, 's' 확실한 ✕(아이템), 'w' 잘못 심은 칸
   let mistakes = 0;
@@ -568,6 +577,7 @@
     reg = [];
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) reg.push(stage.regions[r].charCodeAt(c) - 65);
     rockSet = new Set(stage.rocks.map(([r, c]) => idx(r, c)));
+    rockNum = new Map(stage.rocks.map(([r, c, k]) => [idx(r, c), k]));
     solSet = new Set(stage.sol.map((c, r) => idx(r, c)));
     const cur = resume && save.current && save.current.id === stage.id ? save.current : null;
     if (cur) {
@@ -606,8 +616,8 @@
     startTimer();
 
     if (tut && tut.kind === 'rules' && !cur) openRules({ tutorial: true, after: renderAll });
-    else if (stage.rocks.length && !save.seenRock) {
-      save.seenRock = true;
+    else if (stage.rocks.length && save.seenRock !== ROCK_RULE_VER) {
+      save.seenRock = ROCK_RULE_VER;
       persist();
       openRules({ rockIntro: true });
     }
@@ -641,23 +651,46 @@
         if (rr >= 0 && rr < N && cc >= 0 && cc < N) out.add(idx(rr, cc));
       }
     for (let k = 0; k < N * N; k++) if (reg[k] === reg[i]) out.add(k);
-    // 바위 옆에 두면 그 바위의 다른 이웃 칸에는 버섯이 없어요
-    rockSet.forEach(rk => {
-      const nb = orthOf(rk);
-      if (nb.includes(i)) nb.forEach(k => out.add(k));
-    });
     out.delete(i);
     return out;
   }
 
-  function orthOf(i) {
+  // 주변 8칸 (대각선 포함)
+  function ringOf(i) {
     const [r, c] = rc(i);
     const out = [];
-    if (r > 0) out.push(idx(r - 1, c));
-    if (r < N - 1) out.push(idx(r + 1, c));
-    if (c > 0) out.push(idx(r, c - 1));
-    if (c < N - 1) out.push(idx(r, c + 1));
+    for (let dr = -1; dr <= 1; dr++)
+      for (let dc = -1; dc <= 1; dc++) {
+        const rr = r + dr;
+        const cc = c + dc;
+        if ((dr || dc) && rr >= 0 && rr < N && cc >= 0 && cc < N) out.push(idx(rr, cc));
+      }
     return out;
+  }
+
+  // 주변에 심은 버섯이 바위 숫자만큼 찼는지 (풀이 계산용)
+  function rockFull(i) {
+    return ringOf(i).filter(k => marks[k] === 'm').length >= (rockNum.get(i) || 0);
+  }
+
+  // 바위 표시 상태: 'over' 숫자보다 많이 심음 · 'done' 숫자만큼 심고 주변 빈칸도 모두 표시함 · ''
+  function rockState(i) {
+    const want = rockNum.get(i) || 0;
+    const ring = ringOf(i);
+    const got = ring.filter(k => marks[k] === 'm').length;
+    if (got > want) return 'over';
+    if (got === want && ring.every(k => rockSet.has(k) || marks[k] !== '.')) return 'done';
+    return '';
+  }
+
+  function paintRocks() {
+    rockSet.forEach(i => {
+      const el = cellEls[i];
+      if (!el) return;
+      const st = rockState(i);
+      el.classList.toggle('rock-done', st === 'done');
+      el.classList.toggle('rock-over', st === 'over');
+    });
   }
 
   /* =========================================================
@@ -674,7 +707,8 @@
     for (let i = 0; i < N * N; i++) {
       const col = REGION_COLORS[reg[i] % REGION_COLORS.length].bg;
       const [r, c] = rc(i);
-      html += `<div class="mf-cell${rockSet.has(i) ? ' rock' : ''}" role="gridcell" data-i="${i}" style="--rg:${col}" aria-label="${r + 1}줄 ${c + 1}칸"></div>`;
+      const rockLabel = rockSet.has(i) ? ` 바위 ${rockNum.get(i)}` : '';
+      html += `<div class="mf-cell${rockSet.has(i) ? ' rock' : ''}" role="gridcell" data-i="${i}" style="--rg:${col}" aria-label="${r + 1}줄 ${c + 1}칸${rockLabel}"></div>`;
     }
     boardEl.innerHTML = html;
     boardEl.classList.remove('grown');
@@ -692,7 +726,7 @@
     el.classList.toggle('wrong', m === 'w');
     el.classList.toggle('has-m', m === 'm');
     let inner = '';
-    if (rockSet.has(i)) inner = '<svg class="mf-rock"><use href="#rock" /></svg>';
+    if (rockSet.has(i)) inner = `<svg class="mf-rock"><use href="#rock" /></svg><b class="mf-rock-num">${rockNum.get(i)}</b>`;
     else if (m === 'm') inner = `<svg class="mf-mush${anim ? ' pop' : ''}"><use href="#mush" /></svg>`;
     else if (m === 'x' || m === 's' || m === 'w') inner = `<svg class="mf-x${anim ? ' pop' : ''}"><use href="#mark-x" /></svg>`;
     el.innerHTML = inner;
@@ -1076,6 +1110,10 @@
     const cand = new Set();
     for (let i = 0; i < N * N; i++) if (!rockSet.has(i) && marks[i] !== 's' && marks[i] !== 'w' && marks[i] !== 'm') cand.add(i);
     for (let i = 0; i < N * N; i++) if (marks[i] === 'm') killsOf(i).forEach(k => cand.delete(k));
+    // 숫자를 다 채운 바위(0 포함)의 나머지 주변 칸
+    rockSet.forEach(rk => {
+      if (rockFull(rk)) ringOf(rk).forEach(k => cand.delete(k));
+    });
     return cand;
   }
 
@@ -1217,6 +1255,7 @@
   });
 
   function renderHighlights() {
+    paintRocks();
     const target = new Set((coachTarget && coachTarget.cells) || []);
     const unit = new Set((coachTarget && coachTarget.unit) || []);
     cellEls.forEach((el, i) => {
