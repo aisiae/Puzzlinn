@@ -27,8 +27,17 @@ SIZES = [
 LV_CAP = {5: 3, 6: 4}
 
 
+# 바위 규칙 사용 여부 (Jiyoung 요청으로 지금은 꺼 둠. 다시 쓰려면 True)
+USE_ROCKS = False
+
+
 def plan(sid):
     p = base_plan(sid)
+    if not USE_ROCKS:
+        p['rocks'] = (0, 0)
+        # 바위 없이 9×9 이상 판에서 5단계 판은 드물어서 4~5단계로 받아요 (보스·짝수 판은 5단계 우선)
+        if SIZES[sid - 1] >= 9 and p['lv'][0] == 5:
+            p['lv'] = (4, 5)
     n = SIZES[sid - 1]
     lv_hi = min(p['lv'][1], LV_CAP.get(n, 5))
     rk_hi = min(p['rocks'][1], n - 3)
@@ -565,7 +574,7 @@ def make_stage(sid, rnd):
             continue
         # 어려움부터는 짝수 판과 보스 판이 범위의 가장 어려운 단계를 쓰도록 (마스터는 모든 판)
         want_hi = p['diff'] >= 2 and (sid % 2 == 0 or p['boss'] or p['diff'] == 4)
-        if want_hi and lv != hi and attempt < 3000:
+        if want_hi and lv != hi and attempt < (1500 if n >= 9 else 3000):
             continue
         if lo <= lv <= hi:
             score = (lv, cnt)
