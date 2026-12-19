@@ -12,7 +12,7 @@
    - 10판을 깰 때마다 버섯 도감 카드 1장
    - 진행 저장: localStorage + 로그인하면 Firestore users/{uid}/games/mushroom
        { stages: { 스테이지id: { cleared, bestStars, bestTime } },
-         items: { glass, firefly, shovel }, cards: [카드id…], bonusDate, autoX, seenRock,
+         items: { glass, firefly, shovel }, cards: [카드id…], bonusDate, seenRock,
          current: { id, marks, mistakes, used, time } }   ← marks 는 칸마다 한 글자 (. x m s w)
 ========================================================= */
 (function () {
@@ -72,7 +72,7 @@
      1. 저장
   ========================================================= */
   function normalizeSave(raw) {
-    const out = { stages: {}, items: Object.assign({}, START_ITEMS), cards: [], bonusDate: '', autoX: true, seenRock: false, current: null };
+    const out = { stages: {}, items: Object.assign({}, START_ITEMS), cards: [], bonusDate: '', seenRock: false, current: null };
     if (raw && typeof raw === 'object') {
       if (raw.stages && typeof raw.stages === 'object') out.stages = raw.stages;
       if (raw.items && typeof raw.items === 'object') {
@@ -83,7 +83,6 @@
       }
       if (Array.isArray(raw.cards)) out.cards = raw.cards.filter(id => CARDS.some(c => c.id === id));
       if (typeof raw.bonusDate === 'string') out.bonusDate = raw.bonusDate;
-      if (typeof raw.autoX === 'boolean') out.autoX = raw.autoX;
       if (raw.seenRock === true) out.seenRock = true;
       if (validCurrent(raw.current)) out.current = raw.current;
     }
@@ -121,7 +120,6 @@
         items: save.items,
         cards: save.cards,
         bonusDate: save.bonusDate,
-        autoX: save.autoX,
         seenRock: save.seenRock,
         current: save.current
       });
@@ -736,9 +734,6 @@
     else if (mode === 'firefly') sub = '밝힐 가로줄의 칸을 누르세요 (버섯을 찾은 줄이면 세로줄)';
     const subEl = $('game-sub');
     if (subEl.textContent !== sub) subEl.textContent = sub;
-    const ax = $('btn-autox');
-    ax.setAttribute('aria-pressed', String(save.autoX));
-    ax.querySelector('b').textContent = save.autoX ? '켜짐' : '꺼짐';
     const note = $('item-note');
     const lost = used + mistakes;
     note.classList.toggle('warn', lost > 0);
@@ -793,6 +788,9 @@
       setMark(i, 'x');
     } else if (marks[i] === 'x') {
       press.paint = 'clear';
+    } else {
+      // 버섯이나 확실한 ✕ 칸에서 시작해 끌어도 지나가는 빈 칸에 ✕를 표시해요
+      press.paint = 'x';
     }
     try {
       boardEl.setPointerCapture(e.pointerId);
@@ -803,15 +801,34 @@
     if (!press) return;
     const i = cellFromPoint(e.clientX, e.clientY);
     if (i < 0 || i === press.last) return;
+    const from = press.last;
     press.last = i;
     if (!press.paint) return;
     if (!press.dragging) {
       press.dragging = true;
       if (press.paint === 'clear') setMark(press.start, '.');
     }
-    if (press.paint === 'x' && marks[i] === '.' && !rockSet.has(i)) setMark(i, 'x');
-    if (press.paint === 'clear' && marks[i] === 'x') setMark(i, '.');
+    // 손가락을 빨리 움직여 칸을 건너뛰어도 사이 칸까지 이어서 표시
+    lineCells(from, i).forEach(k => {
+      if (press.paint === 'x' && marks[k] === '.' && !rockSet.has(k)) setMark(k, 'x');
+      if (press.paint === 'clear' && marks[k] === 'x') setMark(k, '.');
+    });
   });
+
+  // 두 칸 사이를 잇는 칸들 (시작 칸 제외, 끝 칸 포함)
+  function lineCells(a, b) {
+    const [r0, c0] = rc(a);
+    const [r1, c1] = rc(b);
+    const steps = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0));
+    const out = [];
+    for (let t = 1; t <= steps; t++) {
+      const r = Math.round(r0 + ((r1 - r0) * t) / steps);
+      const c = Math.round(c0 + ((c1 - c0) * t) / steps);
+      const k = idx(r, c);
+      if (!out.includes(k)) out.push(k);
+    }
+    return out;
+  }
 
   function endPress(e, cancel) {
     if (!press) return;
@@ -848,11 +865,6 @@
     cellEls[i].classList.remove('flash-ok');
     void cellEls[i].offsetWidth;
     cellEls[i].classList.add('flash-ok');
-    if (save.autoX || tut) {
-      killsOf(i).forEach(k => {
-        if (marks[k] === '.' && !rockSet.has(k)) setMark(k, 'x');
-      });
-    }
     if (found() === N) win();
   }
 
@@ -921,12 +933,6 @@
     }
   });
 
-  $('btn-autox').addEventListener('click', () => {
-    save.autoX = !save.autoX;
-    persist();
-    renderHud();
-    toast(save.autoX ? '버섯을 심으면 못 오는 칸에 ✕를 자동으로 표시해요' : '자동 ✕를 껐어요');
-  });
 
   /* =========================================================
      10. 아이템
@@ -1108,9 +1114,12 @@
     }
     if (tut.kind === 'rules') {
       if (tut.pause === 'x') {
+        // 방금 심은 버섯 때문에 버섯이 못 오는 칸을 밝혀서 직접 ✕를 표시하게 해요
+        const m = marks.indexOf('m');
+        if (m >= 0) coachTarget = { cells: [], unit: [...killsOf(m)].filter(k => !rockSet.has(k) && marks[k] !== 'm') };
         setCoach(
           '잘했어요! 🎉',
-          '버섯을 심으면 <b>같은 가로줄·세로줄·색 구역</b>과 <b>바로 옆 8칸</b>에는 버섯이 올 수 없어요. 그래서 ✕가 저절로 표시돼요.',
+          '버섯을 심으면 <b>같은 가로줄·세로줄·색 구역</b>과 <b>바로 옆 8칸</b>에는 버섯이 올 수 없어요. 밝게 빛나는 칸들을 직접 ✕로 표시해 보세요. 칸을 누른 채 <b>줄을 따라 끌면</b> ✕가 연달아 표시돼요.',
           '다음'
         );
         return;
@@ -1129,7 +1138,7 @@
       if (s.type === 'region' && s.size === 1)
         msg = `<b>${col} 구역</b>은 칸이 하나뿐이에요. 구역마다 버섯이 꼭 하나 있으니 여기에 버섯이 있어요. ${tap}`;
       else if (s.type === 'region')
-        msg = `<b>${col} 구역</b>에서 ✕가 없는 칸은 이제 여기 하나뿐이에요. 그러니 버섯은 여기에 있어요. ${tap}`;
+        msg = `<b>${col} 구역</b>에서 버섯이 들어갈 수 있는 칸은 이제 여기 하나뿐이에요. 그러니 버섯은 여기에 있어요. ${tap}`;
       else if (s.type === 'row') msg = `<b>${r + 1}번째 가로줄</b>에 버섯이 들어갈 수 있는 칸은 여기 하나뿐이에요. ${tap}`;
       else if (s.type === 'col') msg = `<b>${c + 1}번째 세로줄</b>에 버섯이 들어갈 수 있는 칸은 여기 하나뿐이에요. ${tap}`;
       else msg = `반짝이는 칸에 버섯이 있어요. ${tap}`;
