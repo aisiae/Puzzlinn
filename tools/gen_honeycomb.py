@@ -1,4 +1,4 @@
-"""Puzzlinn 벌집 정리 스테이지 생성기.
+"""Puzzlinn 헥사 스테이지 생성기.
 
 50개 스테이지를 만들어 honeycomb-stages.js 로 씁니다.
 뒤로 갈수록 색 수가 늘고, 판이 좁아지거나 구멍·미리 놓인 더미가 생기고, 목표 장수가 커져요.
@@ -200,7 +200,7 @@ def main():
     out = os.path.join(here, '..', 'honeycomb-stages.js')
     with open(out, 'w', encoding='utf-8') as f:
         f.write('/* =========================================================\n')
-        f.write('   벌집 정리 — 스테이지 데이터 (honeycomb-stages.js)\n')
+        f.write('   헥사 — 스테이지 데이터 (honeycomb-stages.js)\n')
         f.write('   ---------------------------------------------------------\n')
         f.write('   tools/gen_honeycomb.py 로 만든 50개 스테이지입니다. 직접 고치지 말고 생성기를 고쳐 주세요.\n')
         f.write('   cells  : 판 칸 [q, r] (육각 axial 좌표)   colors : 나오는 색 수\n')

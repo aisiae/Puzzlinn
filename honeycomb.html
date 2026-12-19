@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <!-- 휴대폰에서는 브라우저 기본 두 손가락 확대를 그대로 씁니다 (user-scalable=no 쓰지 않음) -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>벌집 정리 — 퍼즐린</title>
+  <title>헥사 — 퍼즐린</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="honeycomb.css" />
 </head>
@@ -58,7 +58,7 @@
 
   <main class="app-shell">
     <!-- ==================== ① 시작 화면 ==================== -->
-    <section id="hc-start" class="screen active" aria-label="벌집 정리 시작 화면">
+    <section id="hc-start" class="screen active" aria-label="헥사 시작 화면">
       <div class="start-top">
         <div class="top-left-group">
           <a href="index.html" class="icon-btn" aria-label="퍼즐린 홈으로" title="퍼즐린 홈">
@@ -78,8 +78,8 @@
           <canvas id="emblem-canvas"></canvas>
         </div>
         <div>
-          <h1 class="title-text">벌집 <span>정리</span></h1>
-          <p class="title-sub">육각 타일 더미를 벌집 칸에 놓아<br />같은 색을 이웃끼리 모으고, 10장이 모이면 터뜨려요</p>
+          <h1 class="title-text">헥<span>사</span></h1>
+          <p class="title-sub">육각 타일 더미를 빈 칸에 놓아<br />같은 색을 이웃끼리 모으고, 10장이 모이면 터뜨려요</p>
         </div>
         <div class="summary-pill">
           <span>완료 <strong id="start-cleared">0 / 50</strong></span>
@@ -122,7 +122,7 @@
     </section>
 
     <!-- ==================== ③ 게임 화면 ==================== -->
-    <section id="hc-game" class="screen" aria-label="벌집 정리 게임 화면">
+    <section id="hc-game" class="screen" aria-label="헥사 게임 화면">
       <div class="top-bar game-top-bar">
         <button id="btn-game-levels" class="icon-btn" aria-label="스테이지 목록으로" title="스테이지 목록">
           <svg width="19" height="19"><use href="#ico-grid" /></svg>
@@ -144,7 +144,7 @@
 
       <div class="hc-play">
         <div id="board-wrap" class="hc-board-wrap">
-          <canvas id="board" class="hc-canvas" aria-label="벌집 판과 아래 손패 3개"></canvas>
+          <canvas id="board" class="hc-canvas" aria-label="육각 판과 아래 손패 3개"></canvas>
         </div>
 
         <div class="hc-side">
@@ -190,7 +190,7 @@
     <div id="modal-clear" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="clear-title">
       <div class="modal-card">
         <span id="clear-pill" class="modal-pill clear">STAGE CLEAR!</span>
-        <h3 id="clear-title" class="modal-title">벌집 정리 완료!</h3>
+        <h3 id="clear-title" class="modal-title">헥사 클리어!</h3>
         <p id="clear-desc" class="modal-desc">목표만큼 타일을 터뜨렸어요</p>
         <div id="clear-stars" class="stars-row"></div>
         <div class="stats-row">

@@ -1,5 +1,5 @@
 /* =========================================================
-   벌집 정리 — 게임 화면과 진행 (honeycomb.js)
+   헥사 — 게임 화면과 진행 (honeycomb.js)
    - 규칙: honeycomb-engine.js (HoneycombEngine)
    - 스테이지: honeycomb-stages.js (HONEYCOMB_STAGES) ← tools/gen_honeycomb.py 로 생성
    - 진행 저장: localStorage + 로그인하면 Firestore users/{uid}/games/honeycomb
@@ -575,14 +575,27 @@
   const SIDE = COLORS.map(c => shade(c, -0.42));
   const HIGH = COLORS.map(c => shade(c, 0.28));
 
-  function hexPath(c, x, y, r, sq) {
-    c.beginPath();
+  /* 육각형 경로. 꼭짓점을 둥글게 깎아 부드러운 모양으로 그려요 (round = 반지름 대비 둥근 정도) */
+  function hexPath(c, x, y, r, sq, round) {
+    const k = round == null ? 0.22 : round;
+    const pts = [];
     for (let i = 0; i < 6; i++) {
       const a = (Math.PI / 180) * (60 * i - 90);
-      const px = x + r * Math.cos(a);
-      const py = y + r * Math.sin(a) * sq;
-      if (i) c.lineTo(px, py);
-      else c.moveTo(px, py);
+      pts.push([x + r * Math.cos(a), y + r * Math.sin(a) * sq]);
+    }
+    c.beginPath();
+    if (!k) {
+      pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
+      c.closePath();
+      return;
+    }
+    const rad = r * k;
+    const m0 = [(pts[5][0] + pts[0][0]) / 2, (pts[5][1] + pts[0][1]) / 2];
+    c.moveTo(m0[0], m0[1]);
+    for (let i = 0; i < 6; i++) {
+      const p = pts[i];
+      const n = pts[(i + 1) % 6];
+      c.arcTo(p[0], p[1], (p[0] + n[0]) / 2, (p[1] + n[1]) / 2, rad);
     }
     c.closePath();
   }
@@ -627,10 +640,10 @@
     }
     if (!o.noCount) {
       const run = E.topRun(s);
-      c.font = `900 ${Math.max(10, r * 0.62)}px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+      c.font = `900 ${Math.max(9, r * 0.44)}px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.lineWidth = Math.max(2, r * 0.12);
+      c.lineWidth = Math.max(1.5, r * 0.08);
       c.lineJoin = 'round';
       c.strokeStyle = 'rgba(10,12,20,0.55)';
       c.strokeText(String(run), x, topY + 1);
@@ -671,10 +684,10 @@
     // 판 바닥 칸
     for (let i = 0; i < centers.length; i++) {
       const [x, y] = centers[i];
-      hexPath(ctx, x, y + R * 0.1, R * 0.97, SQUASH);
+      hexPath(ctx, x, y + R * 0.1, R * 0.97, SQUASH, 0.12);
       ctx.fillStyle = '#0c0e15';
       ctx.fill();
-      hexPath(ctx, x, y, R * 0.97, SQUASH);
+      hexPath(ctx, x, y, R * 0.97, SQUASH, 0.12);
       const empty = !stacks[i].length;
       let fill = '#1c2030';
       let stroke = '#2c3248';
@@ -1276,7 +1289,7 @@
     showScreen('levels');
   });
 
-  // 시작 화면 그림: 작은 벌집 판에 색 더미 몇 개
+  // 시작 화면 그림: 작은 육각 판에 색 더미 몇 개
   function drawEmblem() {
     const cv = $('emblem-canvas');
     const box = cv.parentElement;
@@ -1296,7 +1309,7 @@
     const cy = h / 2 + r * 0.55;
     const pos = cells.map(([q, rr]) => [cx + r * SQ3 * (q + rr / 2), cy + r * 1.5 * rr * SQUASH]);
     pos.forEach(([x, y]) => {
-      hexPath(c, x, y, r * 0.97, SQUASH);
+      hexPath(c, x, y, r * 0.97, SQUASH, 0.12);
       c.fillStyle = '#1c2030';
       c.fill();
       c.lineWidth = 1.5;
@@ -1350,7 +1363,7 @@
       const t = totals();
       $('account-pill').textContent = st.isAdmin ? 'ADMIN' : 'MY ACCOUNT';
       $('account-title').textContent = '내 계정';
-      $('account-desc').textContent = `벌집 정리 완료 ${t.cleared} / ${t.total} · ★ ${t.stars}`;
+      $('account-desc').textContent = `헥사 완료 ${t.cleared} / ${t.total} · ★ ${t.stars}`;
       $('account-profile').style.display = 'flex';
       $('account-avatar').textContent = name.slice(0, 1).toUpperCase();
       $('account-name').textContent = name;

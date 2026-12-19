@@ -1,4 +1,4 @@
-/* 벌집 정리 난이도 점검: 단순한 자동 플레이어가 스테이지마다 몇 번 깨는지 봅니다.
+/* 헥사 난이도 점검: 단순한 자동 플레이어가 스테이지마다 몇 번 깨는지 봅니다.
    실행: node tools/sim_honeycomb.js [판마다 시도 횟수=20]
          node tools/sim_honeycomb.js 60 --tune   → 목표 없이 막힐 때까지 몇 장 터뜨리는지 재서
                                                    tools/honeycomb-tuning.json 에 씁니다.
