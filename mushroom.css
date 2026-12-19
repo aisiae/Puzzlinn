@@ -728,10 +728,25 @@ body.mushroom-page {
 .mf-cell.coach-unit::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 2px;
   border-radius: inherit;
-  background: rgba(255, 252, 230, 0.25);
+  background: rgba(255, 252, 230, 0.3);
+  border: 2.5px dashed rgba(255, 248, 214, 0.95);
+  animation: mf-unit-glow 1.2s ease-in-out infinite;
   pointer-events: none;
+}
+
+/* ✕를 이미 표시한 칸은 강조를 줄여요 */
+.mf-cell.coach-unit.has-x::after {
+  border-style: solid;
+  border-color: rgba(255, 248, 214, 0.35);
+  background: transparent;
+  animation: none;
+}
+
+@keyframes mf-unit-glow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
 }
 
 .mf-cell.coach-target { z-index: 3; }
