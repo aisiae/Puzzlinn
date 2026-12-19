@@ -34,18 +34,27 @@
   const ITEM_KEYS = Object.keys(ITEM_META);
   const Auth = window.PuzzlinnAuth || null;
 
-  // 색 구역 팔레트 (어두운 화면에서도 서로 잘 구분되는 숲 색)
+  // 색 구역 팔레트 (동화 속 깊은 숲 어스 톤 — 서로 뚜렷하게 구분되는 자연 색)
   const REGION_COLORS = [
-    { bg: '#5fae5a', name: '초록' },
-    { bg: '#e0a548', name: '주황' },
-    { bg: '#5aa6cf', name: '하늘' },
-    { bg: '#d27aa2', name: '분홍' },
-    { bg: '#9886da', name: '보라' },
-    { bg: '#dd7a5c', name: '다홍' },
-    { bg: '#4db8a4', name: '청록' },
-    { bg: '#cdc35a', name: '노랑' },
-    { bg: '#7891bd', name: '남색' },
-    { bg: '#b58f6c', name: '갈색' }
+    { bg: '#76a85c', name: '초록' },
+    { bg: '#d8a24a', name: '황토' },
+    { bg: '#cc637b', name: '산딸기' },
+    { bg: '#d9814e', name: '주황' },
+    { bg: '#5e96b8', name: '하늘' },
+    { bg: '#9b74b8', name: '보라' },
+    { bg: '#d0b790', name: '모래' },
+    { bg: '#4ea692', name: '청록' },
+    { bg: '#c95d57', name: '다홍' },
+    { bg: '#859150', name: '올리브' }
+  ];
+
+  // 난이도별 숲 챕터 이름 (스테이지 목록에 표시)
+  const CHAPTER_NAMES = [
+    '햇살 숲 입구 · 5×5~6×6',
+    '이끼 오솔길 · 6×6~7×7 · 바위 등장',
+    '고목의 그늘 · 7×7~8×8',
+    '안개 낀 계곡 · 8×8~9×9',
+    '전설의 버섯 숲 · 9×9~10×10'
   ];
 
   // 버섯 도감 카드 (10판마다 1장)
@@ -301,22 +310,27 @@
     );
   }
 
-  // 시작 화면 그림: 1스테이지 판에 버섯을 다 찾은 모습
+  // 시작 화면 그림: 1스테이지 판에 버섯을 다 찾은 모습 (원목 블록 스타일)
   function boardSvg(st) {
     const n = st.n;
-    const cs = 100 / n;
-    let s = `<svg viewBox="-3 -3 106 106" xmlns="http://www.w3.org/2000/svg">`;
-    s += '<rect x="-3" y="-3" width="106" height="106" rx="7" fill="#0f1119"/>';
+    const gap = 2.6;
+    const cs = (100 - gap * (n + 1)) / n;
+    let s = `<svg viewBox="-2 -2 104 104" xmlns="http://www.w3.org/2000/svg">`;
+    s += '<rect x="-2" y="-2" width="104" height="104" rx="8" fill="#6c492a"/>';
     for (let r = 0; r < n; r++) {
       for (let c = 0; c < n; c++) {
         const g = st.regions[r].charCodeAt(c) - 65;
-        s += `<rect x="${c * cs}" y="${r * cs}" width="${cs}" height="${cs}" fill="${REGION_COLORS[g].bg}"/>`;
+        const x = gap + c * (cs + gap);
+        const y = gap + r * (cs + gap);
+        s += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="3.2" fill="${REGION_COLORS[g].bg}" stroke="rgba(62,36,14,0.28)" stroke-width="0.7"/>`;
+        s += `<rect x="${x + 0.8}" y="${y + 0.8}" width="${cs - 1.6}" height="${cs * 0.28}" rx="2" fill="rgba(255,250,235,0.22)"/>`;
       }
     }
-    s += regionLinesSvg(st, cs, 1.6, '#10131c');
     for (let r = 0; r < n; r++) {
       const c = st.sol[r];
-      s += `<use href="#mush" x="${c * cs + cs * 0.08}" y="${r * cs + cs * 0.06}" width="${cs * 0.84}" height="${cs * 0.84}"/>`;
+      const x = gap + c * (cs + gap);
+      const y = gap + r * (cs + gap);
+      s += `<use href="#mush" x="${x + cs * 0.08}" y="${y + cs * 0.06}" width="${cs * 0.84}" height="${cs * 0.84}"/>`;
     }
     return s + '</svg>';
   }
@@ -371,7 +385,7 @@
       const done = list.filter(([s]) => (record(s.id) || {}).cleared).length;
       html +=
         `<div class="mf-level-section"><div class="section-header"><span class="section-title">` +
-        `<span class="diff-badge diff-${d}">${label}</span></span><span class="section-sub">${done} / ${list.length}</span></div>` +
+        `<span class="diff-badge diff-${d}">${label}</span><span class="mf-chapter-sub">${CHAPTER_NAMES[d] || ''}</span></span><span class="section-sub">${done} / ${list.length}</span></div>` +
         `<div class="mf-level-grid">`;
       list.forEach(([s, i]) => {
         const r = record(s.id);
@@ -388,7 +402,7 @@
           const stars = r && r.cleared ? r.bestStars || 0 : 0;
           inner =
             `<b>${s.id}</b>${size}<span class="mini-stars">` +
-            [1, 2, 3].map(n => `<svg fill="${n <= stars ? '#f4c430' : '#343952'}"><use href="#ico-star" /></svg>`).join('') +
+            [1, 2, 3].map(n => `<svg fill="${n <= stars ? '#e6a82e' : '#d6c6a7'}"><use href="#ico-star" /></svg>`).join('') +
             '</span>';
         }
         if (curId === s.id && open) inner += '<span class="resume">이어하기</span>';
@@ -445,27 +459,27 @@
   /* =========================================================
      6. 규칙 설명
   ========================================================= */
-  // 규칙 그림: 작은 3×3 판
+  // 규칙 그림: 작은 3×3 판 (원목 블록 스타일)
   function miniRule(kind) {
-    const cell = (x, y, fill) => `<rect x="${x * 12 + 1}" y="${y * 12 + 1}" width="11" height="11" rx="2" fill="${fill}"/>`;
-    const m = (x, y) => `<use href="#mush" x="${x * 12 + 1.5}" y="${y * 12 + 1}" width="10" height="10"/>`;
+    const cell = (x, y, fill) => `<rect x="${x * 12 + 1}" y="${y * 12 + 1}" width="10.6" height="10.6" rx="2.4" fill="${fill}" stroke="rgba(66,40,16,0.28)" stroke-width="0.6"/>`;
+    const m = (x, y) => `<use href="#mush" x="${x * 12 + 1.4}" y="${y * 12 + 1}" width="9.8" height="9.8"/>`;
     const x = (cx, cy, col) =>
-      `<path d="M${cx * 12 + 4} ${cy * 12 + 4}l5 5M${cx * 12 + 9} ${cy * 12 + 4}l-5 5" stroke="${col || '#1d2130'}" stroke-width="1.8" stroke-linecap="round"/>`;
+      `<path d="M${cx * 12 + 3.8} ${cy * 12 + 3.8}l4.8 4.8M${cx * 12 + 8.6} ${cy * 12 + 3.8}l-4.8 4.8" stroke="${col || '#fbf4e3'}" stroke-width="1.9" stroke-linecap="round"/>`;
     let s = '<svg viewBox="0 0 37 37" class="mf-rule-pic">';
-    const G = '#5fae5a', O = '#e0a548', B = '#5aa6cf', R = '#8a8f9e';
+    const G = '#76a85c', O = '#d8a24a', B = '#5e96b8';
     if (kind === 'region') {
       [[0, 0, G], [1, 0, G], [2, 0, O], [0, 1, G], [1, 1, O], [2, 1, O], [0, 2, B], [1, 2, B], [2, 2, B]].forEach(a => (s += cell(...a)));
       s += m(0, 0) + m(2, 1) + x(1, 0) + x(0, 1) + x(1, 1) + x(2, 0);
     } else if (kind === 'line') {
-      for (let i = 0; i < 9; i++) s += cell(i % 3, Math.floor(i / 3), '#5aa6cf');
+      for (let i = 0; i < 9; i++) s += cell(i % 3, Math.floor(i / 3), '#5e96b8');
       s += m(1, 1) + x(0, 1) + x(2, 1) + x(1, 0) + x(1, 2);
     } else if (kind === 'touch') {
-      for (let i = 0; i < 9; i++) s += cell(i % 3, Math.floor(i / 3), '#d27aa2');
+      for (let i = 0; i < 9; i++) s += cell(i % 3, Math.floor(i / 3), '#cc637b');
       s += m(1, 1);
       [[0, 0], [1, 0], [2, 0], [0, 1], [2, 1], [0, 2], [1, 2], [2, 2]].forEach(([a, b]) => (s += x(a, b)));
     } else if (kind === 'rock') {
-      for (let i = 0; i < 9; i++) s += cell(i % 3, Math.floor(i / 3), '#9886da');
-      s += `<use href="#rock" x="13" y="13" width="11" height="11"/>` + m(1, 0) + x(0, 1) + x(2, 1) + x(1, 2);
+      for (let i = 0; i < 9; i++) s += cell(i % 3, Math.floor(i / 3), '#9b74b8');
+      s += `<use href="#rock" x="12.8" y="12.8" width="11" height="11"/>` + m(1, 0) + x(0, 1) + x(2, 1) + x(1, 2);
     }
     return s + '</svg>';
   }
@@ -642,6 +656,7 @@
      8. 판 그리기 (DOM)
   ========================================================= */
   const boardEl = $('board');
+  const frameEl = $('board-frame');
   const wrapEl = $('board-wrap');
   let cellEls = [];
 
@@ -653,11 +668,6 @@
       const [r, c] = rc(i);
       html += `<div class="mf-cell${rockSet.has(i) ? ' rock' : ''}" role="gridcell" data-i="${i}" style="--rg:${col}" aria-label="${r + 1}줄 ${c + 1}칸"></div>`;
     }
-    const cs = 100;
-    html +=
-      `<svg class="mf-lines" viewBox="0 0 ${N * cs} ${N * cs}" preserveAspectRatio="none" aria-hidden="true">` +
-      regionLinesSvg(stage, cs, 6, '#0d1017') +
-      '</svg>';
     boardEl.innerHTML = html;
     boardEl.classList.remove('grown');
     cellEls = Array.from(boardEl.querySelectorAll('.mf-cell'));
@@ -685,7 +695,9 @@
     const w = wrapEl.clientWidth;
     const h = wrapEl.clientHeight;
     if (!w || !h) return;
-    const size = Math.floor(Math.min(w, h, 720));
+    // 원목 프레임 여백(패딩+테두리+이끼 장식 여유)을 감안해 보드 크기 계산
+    const framePad = frameEl ? (parseFloat(getComputedStyle(frameEl).paddingLeft) || 11) * 2 + 12 : 24;
+    const size = Math.max(180, Math.floor(Math.min(w - framePad - 8, h - framePad - 12, 660)));
     boardEl.style.width = size + 'px';
     boardEl.style.height = size + 'px';
     boardEl.style.setProperty('--cs', size / N + 'px');
@@ -741,9 +753,16 @@
   let press = null; // { start, startMark, dragging, last, paint }
 
   function cellFromPoint(x, y) {
+    const hit = document.elementFromPoint(x, y);
+    const cell = hit && hit.closest ? hit.closest('.mf-cell') : null;
+    if (cell && cell.parentNode === boardEl) return Number(cell.dataset.i);
     const rect = boardEl.getBoundingClientRect();
-    const c = Math.floor(((x - rect.left) / rect.width) * N);
-    const r = Math.floor(((y - rect.top) / rect.height) * N);
+    const pad = parseFloat(getComputedStyle(boardEl).paddingLeft) || 0;
+    const innerW = rect.width - pad * 2;
+    const innerH = rect.height - pad * 2;
+    if (innerW <= 0 || innerH <= 0) return -1;
+    const c = Math.floor(((x - rect.left - pad) / innerW) * N);
+    const r = Math.floor(((y - rect.top - pad) / innerH) * N);
     if (r < 0 || r >= N || c < 0 || c >= N) return -1;
     return idx(r, c);
   }
@@ -1276,7 +1295,7 @@
     $('clear-stars').innerHTML = [1, 2, 3]
       .map(n => {
         const sz = n === 2 ? 42 : 34;
-        return `<svg width="${sz}" height="${sz}"${n === 2 ? ' class="mid"' : ''} fill="${n <= stars ? '#f4c430' : '#343952'}"><use href="#ico-star" /></svg>`;
+        return `<svg width="${sz}" height="${sz}"${n === 2 ? ' class="mid"' : ''} fill="${n <= stars ? '#e6a82e' : '#d6c6a7'}"><use href="#ico-star" /></svg>`;
       })
       .join('');
     $('clear-mistakes').textContent = `${mistakes}회`;

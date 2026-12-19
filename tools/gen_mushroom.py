@@ -17,28 +17,49 @@ DIFFS = ['쉬움', '보통', '어려움', '전문가', '마스터']
 #   추리 단계 1: 한 곳밖에 없는 줄/구역 채우기 · 2: 구역이 한 줄에 몰려 있으면 그 줄 나머지 지우기
 #   3: 여기 두면 어떤 줄/구역이 비어 버리는 칸 지우기 · 4: 구역 k개가 줄 k개에 갇히는 경우
 #   5: 하나 두어 보고 막히면 지우기 (한 단계 앞 내다보기)
+#   1~50스테이지가 크기 → 바위 → 추리 단계 순으로 끊김 없이 점진적으로 어려워지도록 설계
 def plan(sid):
     boss = sid % 10 == 0
     if sid <= 10:
-        n = 5 if sid <= 4 else 6
-        if boss: n = 6
-        lv = (1, 1) if sid <= 2 else (1, 2) if sid <= 6 else (2, 3)
-        return dict(diff=0, n=n, rocks=(0, 0), lv=lv, boss=boss)
+        # 쉬움: 5×5 (Lv1→Lv2) → 6×6 (Lv2→Lv3)
+        if sid <= 2:
+            return dict(diff=0, n=5, rocks=(0, 0), lv=(1, 1), boss=False)
+        if sid <= 4:
+            return dict(diff=0, n=5, rocks=(0, 0), lv=(2, 2), boss=False)
+        if sid <= 7:
+            return dict(diff=0, n=6, rocks=(0, 0), lv=(2, 2), boss=False)
+        return dict(diff=0, n=6, rocks=(0, 0), lv=(3, 3), boss=boss)
     if sid <= 20:
-        n = 6 if sid <= 13 else 7
-        rocks = (0, 0) if sid < 16 else (2, 3)
-        return dict(diff=1, n=n, rocks=rocks, lv=(2, 3), boss=boss)
+        # 보통: 6×6 (Lv3) → 7×7 (Lv3) → 7×7 바위 도입 (1→2→3개, Lv3)
+        if sid <= 13:
+            return dict(diff=1, n=6, rocks=(0, 0), lv=(3, 3), boss=False)
+        if sid <= 15:
+            return dict(diff=1, n=7, rocks=(0, 0), lv=(3, 3), boss=False)
+        if sid == 16:
+            return dict(diff=1, n=7, rocks=(1, 1), lv=(3, 3), boss=False)
+        if sid <= 18:
+            return dict(diff=1, n=7, rocks=(2, 2), lv=(3, 3), boss=False)
+        return dict(diff=1, n=7, rocks=(2, 3), lv=(3, 3), boss=boss)
     if sid <= 30:
-        n = 7 if sid <= 25 else 8
-        if boss: n = 8
-        return dict(diff=2, n=n, rocks=(2, 4), lv=(3, 4), boss=boss)
+        # 어려움: 7×7 (Lv3→Lv4) → 8×8 (Lv4)
+        if sid <= 22:
+            return dict(diff=2, n=7, rocks=(2, 3), lv=(3, 3), boss=False)
+        if sid <= 25:
+            return dict(diff=2, n=7, rocks=(3, 4), lv=(4, 4), boss=False)
+        return dict(diff=2, n=8, rocks=(3, 4), lv=(4, 4), boss=boss)
     if sid <= 40:
-        n = 8 if sid <= 36 else 9
-        if boss: n = 9
-        return dict(diff=3, n=n, rocks=(3, 5), lv=(4, 5), boss=boss)
-    n = 9 if sid <= 47 else 10
-    if boss: n = 10
-    return dict(diff=4, n=n, rocks=(3, 6), lv=(4, 5), boss=boss)
+        # 전문가: 8×8 (Lv4→Lv5) → 9×9 (Lv4→Lv5)
+        if sid <= 32:
+            return dict(diff=3, n=8, rocks=(3, 4), lv=(4, 4), boss=False)
+        if sid <= 35:
+            return dict(diff=3, n=8, rocks=(4, 5), lv=(5, 5), boss=False)
+        if sid <= 37:
+            return dict(diff=3, n=9, rocks=(4, 5), lv=(4, 4), boss=False)
+        return dict(diff=3, n=9, rocks=(4, 5), lv=(5, 5), boss=boss)
+    # 마스터: 9×9 (Lv5) → 10×10 (Lv5)
+    if sid <= 46:
+        return dict(diff=4, n=9, rocks=(4, 6), lv=(5, 5), boss=False)
+    return dict(diff=4, n=10, rocks=(5, 6), lv=(5, 5), boss=boss)
 
 
 # ---------------------------------------------------------------------------
@@ -506,16 +527,35 @@ def make_stage(sid, rnd):
         'rocks': [[r, c] for r, c in sorted(rocks)],
         'sol': sol,
         'level': lv,
+        '_cnt': cnt,
     }
 
 
 def main():
     rnd = random.Random(20261219)
-    stages = []
+    raw = []
     for sid in range(1, 51):
         st = make_stage(sid, rnd)
-        stages.append(st)
-        print(f"{sid:2d} n={st['n']} rocks={len(st['rocks'])} level={st['level']}", file=sys.stderr)
+        raw.append(st)
+        print(f"gen {sid:2d}/50 n={st['n']} rocks={len(st['rocks'])} lv={st['level']} cnt={st['_cnt']}", file=sys.stderr, flush=True)
+    # 같은 (난이도, 크기, 바위 여부, 추리 단계) 구간 안에서도 복잡한 순으로 정렬해 난이도가 매끄럽게 올라가게
+    stages = []
+    i = 0
+    while i < len(raw):
+        key = lambda s: (s['diff'], s['n'], len(s['rocks']) > 0, s['level'])
+        j = i + 1
+        while j < len(raw) and key(raw[j]) == key(raw[i]):
+            j += 1
+        chunk = raw[i:j]
+        chunk.sort(key=lambda s: (len(s['rocks']), s['_cnt']))
+        for k, s in enumerate(chunk):
+            sid = i + k + 1
+            s['id'] = sid
+            s['boss'] = (sid % 10 == 0)
+            cnt = s.pop('_cnt')
+            stages.append(s)
+            print(f"{sid:2d} diff={s['diff']} n={s['n']} rocks={len(s['rocks'])} level={s['level']} cnt={cnt}{' BOSS' if s['boss'] else ''}", file=sys.stderr)
+        i = j
     here = os.path.dirname(os.path.abspath(__file__))
     out = os.path.join(here, '..', 'mushroom-stages.js')
     with open(out, 'w', encoding='utf-8') as f:
