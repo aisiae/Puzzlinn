@@ -48,14 +48,21 @@
     { bg: '#8b9659', name: '올리브' }
   ];
 
-  // 난이도별 숲 챕터 이름 (스테이지 목록에 표시)
+  // 난이도별 숲 챕터 이름 (스테이지 목록에 표시) · 판 크기는 섞여 나오므로 범위는 데이터에서 계산
   const CHAPTER_NAMES = [
-    '햇살 숲 입구 · 5×5~6×6',
-    '이끼 오솔길 · 6×6~7×7 · 바위 등장',
-    '고목의 그늘 · 7×7~8×8',
-    '안개 낀 계곡 · 8×8~9×9',
-    '전설의 버섯 숲 · 9×9~10×10'
+    '햇살 숲 입구',
+    '이끼 오솔길 · 바위 등장',
+    '고목의 그늘',
+    '안개 낀 계곡',
+    '전설의 버섯 숲'
   ];
+  function chapterSub(d) {
+    const ns = STAGES.filter(s => s.diff === d).map(s => s.n);
+    if (!ns.length) return CHAPTER_NAMES[d] || '';
+    const lo = Math.min(...ns), hi = Math.max(...ns);
+    const [name, ...rest] = (CHAPTER_NAMES[d] || '').split(' · ');
+    return [name, lo === hi ? `${lo}×${lo}` : `${lo}×${lo}~${hi}×${hi}`, ...rest].filter(Boolean).join(' · ');
+  }
 
   // 버섯 도감 카드 (10판마다 1장)
   const CARDS = [
@@ -383,7 +390,7 @@
       const done = list.filter(([s]) => (record(s.id) || {}).cleared).length;
       html +=
         `<div class="mf-level-section"><div class="section-header"><span class="section-title">` +
-        `<span class="diff-badge diff-${d}">${label}</span><span class="mf-chapter-sub">${CHAPTER_NAMES[d] || ''}</span></span><span class="section-sub">${done} / ${list.length}</span></div>` +
+        `<span class="diff-badge diff-${d}">${label}</span><span class="mf-chapter-sub">${chapterSub(d)}</span></span><span class="section-sub">${done} / ${list.length}</span></div>` +
         `<div class="mf-level-grid">`;
       list.forEach(([s, i]) => {
         const r = record(s.id);
