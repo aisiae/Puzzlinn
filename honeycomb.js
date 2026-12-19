@@ -29,7 +29,8 @@
   const Auth = window.PuzzlinnAuth || null;
 
   // 타일 색 (번호 순서대로 스테이지에 등장). 어두운 바탕에서 서로 잘 구분되게 고른 9가지
-  const COLORS = ['#f2545b', '#f7c548', '#3fbf6a', '#4f8ff7', '#a46cf0', '#2ec4c4', '#ff8a3d', '#ff7eb6', '#e9e6f2'];
+  // 선명하고 맑은 색 (빨강, 노랑, 초록, 파랑, 보라, 하늘, 주황, 분홍, 흰색)
+  const COLORS = ['#ff3d4f', '#ffd21f', '#33d65a', '#2f6dff', '#b147ff', '#1fd3f2', '#ff8a1f', '#ff5cb8', '#f4f4f6'];
 
   const $ = id => document.getElementById(id);
 
@@ -572,8 +573,9 @@
     return `rgb(${r | 0},${g | 0},${b | 0})`;
   }
   const FACE = COLORS.map(c => c);
-  const SIDE = COLORS.map(c => shade(c, -0.42));
-  const HIGH = COLORS.map(c => shade(c, 0.28));
+  const SIDE = COLORS.map(c => shade(c, -0.3)); // 타일 옆면
+  const RIM = COLORS.map(c => shade(c, 0.35)); // 타일 가장자리의 밝은 띠
+  const HIGH = COLORS.map(c => shade(c, 0.55)); // 윗면 광택
 
   /* 육각형 경로. 꼭짓점을 둥글게 깎아 부드러운 모양으로 그려요 (round = 반지름 대비 둥근 정도) */
   function hexPath(c, x, y, r, sq, round) {
@@ -601,8 +603,8 @@
   }
 
   function layerStep(r, n) {
-    const lh = r * 0.17;
-    const maxRise = r * 1.25;
+    const lh = r * 0.1;
+    const maxRise = r * 1.3;
     return n * lh > maxRise ? maxRise / n : lh;
   }
 
@@ -613,12 +615,16 @@
     const n = s.length;
     const lh = layerStep(r, n);
     const ri = r * 0.9;
-    const thick = Math.max(2, r * 0.13);
+    // 얇은 타일: 옆면 두께를 층 간격에 맞춰 얇게, 각 타일 윗가장자리에 밝은 띠를 둬서 겹겹이 쌓인 느낌
+    const thick = Math.max(1.6, Math.min(r * 0.09, lh * 0.95));
     for (let i = 0; i < n; i++) {
       const col = s[i];
       const yy = y - i * lh;
       hexPath(c, x, yy + thick, ri, SQUASH);
       c.fillStyle = SIDE[col];
+      c.fill();
+      hexPath(c, x, yy + thick * 0.35, ri, SQUASH);
+      c.fillStyle = RIM[col];
       c.fill();
       hexPath(c, x, yy, ri, SQUASH);
       c.fillStyle = FACE[col];
@@ -626,12 +632,24 @@
     }
     const topY = y - (n - 1) * lh;
     const tc = s[n - 1];
-    // 윗면: 안쪽 밝은 육각 + 장수
-    hexPath(c, x, topY, ri * 0.66, SQUASH);
-    c.fillStyle = HIGH[tc];
-    c.globalAlpha = 0.55;
+    // 윗면 광택: 위쪽은 밝고 아래로 갈수록 본래 색이 되는 매끈한 그라데이션
+    const g = c.createLinearGradient(x - ri * 0.5, topY - ri * SQUASH, x + ri * 0.3, topY + ri * SQUASH);
+    g.addColorStop(0, HIGH[tc]);
+    g.addColorStop(0.45, FACE[tc]);
+    g.addColorStop(1, shade(COLORS[tc], -0.08));
+    hexPath(c, x, topY, ri, SQUASH);
+    c.fillStyle = g;
     c.fill();
-    c.globalAlpha = 1;
+    // 반사광 한 줄
+    c.save();
+    hexPath(c, x, topY, ri * 0.82, SQUASH);
+    c.clip();
+    c.globalAlpha = 0.22;
+    c.fillStyle = '#fff';
+    c.beginPath();
+    c.ellipse(x - ri * 0.25, topY - ri * SQUASH * 0.55, ri * 0.55, ri * SQUASH * 0.22, -0.35, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
     if (o.outline) {
       hexPath(c, x, topY, ri + 2, SQUASH);
       c.lineWidth = 3;
@@ -645,7 +663,7 @@
       c.textBaseline = 'middle';
       c.lineWidth = Math.max(1.5, r * 0.08);
       c.lineJoin = 'round';
-      c.strokeStyle = 'rgba(10,12,20,0.55)';
+      c.strokeStyle = 'rgba(10,12,20,0.4)';
       c.strokeText(String(run), x, topY + 1);
       c.fillStyle = tc === 8 || tc === 1 ? '#2a2418' : '#fff';
       c.fillText(String(run), x, topY + 1);
