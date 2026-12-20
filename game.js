@@ -12,7 +12,9 @@
   const Validator = window.StageValidator;
 
   const CELL = 16;
-  const MAX_MISTAKES = 5; // 실수 허용 횟수 (5번째 실수에서 실패)
+  // 실수 허용 횟수: 난이도마다 다름 (중간 5 · 어려움 6 · 매우 어려움 8 · 극한 10, 그 횟수째 실수에서 실패)
+  const MISTAKES_BY_DIFF = [5, 6, 8, 10];
+  let MAX_MISTAKES = MISTAKES_BY_DIFF[0];
   const MAX_ITEMS_PER_STAGE = 2;
   const UPCOMING_COUNT = 10;
   const STORAGE_KEY = 'arrow_escape_save_v3';
@@ -376,7 +378,20 @@
   const revealEl = document.getElementById('board-reveal');
   const hudRemaining = document.getElementById('hud-remaining');
   const hudMistakes = document.getElementById('hud-mistakes');
-  const hudPips = document.getElementById('hud-pips').querySelectorAll('.pip');
+  const hudPipsWrap = document.getElementById('hud-pips');
+  let hudPips = [];
+  function buildPips() {
+    hudPipsWrap.innerHTML = '';
+    for (let i = 0; i < MAX_MISTAKES; i++) {
+      const pip = document.createElement('span');
+      pip.className = 'pip';
+      hudPipsWrap.appendChild(pip);
+    }
+    hudPipsWrap.classList.toggle('many', MAX_MISTAKES > 6);
+    hudPips = Array.from(hudPipsWrap.children);
+    const failPill = document.getElementById('fail-pill');
+    if (failPill) failPill.textContent = `실수 ${MAX_MISTAKES}회`;
+  }
   const gameTitleEl = document.getElementById('game-stage-title');
   const gameDiffBadge = document.getElementById('game-diff-badge');
   const gameBossBadge = document.getElementById('game-boss-badge');
@@ -1114,6 +1129,8 @@
     }
     currentStageIndex = stageIndex;
     currentStage = Generator.getStageWithBoard(stageIndex);
+    MAX_MISTAKES = MISTAKES_BY_DIFF[currentStage.diff] || MISTAKES_BY_DIFF[0];
+    buildPips();
     startCurrentStage();
     showScreen('game');
   }
