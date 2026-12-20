@@ -607,6 +607,26 @@ main.wrap {
   font-size: 13px;
   padding: 18px 0;
 }
+.foot-in {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  justify-content: space-between;
+}
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.foot-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.foot-links a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
 
 /* ---------- 모달 / 토스트 ---------- */
 .modal {

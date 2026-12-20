@@ -1467,3 +1467,7 @@ body.mushroom-page {
 
   .mf-book-grid { grid-template-columns: repeat(3, 1fr); max-height: 60vh; }
 }
+
+.mushroom-page .ad-slot.site-links {
+  border-top-style: solid;
+}
