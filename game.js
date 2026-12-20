@@ -12,7 +12,9 @@
   const Validator = window.StageValidator;
 
   const CELL = 16;
-  const MAX_MISTAKES = 5; // 실수 허용 횟수 (5번째 실수에서 실패)
+  // 실수 허용 횟수: 난이도마다 다름 (중간 5 · 어려움 6 · 매우 어려움 8 · 극한 10, 그 횟수째 실수에서 실패)
+  const MISTAKES_BY_DIFF = [5, 6, 8, 10];
+  let MAX_MISTAKES = MISTAKES_BY_DIFF[0];
   const MAX_ITEMS_PER_STAGE = 2;
   const UPCOMING_COUNT = 10;
   const STORAGE_KEY = 'arrow_escape_save_v3';
@@ -376,7 +378,20 @@
   const revealEl = document.getElementById('board-reveal');
   const hudRemaining = document.getElementById('hud-remaining');
   const hudMistakes = document.getElementById('hud-mistakes');
-  const hudPips = document.getElementById('hud-pips').querySelectorAll('.pip');
+  const hudPipsWrap = document.getElementById('hud-pips');
+  let hudPips = [];
+  function buildPips() {
+    hudPipsWrap.innerHTML = '';
+    for (let i = 0; i < MAX_MISTAKES; i++) {
+      const pip = document.createElement('span');
+      pip.className = 'pip';
+      hudPipsWrap.appendChild(pip);
+    }
+    hudPipsWrap.classList.toggle('many', MAX_MISTAKES > 6);
+    hudPips = Array.from(hudPipsWrap.children);
+    const failPill = document.getElementById('fail-pill');
+    if (failPill) failPill.textContent = `실수 ${MAX_MISTAKES}회`;
+  }
   const gameTitleEl = document.getElementById('game-stage-title');
   const gameDiffBadge = document.getElementById('game-diff-badge');
   const gameBossBadge = document.getElementById('game-boss-badge');
@@ -907,6 +922,81 @@
   window.addEventListener('pointerup', endPointer, true);
   window.addEventListener('pointercancel', endPointer, true);
 
+  /* ---------- 판 탭 판정 ----------
+     휴대폰에서는 줄이 아주 가늘게 그려져서 선 위를 정확히 누르기 어려워요.
+     그래서 누른 곳의 칸에 줄이 있으면 그 줄, 없으면 손가락 크기(약 32px) 안에서
+     가장 가까운 줄을 골라 눌러 줍니다. 줄 몸통 어디를 눌러도 됩니다. */
+  const TAP_RADIUS_PX = 16; // 화면 기준 손가락 반경
+  const TAP_MOVE_PX = 10; // 이만큼 넘게 움직이면 스크롤/끌기로 보고 무시
+  let tapStart = null;
+
+  function distToSegSq(px, py, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay;
+    const len = dx * dx + dy * dy;
+    let t = len ? ((px - ax) * dx + (py - ay) * dy) / len : 0;
+    t = Math.max(0, Math.min(1, t));
+    const cx = ax + t * dx - px, cy = ay + t * dy - py;
+    return cx * cx + cy * cy;
+  }
+
+  function snakeAtPoint(clientX, clientY) {
+    const ctm = svgEl.getScreenCTM();
+    if (!ctm) return null;
+    const pt = svgEl.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const p = pt.matrixTransform(ctm.inverse());
+
+    // 1) 누른 칸에 줄이 있으면 그 줄
+    const cx = Math.floor(p.x / CELL), cy = Math.floor(p.y / CELL);
+    const owner = occupied.get(cellKey(cx, cy));
+    if (owner !== undefined) {
+      const s = snakes[owner];
+      if (s && s.alive && !s.moving) return s;
+    }
+
+    // 2) 아니면 손가락 반경 안에서 가장 가까운 줄
+    const vvScale = (window.visualViewport && window.visualViewport.scale) || 1;
+    const unitsPerPx = 1 / (Math.hypot(ctm.a, ctm.b) || 1);
+    const radius = Math.max(CELL * 0.75, (TAP_RADIUS_PX / vvScale) * unitsPerPx);
+    let best = null;
+    let bestD = radius * radius;
+    for (let i = 0; i < snakes.length; i++) {
+      const s = snakes[i];
+      if (!s.alive || s.moving || !s.bodyPts) continue;
+      const pts = s.bodyPts;
+      for (let k = 1; k < pts.length; k++) {
+        const d = distToSegSq(p.x, p.y, pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]);
+        if (d < bestD) {
+          bestD = d;
+          best = s;
+        }
+      }
+    }
+    return best;
+  }
+
+  boardWrapEl.addEventListener('pointerdown', e => {
+    if (e.target.closest('.zoom-controls')) return;
+    if (!e.isPrimary) {
+      tapStart = null; // 두 손가락(확대)이면 탭 아님
+      return;
+    }
+    tapStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  });
+  boardWrapEl.addEventListener('pointercancel', () => {
+    tapStart = null;
+  });
+  boardWrapEl.addEventListener('pointerup', e => {
+    const start = tapStart;
+    tapStart = null;
+    if (!start || start.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > TAP_MOVE_PX) return;
+    if (e.pointerType !== 'touch' && panMovedDist > 6) return;
+    const s = snakeAtPoint(e.clientX, e.clientY);
+    if (s) onSnakeTap(s);
+  });
+
   // PC 마우스 휠 확대 (커서 위치 기준)
   boardWrapEl.addEventListener(
     'wheel',
@@ -1114,6 +1204,8 @@
     }
     currentStageIndex = stageIndex;
     currentStage = Generator.getStageWithBoard(stageIndex);
+    MAX_MISTAKES = MISTAKES_BY_DIFF[currentStage.diff] || MISTAKES_BY_DIFF[0];
+    buildPips();
     startCurrentStage();
     showScreen('game');
   }
@@ -1226,12 +1318,8 @@
       updateSnakeVisual(snakeObj, 0);
       cells.forEach(([x, y]) => occupied.set(cellKey(x, y), id));
 
-      // 확대 상태에서 드래그 팬과 탭을 구분하기 위해 pointerup(or 즉시 pointerdown when zoom=1) 사용
-      g.addEventListener('pointerup', e => {
-        if (panMovedDist > 6) return;
-        e.stopPropagation();
-        onSnakeTap(snakeObj);
-      });
+      // 줄 누르기는 판 전체에서 한 번에 판정해요 (아래 '판 탭 판정' 참고)
+      snakeObj.bodyPts = basePts;
 
       snakes.push(snakeObj);
     });

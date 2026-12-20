@@ -826,6 +826,23 @@ a.icon-btn {
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
+/* 실수 허용이 많은 판(매우 어려움·극한)은 동그라미를 5개씩 두 줄로 */
+.mistake-pips.many {
+  display: grid;
+  grid-template-columns: repeat(5, 8px);
+  gap: 3px 4px;
+}
+
+.mistake-pips.many .pip {
+  width: 8px;
+  height: 8px;
+  border-width: 1.5px;
+}
+
+.hud-box .hud-k {
+  white-space: nowrap;
+}
+
 .pip.hit {
   background: var(--danger);
   border-color: #ffb3ae;
