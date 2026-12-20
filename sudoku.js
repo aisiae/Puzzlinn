@@ -133,10 +133,12 @@
   function isUnlocked(idx) {
     if (needsLogin(idx)) return false;
     if (adminUnlockAll()) return true;
+    // 같은 난이도 안에서 바로 앞 판을 깨면 열림 (매주 추가된 판은 파일 끝에 붙지만 자기 난이도 줄의 다음 판으로 이어져요)
     const s = STAGES[idx];
-    const prev = STAGES[idx - 1];
-    if (!prev || prev.diff !== s.diff) return true;
-    const r = record(prev.id);
+    let j = idx - 1;
+    while (j >= 0 && STAGES[j].diff !== s.diff) j--;
+    if (j < 0) return true;
+    const r = record(STAGES[j].id);
     return !!(r && r.cleared);
   }
 
@@ -747,6 +749,12 @@
   }
 
   function nextStageIdx() {
+    // 같은 난이도의 다음 판을 먼저, 없으면 뒤쪽의 아직 못 깬 판
+    const d = STAGES[stageIdx] ? STAGES[stageIdx].diff : -1;
+    for (let i = stageIdx + 1; i < STAGES.length; i++) {
+      const r = record(STAGES[i].id);
+      if (STAGES[i].diff === d && !(r && r.cleared)) return i;
+    }
     for (let i = stageIdx + 1; i < STAGES.length; i++) {
       const r = record(STAGES[i].id);
       if (!(r && r.cleared)) return i;

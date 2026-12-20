@@ -4,6 +4,7 @@
                                                    tools/honeycomb-tuning.json 에 씁니다.
                                                    그다음 python tools/gen_honeycomb.py 를 다시 돌리면
                                                    목표 장수가 난이도별 성공률에 맞게 조정돼요.
+         node tools/sim_honeycomb.js 60 --tune --from=51 → 51판부터만 재서 기존 기록에 합쳐요 (매주 추가용)
    아이템은 쓰지 않아요. 사람은 아이템도 쓰고 더 멀리 내다보니 실제로는 이것보다 쉬워요. */
 const path = require('path');
 const fs = require('fs');
@@ -15,6 +16,8 @@ new Function('window', src)(window);
 const STAGES = window.HONEYCOMB_STAGES;
 const TRIES = Number(process.argv[2]) || 20;
 const TUNE = process.argv.includes('--tune');
+const FROM_ARG = process.argv.find(a => a.startsWith('--from='));
+const FROM = FROM_ARG ? Number(FROM_ARG.slice(7)) : 1;
 const ENDURANCE = TUNE || process.argv.includes('--endurance'); // 목표 없이 막힐 때까지 몇 장 터뜨리는지
 
 function clone(st) {
@@ -76,8 +79,9 @@ function play(stage, seed) {
 }
 
 const rows = [];
-const tuning = {};
-STAGES.forEach(stage => {
+const TUNING_PATH = path.join(__dirname, 'honeycomb-tuning.json');
+const tuning = FROM > 1 && fs.existsSync(TUNING_PATH) ? JSON.parse(fs.readFileSync(TUNING_PATH, 'utf8')) : {};
+STAGES.filter(stage => stage.id >= FROM).forEach(stage => {
   let wins = 0;
   let sumMoves = 0;
   let sumCleared = 0;
@@ -100,6 +104,6 @@ STAGES.forEach(stage => {
 });
 console.log(rows.join('\n'));
 if (TUNE) {
-  fs.writeFileSync(path.join(__dirname, 'honeycomb-tuning.json'), JSON.stringify(tuning));
+  fs.writeFileSync(TUNING_PATH, JSON.stringify(tuning));
   console.log('wrote tools/honeycomb-tuning.json');
 }

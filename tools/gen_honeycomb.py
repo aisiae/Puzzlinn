@@ -4,8 +4,13 @@
 뒤로 갈수록 색 수가 늘고, 판이 좁아지거나 구멍·미리 놓인 더미가 생기고, 목표 장수가 커져요.
 실행: python tools/gen_honeycomb.py  (같은 결과가 나오도록 시드를 고정했어요)
 난이도 점검: node tools/sim_honeycomb.js  (자동 플레이로 스테이지마다 깰 확률을 봅니다)
+
+매주 추가: python tools/gen_honeycomb.py --append 10
+  honeycomb-stages.js 뒤에 마스터 난이도 새 판 10개를 이어 붙이고 (10번째는 보스),
+  자동 플레이어로 재서 목표 장수를 맞춰요. 기존 판은 한 글자도 바꾸지 않아요.
+검사: python tools/gen_honeycomb.py --check  (번호·모양·색·미리 놓인 더미가 올바른지)
 """
-import json, random, os
+import json, random, os, re, subprocess, sys
 
 DIFFS = ['쉬움', '보통', '어려움', '전문가', '마스터']
 
@@ -362,5 +367,110 @@ def main():
     print('wrote', len(stages), 'stages')
 
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+STAGES_JS = os.path.join(HERE, '..', 'honeycomb-stages.js')
+# 매주 추가 판에 쓰는 모양 (작은 19칸짜리는 빼고 섞어 씀). 보스는 큰 hex3 계열.
+WEEKLY_SHAPES = ['hex2+', 'hex2b', 'twin', 'clover', 'butterfly', 'heart', 'arch', 'crown', 'star6',
+                 'windmill', 'bridge', 'frame', 'rect5x5', 'rect6x5', 'rect5x6', 'diamond', 'flower',
+                 'hex3-core', 'hex3-ring', 'hex3-tri', 'hex3-y']
+WEEKLY_BOSS = ['hex3', 'hex3-core', 'hex3-tri']
+
+
+def read_stages():
+    src = open(STAGES_JS, encoding='utf-8').read()
+    stages = [json.loads(line.strip().rstrip(','))
+              for line in src.splitlines() if line.strip().startswith('{"id":')]
+    return src, stages
+
+
+def check_stage(st):
+    if st['shape'] not in SHAPES or [list(c) for c in SHAPES[st['shape']]] != st['cells']:
+        return 'cells do not match shape'
+    if not (0 <= st['diff'] < len(DIFFS)):
+        return 'bad diff'
+    if st['boss'] != (st['id'] % 10 == 0):
+        return 'boss flag'
+    if not (3 <= st['minSize'] <= st['maxSize']) or abs(sum(st['mix']) - 1) > 1e-6:
+        return 'bad tray settings'
+    if st['target'] < 30:
+        return 'target too small'
+    for i, stack in st['pre']:
+        if not (0 <= i < len(st['cells'])) or not stack or any(not (0 <= c < st['colors']) for c in stack):
+            return 'bad pre stack'
+    return None
+
+
+def check_all():
+    _, stages = read_stages()
+    bad = 0
+    if [s['id'] for s in stages] != list(range(1, len(stages) + 1)):
+        print('ids are not 1..N in order'); bad += 1
+    for st in stages:
+        err = check_stage(st)
+        if err:
+            print('stage', st['id'], err); bad += 1
+    print('honeycomb: %d stages, %s' % (len(stages), 'OK' if not bad else '%d problems' % bad))
+    return bad == 0
+
+
+def weekly_row(sid):
+    """51판부터: 마스터 난이도. (판, 색 수, 설계 목표, 최소·최대 더미, 겹 확률, 맞춤 확률, 미리 놓을 더미 수)"""
+    rng = random.Random(20261219 * 1000 + sid)
+    if sid % 10 == 0:
+        return (rng.choice(WEEKLY_BOSS), 9, 250, 3, 8, (0.25, 0.50, 0.25), 0.0, 9)
+    week_rng = random.Random(8800 + (sid - 1) // 10)
+    pool = WEEKLY_SHAPES[:]
+    week_rng.shuffle(pool)
+    shape = pool[(sid - 1) % 10]
+    cells = len(SHAPES[shape])
+    target = (140 + (cells - 24) * 3) // 10 * 10 + rng.randrange(0, 4) * 10
+    return (shape, 9, target, 3, 8, (0.25, 0.50, 0.25), round(rng.uniform(0.0, 0.05), 2), rng.randint(5, 7))
+
+
+def append(count):
+    src, stages = read_stages()
+    start = len(stages) + 1
+    new = []
+    for sid in range(start, start + count):
+        shape, colors, target, mn, mx, mix, bias, pre = weekly_row(sid)
+        rng = random.Random(20261219 * 1000 + sid + 500)
+        cells = SHAPES[shape]
+        new.append({
+            'id': sid, 'diff': len(DIFFS) - 1, 'boss': sid % 10 == 0, 'shape': shape,
+            'cells': [list(c) for c in cells], 'colors': colors, 'target': target,
+            'minSize': mn, 'maxSize': mx, 'mix': list(mix), 'bias': bias,
+            'pre': pre_stacks(rng, cells, pre, colors), 'seed': rng.randrange(1, 2**31),
+        })
+    head = src.rstrip()
+    assert head.endswith('];'), 'unexpected end of honeycomb-stages.js'
+    head = head[:-2].rstrip()
+    if not head.endswith(','):
+        head += ','
+
+    def write(items):
+        body = head + '\n' + ''.join('  ' + json.dumps(s, ensure_ascii=False, separators=(',', ':')) + ',\n' for s in items) + '];\n'
+        body = re.sub(r'tools/gen_honeycomb.py 로 만든 \d+개 스테이지', 'tools/gen_honeycomb.py 로 만든 %d개 스테이지' % (len(stages) + len(items)), body, count=1)
+        open(STAGES_JS, 'w', encoding='utf-8').write(body)
+
+    # 1) 설계 목표로 써 두고  2) 자동 플레이어로 재서  3) 마스터 성공률에 맞게 목표를 깎아 다시 써요
+    write(new)
+    subprocess.run(['node', os.path.join(HERE, 'sim_honeycomb.js'), '60', '--tune', '--from=%d' % start], check=True,
+                   stdout=subprocess.DEVNULL)
+    tuning = load_tuning()
+    for st in new:
+        st['target'] = tuned_target(st['target'], st['diff'], tuning.get(str(st['id'])))
+        err = check_stage(st)
+        if err:
+            raise SystemExit('stage %d failed check: %s' % (st['id'], err))
+        print(f"honeycomb {st['id']} {st['shape']} target={st['target']}{' BOSS' if st['boss'] else ''}", file=sys.stderr)
+    write(new)
+    print('honeycomb: appended %d (now %d)' % (len(new), len(stages) + len(new)))
+
+
 if __name__ == '__main__':
-    main()
+    if '--check' in sys.argv:
+        sys.exit(0 if check_all() else 1)
+    elif '--append' in sys.argv:
+        append(int(sys.argv[sys.argv.index('--append') + 1]))
+    else:
+        main()
