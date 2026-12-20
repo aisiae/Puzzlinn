@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin-stats.html
+Disallow: /mockup.html
+Disallow: /prototype.html
+
+Sitemap: https://www.puzzlinn.com/sitemap.xml
