@@ -25,13 +25,13 @@
 3. 애드센스가 주는 **사이트 연결 코드**를 받아요. 아래처럼 생겼어요.
 
    ```html
-   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234567890123456"
+   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2199437791118691"
         crossorigin="anonymous"></script>
    ```
 
-   `ca-pub-` 뒤 숫자(게시자 ID)를 Claude에게 알려 주면 다음을 한 번에 넣어 드려요.
+   ✅ 적용 완료 (게시자 ID `ca-pub-2199437791118691`). 아래 두 가지가 들어가 있어요.
    - 모든 공개 페이지(`index.html`, 게임 4개, 소개·약관·방침)의 `<head>` 안에 위 코드
-   - 루트에 `ads.txt` : `google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0`
+   - 루트에 `ads.txt` : `google.com, pub-2199437791118691, DIRECT, f08c47fec0942fa0`
 4. 배포가 끝나면 애드센스 화면에서 **확인** → **검토 요청**. 보통 며칠, 길면 2~4주 걸려요.
 5. 승인 후 광고 단위를 만들어 게임 화면 하단 자리(`.ad-slot`)에 배너를 넣어요.
 
