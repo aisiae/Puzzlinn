@@ -8,8 +8,11 @@
 판 크기는 난이도와 따로 섞여 나와요 (5×5 ~ 10×10). 뒤로 갈수록 바위가 늘고 더 어려운 추리 단계가 필요해요.
 
 실행: python tools/gen_mushroom.py  (같은 결과가 나오도록 시드를 고정했어요)
+      python tools/gen_mushroom.py --append 10  → mushroom-stages.js 뒤에 새 판 10개를 이어 붙여요 (매주 추가용)
+                                                 기존 판은 한 글자도 바꾸지 않아요. 51판부터는 마스터 난이도.
+      python tools/gen_mushroom.py --check      → 모든 판이 해답 하나뿐이고 정답과 맞는지 검사
 """
-import json, os, random, sys
+import json, os, random, re, sys
 
 DIFFS = ['쉬움', '보통', '어려움', '전문가', '마스터']
 
@@ -23,6 +26,29 @@ SIZES = [
     8, 6, 10, 7, 9, 6, 8, 10, 7, 9,   # 전문가
     9, 7, 10, 8, 6, 10, 9, 7, 8, 10,  # 마스터
 ]
+# 51판부터 (매주 10판씩 추가): 마스터 난이도. 10판마다 크기를 섞고 10번째(보스)는 10×10.
+WEEKLY_SIZES = [6, 7, 7, 8, 8, 9, 9, 10, 8]
+
+
+def size_for(sid):
+    if sid <= len(SIZES):
+        return SIZES[sid - 1]
+    week = (sid - len(SIZES) - 1) // 10
+    k = (sid - len(SIZES) - 1) % 10
+    if k == 9:
+        return 10
+    order = WEEKLY_SIZES[:]
+    random.Random(7700 + week).shuffle(order)
+    # 큰 판이 셋 이상 이어지지 않게 가볍게 정리
+    for i in range(2, len(order)):
+        if min(order[i - 2:i + 1]) >= 9:
+            for j in range(i + 1, len(order)):
+                if order[j] <= 7:
+                    order[i], order[j] = order[j], order[i]
+                    break
+    return order[k]
+
+
 # 작은 판에서 만들 수 있는 가장 어려운 추리 단계와 바위 수
 LV_CAP = {5: 3, 6: 4}
 
@@ -36,9 +62,9 @@ def plan(sid):
     if not USE_ROCKS:
         p['rocks'] = (0, 0)
         # 바위 없이 9×9 이상 판에서 5단계 판은 드물어서 4~5단계로 받아요 (보스·짝수 판은 5단계 우선)
-        if SIZES[sid - 1] >= 9 and p['lv'][0] == 5:
+        if size_for(sid) >= 9 and p['lv'][0] == 5:
             p['lv'] = (4, 5)
-    n = SIZES[sid - 1]
+    n = size_for(sid)
     lv_hi = min(p['lv'][1], LV_CAP.get(n, 5))
     rk_hi = min(p['rocks'][1], n - 3)
     p.update(n=n, lv=(min(p['lv'][0], lv_hi), lv_hi), rocks=(min(p['rocks'][0], rk_hi), rk_hi))
@@ -88,6 +114,9 @@ def base_plan(sid):
         if sid <= 37:
             return dict(diff=3, n=9, rocks=(4, 5), lv=(4, 4), boss=False)
         return dict(diff=3, n=9, rocks=(4, 5), lv=(5, 5), boss=boss)
+    if sid > 50:
+        # 매주 추가 판: 마스터 (크기는 size_for가 정해요)
+        return dict(diff=4, n=9, rocks=(4, 6), lv=(5, 5), boss=boss)
     # 마스터: 9×9 (Lv5) → 10×10 (Lv5)
     if sid <= 46:
         return dict(diff=4, n=9, rocks=(4, 6), lv=(5, 5), boss=False)
@@ -642,5 +671,80 @@ def main():
         f.write('\n];\n')
 
 
+STAGES_JS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mushroom-stages.js')
+
+
+def read_stages():
+    src = open(STAGES_JS, encoding='utf-8').read()
+    stages = [json.loads(line.strip().rstrip(','))
+              for line in src.splitlines() if line.strip().startswith('{"id":')]
+    return src, stages
+
+
+def check_stage(st):
+    n = st['n']
+    reg = [[ord(ch) - 65 for ch in row] for row in st['regions']]
+    rocks = {(r, c): k for r, c, k in st['rocks']}
+    if len(st['regions']) != n or any(len(row) != n for row in st['regions']):
+        return 'bad size'
+    if sorted({g for row in reg for g in row}) != list(range(n)):
+        return 'region count'
+    sols = solve(n, reg, rocks, 2)
+    if len(sols) != 1:
+        return 'not unique (%d)' % len(sols)
+    if list(sols[0]) != list(st['sol']):
+        return 'solution mismatch'
+    lv, _ = rate(n, reg, rocks)
+    if lv == 99:
+        return 'not solvable by logic steps'
+    return None
+
+
+def check_all():
+    _, stages = read_stages()
+    bad = 0
+    if [s['id'] for s in stages] != list(range(1, len(stages) + 1)):
+        print('ids are not 1..N in order'); bad += 1
+    for st in stages:
+        err = check_stage(st)
+        if err:
+            print('stage', st['id'], err); bad += 1
+    print('mushroom: %d stages, %s' % (len(stages), 'OK' if not bad else '%d problems' % bad))
+    return bad == 0
+
+
+def append(count):
+    src, stages = read_stages()
+    start = len(stages) + 1
+    seen = {tuple(s['regions']) for s in stages}
+    new = []
+    for sid in range(start, start + count):
+        rnd = random.Random(20261219 * 1000 + sid)  # 번호마다 시드가 정해져 있어 다시 돌려도 같은 판
+        while True:
+            st = make_stage(sid, rnd)
+            if tuple(st['regions']) not in seen:
+                break
+        st.pop('_cnt', None)
+        err = check_stage(st)
+        if err:
+            raise SystemExit('stage %d failed check: %s' % (sid, err))
+        seen.add(tuple(st['regions']))
+        new.append(st)
+        print(f"mushroom {sid} diff={st['diff']} n={st['n']} level={st['level']}{' BOSS' if st['boss'] else ''}", file=sys.stderr, flush=True)
+    body = src.rstrip()
+    assert body.endswith('];'), 'unexpected end of mushroom-stages.js'
+    body = body[:-2].rstrip()
+    body += ',\n' + ',\n'.join('  ' + json.dumps(s, ensure_ascii=False, separators=(',', ':')) for s in new) + '\n];\n'
+    total = len(stages) + len(new)
+    body = re.sub(r'tools/gen_mushroom.py 로 만든 \d+개 스테이지', 'tools/gen_mushroom.py 로 만든 %d개 스테이지' % total, body, count=1)
+    open(STAGES_JS, 'w', encoding='utf-8').write(body)
+    print('mushroom: appended %d (now %d)' % (len(new), total))
+
+
 if __name__ == '__main__':
-    main()
+    if '--check' in sys.argv:
+        sys.exit(0 if check_all() else 1)
+    elif '--append' in sys.argv:
+        append(int(sys.argv[sys.argv.index('--append') + 1]))
+    else:
+        main()

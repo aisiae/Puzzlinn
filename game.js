@@ -1579,7 +1579,7 @@
             : '갤러리에 컬러 액자가 걸렸어요';
       } else {
         btnClearNext.style.display = 'none';
-        document.getElementById('clear-desc').textContent = '50개 모든 그림을 완성했어요! 대단해요!';
+        document.getElementById('clear-desc').textContent = `${STAGES.length}개 모든 그림을 완성했어요! 대단해요!`;
       }
 
       modalClear.classList.add('open');

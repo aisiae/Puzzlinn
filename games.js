@@ -9,7 +9,7 @@
      url         게임 페이지 주소
      color       대표 색 (타일 바탕), color2 = 배너 그라데이션 끝 색
      category    필터 칩에 쓰는 분류
-     stages      전체 스테이지 수
+     stages      전체 스테이지 수 (매주 추가 루틴의 tools/weekly_stages.py 가 자동으로 맞춰요)
      freeStages  로그인 없이 할 수 있는 스테이지 수
      storageKey  게임이 브라우저에 진행을 저장하는 localStorage 키
                  (저장 데이터는 { stages: { 스테이지id: { cleared: true } } } 모양)
@@ -79,7 +79,7 @@ window.PUZZLINN_GAMES = [
   {
     id: 'sudoku',
     name: '스도쿠',
-    desc: '가로·세로·3×3 칸에 1부터 9까지 한 번씩, 쉬움부터 전문가까지 60판',
+    desc: '가로·세로·3×3 칸에 1부터 9까지 한 번씩, 쉬움부터 전문가까지 매주 새 퍼즐',
     url: 'sudoku.html',
     color: '#5b9bff',
     color2: '#1d3566',
