@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 관리자(나) 확인: 구글 로그인 이메일이 아래와 같고, 확인된 이메일일 때만
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['jjunge1013@gmail.com'];
+    }
+
+    // 각 회원은 자기 정보와 자기 게임 기록만 읽고 쓸 수 있어요
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      match /games/{gameId} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // 방문 통계: 누구나 숫자를 '1씩 더하기'만 할 수 있고, 읽기는 관리자만
+    match /stats_daily/{day} {
+      allow read: if isAdmin();
+      allow create, update: if day.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && request.resource.data.keys().hasOnly(['pv', 'uv', 'nv', 'mv', 'p', 'd', 'r', 'h'])
+        && request.resource.data.pv == (resource == null ? 0 : resource.data.get('pv', 0)) + 1;
+      allow delete: if false;
+    }
+  }
+}

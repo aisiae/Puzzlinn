@@ -142,7 +142,7 @@
       `<button type="button" id="btn-avatar" class="avatar" aria-label="내 계정" aria-expanded="${menuOpen}">${face}</button>` +
       (menuOpen
         ? `<div class="menu" role="menu"><strong>${esc(name)}</strong><span class="muted">${esc(u.email)}</span>` +
-          (authState.isAdmin ? '<a class="btn btn-ghost btn-sm" href="admin.html">관리자 모드 (모바일 화면 보기)</a>' : '') +
+          (authState.isAdmin ? '<a class="btn btn-ghost btn-sm" href="admin-stats.html">관리자 모드 (방문 통계)</a>' : '') +
           '<button type="button" id="btn-logout" class="btn btn-ghost btn-sm">로그아웃</button></div>'
         : '');
   }

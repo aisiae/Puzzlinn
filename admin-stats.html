@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Puzzlinn 관리자 · 방문 통계</title>
+  <style>
+    :root {
+      --bg: #0b0c11;
+      --panel: #161925;
+      --card: #1e2130;
+      --line: #2c3045;
+      --border: #454b68;
+      --text: #eceaf4;
+      --muted: #9a9db2;
+      --blue: #5b9bff;
+      --gold: #e6ae33;
+      --berry: #ec5560;
+      --good: #3fbf6f;
+      /* 차트 색 (어두운 바탕용 파랑 한 가지 + 오늘 강조) */
+      --bar: #338ced;
+      --bar-hover: #6aabf1;
+      --bar-soft: #1f3f66;
+      --grid: #262a3c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    header h1 { font-size: 16px; font-weight: 900; }
+    header h1 span { color: var(--gold); }
+    .tabs { display: flex; gap: 4px; background: var(--bg); border-radius: 12px; padding: 3px; }
+    .tabs a {
+      font-size: 13px; font-weight: 800; color: var(--muted); text-decoration: none;
+      padding: 6px 12px; border-radius: 9px;
+    }
+    .tabs a.on { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--border); }
+    .spacer { flex: 1; }
+    .who { font-size: 12px; color: var(--muted); }
+    button, a.btn, input[type="number"] {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button.on { background: var(--blue); border-color: #8bb8ff; color: #04142e; }
+    button:focus-visible, a:focus-visible, input:focus-visible, .col:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 20px 18px 60px; display: flex; flex-direction: column; gap: 18px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .toolbar .label { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 2px; }
+    .seg { display: inline-flex; gap: 4px; }
+    .updated { font-size: 12px; color: var(--muted); }
+
+    .notice {
+      font-size: 13px; line-height: 1.6;
+      color: #ffd98a; background: #2b2616;
+      border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px 14px;
+    }
+    .notice.demo { color: #bcd8ff; background: #152238; border-color: var(--blue); }
+    .notice code { background: rgba(255,255,255,.08); padding: 1px 5px; border-radius: 5px; }
+
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .tile { background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+    .tile .k { font-size: 12px; font-weight: 800; color: var(--muted); }
+    .tile .v { font-size: 28px; font-weight: 900; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+    .tile .v small { font-size: 14px; font-weight: 800; color: var(--muted); margin-left: 2px; }
+    .tile .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .up { color: var(--good); font-weight: 800; }
+    .down { color: var(--berry); font-weight: 800; }
+
+    .card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 18px; padding: 16px 18px 18px; }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; }
+    .card-head h2 { font-size: 15px; font-weight: 900; }
+    .card-head .sub { font-size: 12px; color: var(--muted); }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+    /* 세로 막대 차트 */
+    .vchart { position: relative; height: 220px; padding-left: 38px; }
+    .vchart.short { height: 160px; }
+    .vchart .gl { position: absolute; left: 38px; right: 0; border-top: 1px solid var(--grid); }
+    .vchart .gl span { position: absolute; right: calc(100% + 6px); top: -7px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .vchart .gl.base { border-top-color: var(--border); }
+    .vchart .cols { position: absolute; left: 38px; right: 0; top: 0; bottom: 0; display: flex; align-items: flex-end; gap: 2px; }
+    .vchart .col { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: default; min-width: 0; }
+    .vchart .bar { width: 100%; max-width: 26px; background: var(--bar); border-radius: 4px 4px 0 0; min-height: 0; transition: background .12s; }
+    .vchart .col.today .bar { background: var(--bar-hover); }
+    .vchart .col:hover .bar, .vchart .col.active .bar { background: #9dc8f7; }
+    .xlabels { display: flex; gap: 2px; margin-left: 38px; margin-top: 6px; }
+    .xlabels span { flex: 1; min-width: 0; text-align: center; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: visible; }
+
+    /* 가로 막대 목록 */
+    .hbars { display: flex; flex-direction: column; gap: 10px; }
+    .hrow { display: grid; grid-template-columns: 92px 1fr 92px; align-items: center; gap: 10px; font-size: 13px; }
+    .hrow .name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hrow .track { height: 14px; background: var(--bar-soft); border-radius: 4px; overflow: hidden; }
+    .hrow .fill { height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; }
+    .hrow .num { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .hrow .num b { color: var(--text); }
+    .empty { font-size: 13px; color: var(--muted); padding: 10px 0; }
+
+    /* 툴팁 */
+    #tip {
+      position: fixed; z-index: 20; pointer-events: none;
+      background: #0f1119; border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 7px 10px; font-size: 12px; line-height: 1.5; box-shadow: 0 6px 20px rgba(0,0,0,.5);
+      white-space: nowrap; display: none;
+    }
+    #tip b { font-size: 13px; }
+
+    /* 예상 수익 */
+    .rev-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .rev-controls label { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+    .rev-controls input[type="number"] { width: 110px; cursor: text; }
+    .rev-explain { font-size: 12.5px; line-height: 1.7; color: var(--muted); margin-top: 14px; }
+    .rev-explain b { color: var(--text); }
+
+    /* 표 */
+    details summary { cursor: pointer; font-size: 13px; font-weight: 800; color: var(--muted); }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 800; font-size: 12px; }
+
+    .gate {
+      margin: 60px auto; max-width: 400px; text-align: center;
+      background: var(--card); border: 2px solid var(--border); border-radius: 22px; padding: 26px 22px;
+    }
+    .gate h2 { font-size: 20px; margin-bottom: 8px; }
+    .gate p { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 16px; }
+    .gate .btn, .gate button { display: inline-block; margin: 4px; }
+
+    @media (max-width: 560px) {
+      main { padding: 14px 12px 50px; }
+      .tile .v { font-size: 24px; }
+      .hrow { grid-template-columns: 74px 1fr 78px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Puzzlinn <span>관리자 모드</span></h1>
+    <nav class="tabs" aria-label="관리자 메뉴">
+      <a href="admin-stats.html" class="on" aria-current="page">방문 통계</a>
+      <a href="admin.html">모바일 미리보기</a>
+    </nav>
+    <span class="spacer"></span>
+    <span id="who" class="who"></span>
+    <a class="btn" href="index.html">게임으로</a>
+  </header>
+
+  <main id="app"></main>
+  <div id="tip" role="tooltip"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const PAGE_NAMES = {
+        hub: '메인 화면',
+        arrow: '화살표 빼기',
+        sudoku: '스도쿠',
+        honeycomb: '헥사',
+        mushroom: '버섯 숲',
+        other: '기타'
+      };
+      const DEVICE_NAMES = { mobile: '휴대폰', tablet: '태블릿', pc: 'PC' };
+      const REF_NAMES = { direct: '직접 방문', search: '검색 (구글·네이버 등)', social: 'SNS', other: '다른 사이트' };
+      // 애드센스 페이지 RPM (페이지뷰 1,000회당 수익, 원) — 한국 게임·캐주얼 사이트의 대략적인 범위
+      const RPM_PRESETS = [
+        { label: '보수적', value: 1000 },
+        { label: '보통', value: 2500 },
+        { label: '높게', value: 5000 }
+      ];
+      const PREF_KEY = 'puzzlinn_admin_stats';
+
+      const app = document.getElementById('app');
+      const whoEl = document.getElementById('who');
+      const tip = document.getElementById('tip');
+
+      let pref = { days: 30, metric: 'uv', rpm: 2500 };
+      try { pref = Object.assign(pref, JSON.parse(localStorage.getItem(PREF_KEY)) || {}); } catch (_) {}
+      function savePref() { try { localStorage.setItem(PREF_KEY, JSON.stringify(pref)); } catch (_) {} }
+
+      let rows = []; // [{ day, pv, uv, nv, mv, p:{}, d:{}, r:{}, h:{} }] 오래된 날 → 오늘
+      let demo = /[?&]demo=1/.test(location.search);
+      let loadError = '';
+      let lastLoaded = null;
+
+      /* ---------- 날짜 도우미 (한국 시간) ---------- */
+      function kstDay(date) {
+        const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
+        return f.format(date);
+      }
+      function dayList(n) {
+        const out = [];
+        const now = Date.now();
+        for (let i = n - 1; i >= 0; i--) out.push(kstDay(new Date(now - i * 86400000)));
+        return out;
+      }
+      function shortDay(d) {
+        const [, m, dd] = d.split('-');
+        return `${+m}/${+dd}`;
+      }
+      function weekday(d) {
+        return '일월화수목금토'[new Date(d + 'T12:00:00+09:00').getDay()];
+      }
+
+      /* ---------- 숫자 도우미 ---------- */
+      const fmt = n => Math.round(n).toLocaleString('ko-KR');
+      function won(n) {
+        if (n >= 100000000) return (n / 100000000).toFixed(1).replace(/\.0$/, '') + '억원';
+        if (n >= 1000000) return (Math.round(n / 1000) / 10).toLocaleString('ko-KR') + '만원';
+        return fmt(n) + '원';
+      }
+      function sumMap(list, key) {
+        const out = {};
+        list.forEach(r => Object.entries(r[key] || {}).forEach(([k, v]) => (out[k] = (out[k] || 0) + (+v || 0))));
+        return out;
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function niceMax(v) {
+        if (v <= 4) return 4;
+        const p = Math.pow(10, Math.floor(Math.log10(v)));
+        for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p;
+        return 10 * p;
+      }
+
+      /* ---------- 데이터 불러오기 ---------- */
+      function emptyRow(day) {
+        return { day, pv: 0, uv: 0, nv: 0, mv: 0, p: {}, d: {}, r: {}, h: {} };
+      }
+
+      async function loadReal() {
+        const days = dayList(90);
+        const db = firebase.firestore();
+        const snap = await db
+          .collection('stats_daily')
+          .where(firebase.firestore.FieldPath.documentId(), '>=', days[0])
+          .get();
+        const byDay = {};
+        snap.forEach(doc => (byDay[doc.id] = Object.assign(emptyRow(doc.id), doc.data())));
+        return days.map(d => byDay[d] || emptyRow(d));
+      }
+
+      // 예시 데이터: 아직 방문 기록이 쌓이기 전에 화면 모양을 확인하는 용도
+      function makeDemo() {
+        let seed = 7;
+        const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+        const hourShape = [3, 2, 1, 1, 1, 1, 2, 4, 6, 6, 6, 7, 9, 8, 7, 7, 7, 8, 10, 12, 14, 14, 11, 6];
+        return dayList(90).map((day, i) => {
+          const wk = new Date(day + 'T12:00:00+09:00').getDay();
+          const base = 40 + i * 2.2 + (wk === 0 || wk === 6 ? 35 : 0);
+          const uv = Math.round(base * (0.8 + rnd() * 0.4));
+          const pv = Math.round(uv * (2.6 + rnd() * 0.8));
+          const r = emptyRow(day);
+          r.uv = uv;
+          r.pv = pv;
+          r.nv = Math.round(uv * (0.35 + rnd() * 0.15));
+          r.mv = Math.round(uv * (0.18 + rnd() * 0.08));
+          r.d = { mobile: Math.round(uv * 0.68), pc: Math.round(uv * 0.26), tablet: uv - Math.round(uv * 0.68) - Math.round(uv * 0.26) };
+          r.r = { direct: Math.round(uv * 0.5), search: Math.round(uv * 0.32), social: Math.round(uv * 0.12) };
+          r.r.other = uv - r.r.direct - r.r.search - r.r.social;
+          const share = { hub: 0.36, arrow: 0.22, sudoku: 0.16, honeycomb: 0.14, mushroom: 0.12 };
+          Object.entries(share).forEach(([k, s]) => (r.p[k] = Math.round(pv * s * (0.85 + rnd() * 0.3))));
+          const hs = hourShape.reduce((a, b) => a + b, 0);
+          hourShape.forEach((w, h) => (r.h[String(h).padStart(2, '0')] = Math.round((pv * w) / hs)));
+          return r;
+        });
+      }
+
+      async function load() {
+        loadError = '';
+        if (demo) {
+          rows = makeDemo();
+        } else {
+          try {
+            rows = await loadReal();
+          } catch (err) {
+            console.error(err);
+            rows = dayList(90).map(emptyRow);
+            loadError = err && err.code === 'permission-denied' ? 'rules' : (err && err.message) || 'error';
+          }
+        }
+        lastLoaded = new Date();
+        render();
+      }
+
+      /* ---------- 그리기 ---------- */
+      function vchart(items, opts) {
+        // items: [{ label, value, tip, today }]
+        const max = niceMax(Math.max(1, ...items.map(i => i.value)));
+        const ticks = [0, 0.25, 0.5, 0.75, 1];
+        const every = Math.ceil(items.length / (opts.maxLabels || 10));
+        let html = `<div class="vchart${opts.short ? ' short' : ''}" role="img" aria-label="${esc(opts.aria)}">`;
+        ticks.forEach(t => {
+          html += `<div class="gl${t === 0 ? ' base' : ''}" style="bottom:${t * 100}%"><span>${fmt(max * t)}</span></div>`;
+        });
+        html += '<div class="cols">';
+        items.forEach((it, i) => {
+          const h = (it.value / max) * 100;
+          html += `<div class="col${it.today ? ' today' : ''}" tabindex="0" data-tip="${esc(it.tip)}" aria-label="${esc(it.tip.replace(/\|/g, ', '))}"><div class="bar" style="height:${h}%"></div></div>`;
+        });
+        html += '</div></div><div class="xlabels" aria-hidden="true">';
+        items.forEach((it, i) => {
+          const last = items.length - 1;
+          const show = opts.labelAll || i === last || (i % every === 0 && last - i >= Math.ceil(every / 2));
+          html += `<span>${show ? esc(it.label) : ''}</span>`;
+        });
+        html += '</div>';
+        return html;
+      }
+
+      function hbars(map, names, unit) {
+        const entries = Object.entries(map).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+        if (!entries.length) return '<p class="empty">아직 기록이 없어요.</p>';
+        const total = entries.reduce((a, [, v]) => a + v, 0);
+        const max = entries[0][1];
+        return (
+          '<div class="hbars">' +
+          entries
+            .map(([k, v]) => {
+              const pct = Math.round((v / total) * 100);
+              return `<div class="hrow"><span class="name" title="${esc(names[k] || k)}">${esc(names[k] || k)}</span>` +
+                `<span class="track"><span class="fill" style="display:block;width:${(v / max) * 100}%"></span></span>` +
+                `<span class="num"><b>${fmt(v)}</b>${unit} · ${pct}%</span></div>`;
+            })
+            .join('') +
+          '</div>'
+        );
+      }
+
+      function delta(cur, prev) {
+        if (!prev) return cur ? '<span class="up">처음 기록</span>' : '';
+        const d = Math.round(((cur - prev) / prev) * 100);
+        if (d === 0) return '어제와 같음';
+        return d > 0 ? `<span class="up">▲ ${d}%</span> 어제보다` : `<span class="down">▼ ${-d}%</span> 어제보다`;
+      }
+
+      function render() {
+        const period = rows.slice(-pref.days);
+        const today = rows[rows.length - 1] || emptyRow(kstDay(new Date()));
+        const yesterday = rows[rows.length - 2] || emptyRow('');
+        const sum = k => period.reduce((a, r) => a + (+r[k] || 0), 0);
+        const totalUv = sum('uv');
+        const totalPv = sum('pv');
+        const totalNv = sum('nv');
+        const totalMv = sum('mv');
+        const activeDays = period.filter(r => r.pv > 0).length;
+        const avgUv = totalUv / pref.days;
+        const avgPv = totalPv / pref.days;
+        const hasData = rows.some(r => r.pv > 0);
+
+        let html = '';
+
+        // 안내문
+        if (demo) {
+          html += '<div class="notice demo"><b>예시 데이터</b>로 보고 있어요. 실제 방문 기록이 아니에요. ' +
+            '<button type="button" id="btn-real">실제 기록 보기</button></div>';
+        } else if (loadError === 'rules') {
+          html += '<div class="notice"><b>방문 기록을 읽을 권한이 없어요.</b> Firebase 콘솔 → Firestore → <b>규칙</b> 탭에 ' +
+            '<code>docs/firebase-setup.md</code> 4번의 새 규칙(stats_daily 부분 포함)을 붙여 넣고 <b>게시</b>해 주세요. ' +
+            '게시 전까지는 방문 기록도 저장되지 않아요. <button type="button" id="btn-demo">예시 데이터로 화면 보기</button></div>';
+        } else if (loadError) {
+          html += `<div class="notice">기록을 불러오지 못했어요: ${esc(loadError)}</div>`;
+        } else if (!hasData) {
+          html += '<div class="notice">아직 방문 기록이 없어요. 사이트(www.puzzlinn.com)에 방문이 생기면 여기에 쌓여요. ' +
+            '관리자 계정으로 본 화면과 미리보기 주소는 세지 않아요. <button type="button" id="btn-demo">예시 데이터로 화면 보기</button></div>';
+        }
+
+        // 기간 선택
+        html += '<div class="toolbar"><span class="label">기간</span><div class="seg">' +
+          [7, 30, 90].map(n => `<button type="button" data-days="${n}" class="${pref.days === n ? 'on' : ''}" aria-pressed="${pref.days === n}">최근 ${n}일</button>`).join('') +
+          '</div><span class="spacer"></span>' +
+          `<span class="updated">${lastLoaded ? '불러온 시각 ' + lastLoaded.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : ''}</span>` +
+          '<button type="button" id="btn-reload">새로고침</button></div>';
+
+        // 핵심 숫자
+        html += '<section class="tiles" aria-label="핵심 숫자">' +
+          `<div class="tile"><div class="k">오늘 방문자</div><div class="v">${fmt(today.uv)}<small>명</small></div><div class="s">${delta(today.uv, yesterday.uv)}</div></div>` +
+          `<div class="tile"><div class="k">오늘 페이지뷰</div><div class="v">${fmt(today.pv)}<small>회</small></div><div class="s">${delta(today.pv, yesterday.pv)}</div></div>` +
+          `<div class="tile"><div class="k">하루 평균 방문자</div><div class="v">${fmt(avgUv)}<small>명</small></div><div class="s">최근 ${pref.days}일 · 기록 있는 날 ${activeDays}일</div></div>` +
+          `<div class="tile"><div class="k">기간 총 방문자</div><div class="v">${fmt(totalUv)}<small>명</small></div><div class="s">페이지뷰 ${fmt(totalPv)}회 · 1인당 ${totalUv ? (totalPv / totalUv).toFixed(1) : '0'}페이지</div></div>` +
+          `<div class="tile"><div class="k">신규 방문자 비율</div><div class="v">${totalUv ? Math.round((totalNv / totalUv) * 100) : 0}<small>%</small></div><div class="s">처음 온 사람 ${fmt(totalNv)}명</div></div>` +
+          `<div class="tile"><div class="k">로그인 회원 방문</div><div class="v">${fmt(totalMv)}<small>명</small></div><div class="s">방문자 중 ${totalUv ? Math.round((totalMv / totalUv) * 100) : 0}%</div></div>` +
+          '</section>';
+
+        // 일별 차트
+        const metricName = pref.metric === 'uv' ? '방문자' : '페이지뷰';
+        const unit = pref.metric === 'uv' ? '명' : '회';
+        const todayKey = today.day;
+        html += '<section class="card"><div class="card-head"><h2>일별 ' + metricName + '</h2>' +
+          '<div class="seg">' +
+          `<button type="button" data-metric="uv" class="${pref.metric === 'uv' ? 'on' : ''}" aria-pressed="${pref.metric === 'uv'}">방문자</button>` +
+          `<button type="button" data-metric="pv" class="${pref.metric === 'pv' ? 'on' : ''}" aria-pressed="${pref.metric === 'pv'}">페이지뷰</button>` +
+          '</div><span class="sub">막대에 마우스를 올리거나 눌러 보세요 · 밝은 막대 = 오늘</span></div>' +
+          vchart(
+            period.map(r => ({
+              label: shortDay(r.day),
+              value: +r[pref.metric] || 0,
+              today: r.day === todayKey,
+              tip: `${shortDay(r.day)} (${weekday(r.day)})${r.day === todayKey ? ' 오늘' : ''}|방문자 ${fmt(r.uv)}명 · 페이지뷰 ${fmt(r.pv)}회|신규 ${fmt(r.nv)}명 · 회원 ${fmt(r.mv)}명`
+            })),
+            { aria: `최근 ${pref.days}일 일별 ${metricName} 막대 차트`, maxLabels: pref.days === 7 ? 7 : 8 }
+          ) +
+          '</section>';
+
+        // 페이지별 / 시간대
+        const hourMap = sumMap(period, 'h');
+        const hourItems = [];
+        for (let h = 0; h < 24; h++) {
+          const k = String(h).padStart(2, '0');
+          const v = hourMap[k] || 0;
+          hourItems.push({ label: String(h), value: v, tip: `${h}시~${h + 1}시|페이지뷰 ${fmt(v)}회 (${pref.days}일 합계)` });
+        }
+        html += '<div class="grid2">' +
+          `<section class="card"><div class="card-head"><h2>게임별 조회수</h2><span class="sub">최근 ${pref.days}일 페이지뷰</span></div>${hbars(sumMap(period, 'p'), PAGE_NAMES, '회')}</section>` +
+          `<section class="card"><div class="card-head"><h2>시간대별 페이지뷰</h2><span class="sub">한국 시간 · 최근 ${pref.days}일 합계</span></div>` +
+          vchart(hourItems, { aria: '시간대별 페이지뷰 막대 차트', short: true, maxLabels: 8 }) + '</section>' +
+          `<section class="card"><div class="card-head"><h2>기기</h2><span class="sub">방문자 기준</span></div>${hbars(sumMap(period, 'd'), DEVICE_NAMES, '명')}</section>` +
+          `<section class="card"><div class="card-head"><h2>유입 경로</h2><span class="sub">방문자 기준</span></div>${hbars(sumMap(period, 'r'), REF_NAMES, '명')}</section>` +
+          '</div>';
+
+        // 애드센스 예상 수익
+        const rpm = Math.max(0, +pref.rpm || 0);
+        const rev = pv => (pv / 1000) * rpm;
+        html += '<section class="card" id="revenue"><div class="card-head"><h2>구글 애드센스 예상 수익</h2><span class="sub">아직 광고를 붙이기 전이라 계산으로 본 추정치예요</span></div>' +
+          '<div class="rev-controls"><label for="inp-rpm">페이지 RPM (1,000뷰당)</label>' +
+          `<input id="inp-rpm" type="number" min="0" step="100" value="${rpm}" inputmode="numeric" /><span class="who">원</span>` +
+          '<div class="seg">' +
+          RPM_PRESETS.map(p => `<button type="button" data-rpm="${p.value}" class="${rpm === p.value ? 'on' : ''}">${p.label} ${fmt(p.value)}원</button>`).join('') +
+          '</div></div>' +
+          '<div class="tiles">' +
+          `<div class="tile"><div class="k">오늘 (지금까지)</div><div class="v">${won(rev(today.pv))}</div><div class="s">페이지뷰 ${fmt(today.pv)}회</div></div>` +
+          `<div class="tile"><div class="k">어제</div><div class="v">${won(rev(yesterday.pv))}</div><div class="s">페이지뷰 ${fmt(yesterday.pv)}회</div></div>` +
+          `<div class="tile"><div class="k">최근 ${pref.days}일 합계</div><div class="v">${won(rev(totalPv))}</div><div class="s">하루 평균 ${won(rev(avgPv))}</div></div>` +
+          `<div class="tile"><div class="k">한 달 예상</div><div class="v">${won(rev(avgPv * 30))}</div><div class="s">최근 ${pref.days}일 평균 × 30일</div></div>` +
+          `<div class="tile"><div class="k">1년 예상</div><div class="v">${won(rev(avgPv * 365))}</div><div class="s">지금 속도가 그대로라면</div></div>` +
+          '</div>' +
+          '<p class="rev-explain">계산식: <b>예상 수익 = 페이지뷰 ÷ 1,000 × 페이지 RPM</b>. ' +
+          '페이지 RPM은 광고가 붙은 페이지 1,000번이 보였을 때 받는 돈이에요. 한국 방문자 위주의 게임·캐주얼 사이트는 대략 1,000~5,000원 정도로 많이 이야기되지만, ' +
+          '광고 개수와 위치, 방문자 나라, 계절(연말이 높음)에 따라 크게 달라져요. 애드센스를 붙인 뒤 애드센스 보고서의 실제 <b>페이지 RPM</b>을 위 칸에 넣으면 훨씬 정확해져요. ' +
+          '관리자 본인 방문과 로봇은 빠져 있어요.</p>' +
+          '</section>';
+
+        // 표 보기
+        html += '<section class="card"><details><summary>날짜별 표로 보기</summary><div class="table-wrap"><table><thead><tr>' +
+          '<th>날짜</th><th>방문자</th><th>신규</th><th>회원</th><th>페이지뷰</th><th>예상 수익</th></tr></thead><tbody>' +
+          period.slice().reverse().map(r =>
+            `<tr><td>${esc(r.day)} (${weekday(r.day)})</td><td>${fmt(r.uv)}</td><td>${fmt(r.nv)}</td><td>${fmt(r.mv)}</td><td>${fmt(r.pv)}</td><td>${won(rev(r.pv))}</td></tr>`
+          ).join('') +
+          `</tbody><tfoot><tr><th>합계</th><th>${fmt(totalUv)}</th><th>${fmt(totalNv)}</th><th>${fmt(totalMv)}</th><th>${fmt(totalPv)}</th><th>${won(rev(totalPv))}</th></tr></tfoot></table></div></details></section>`;
+
+        app.innerHTML = html;
+        bind();
+      }
+
+      function bind() {
+        app.querySelectorAll('[data-days]').forEach(b => b.addEventListener('click', () => { pref.days = +b.dataset.days; savePref(); render(); }));
+        app.querySelectorAll('[data-metric]').forEach(b => b.addEventListener('click', () => { pref.metric = b.dataset.metric; savePref(); render(); }));
+        app.querySelectorAll('[data-rpm]').forEach(b => b.addEventListener('click', () => { pref.rpm = +b.dataset.rpm; savePref(); render(); keepRevenueInView(); }));
+        const inp = document.getElementById('inp-rpm');
+        if (inp) inp.addEventListener('change', () => { pref.rpm = Math.max(0, Math.round(+inp.value || 0)); savePref(); render(); keepRevenueInView(); });
+        const r = document.getElementById('btn-reload');
+        if (r) r.addEventListener('click', load);
+        const d = document.getElementById('btn-demo');
+        if (d) d.addEventListener('click', () => { demo = true; load(); });
+        const real = document.getElementById('btn-real');
+        if (real) real.addEventListener('click', () => { demo = false; load(); });
+      }
+      function keepRevenueInView() {
+        const el = document.getElementById('revenue');
+        if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
+      }
+
+      /* ---------- 툴팁 (마우스, 키보드, 터치) ---------- */
+      let activeCol = null;
+      function showTip(col, x, y) {
+        if (activeCol && activeCol !== col) activeCol.classList.remove('active');
+        activeCol = col;
+        col.classList.add('active');
+        const parts = col.dataset.tip.split('|');
+        tip.innerHTML = `<b>${esc(parts[0])}</b>` + parts.slice(1).map(p => `<br>${esc(p)}`).join('');
+        tip.style.display = 'block';
+        const w = tip.offsetWidth;
+        const h = tip.offsetHeight;
+        let left = x - w / 2;
+        left = Math.max(8, Math.min(window.innerWidth - w - 8, left));
+        let top = y - h - 14;
+        if (top < 8) top = y + 18;
+        tip.style.left = left + 'px';
+        tip.style.top = top + 'px';
+      }
+      function hideTip() {
+        tip.style.display = 'none';
+        if (activeCol) activeCol.classList.remove('active');
+        activeCol = null;
+      }
+      app.addEventListener('pointermove', e => {
+        const col = e.target.closest('.col');
+        if (col) showTip(col, e.clientX, e.clientY);
+        else if (e.pointerType === 'mouse') hideTip();
+      });
+      app.addEventListener('pointerdown', e => {
+        const col = e.target.closest('.col');
+        if (col) showTip(col, e.clientX, e.clientY);
+        else hideTip();
+      });
+      app.addEventListener('pointerleave', hideTip);
+      app.addEventListener('focusin', e => {
+        const col = e.target.closest('.col');
+        if (!col) return;
+        const r = col.getBoundingClientRect();
+        showTip(col, r.left + r.width / 2, r.top + r.height * 0.4);
+      });
+      app.addEventListener('focusout', hideTip);
+      window.addEventListener('scroll', hideTip, { passive: true });
+
+      /* ---------- 관리자 확인 ---------- */
+      function showGate(title, text, withLogin) {
+        app.innerHTML = '';
+        const g = document.createElement('div');
+        g.className = 'gate';
+        g.innerHTML = `<h2>${esc(title)}</h2><p>${esc(text)}</p>`;
+        if (withLogin) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = 'Google 계정으로 로그인';
+          b.addEventListener('click', () => PuzzlinnAuth.signIn().catch(err => console.error(err)));
+          g.appendChild(b);
+        }
+        const back = document.createElement('a');
+        back.className = 'btn';
+        back.href = 'index.html';
+        back.textContent = '게임으로 돌아가기';
+        g.appendChild(back);
+        app.appendChild(g);
+      }
+
+      let started = false;
+      PuzzlinnAuth.onChange(st => {
+        if (!st.configured) {
+          // 관리자 확인을 할 수 없으면 아무것도 보여 주지 않아요
+          whoEl.textContent = '';
+          showGate('관리자 확인 불가', 'Firebase 설정이 없어서 관리자 확인을 할 수 없어요.', false);
+          return;
+        }
+        if (!st.user) {
+          started = false;
+          whoEl.textContent = '';
+          showGate('관리자 로그인', '관리자로 등록된 구글 계정으로 로그인해 주세요.', true);
+          return;
+        }
+        whoEl.textContent = st.user.email;
+        if (!st.isAdmin) {
+          started = false;
+          showGate('관리자만 볼 수 있어요', `${st.user.email} 계정은 관리자 목록(firebase-config.js 의 PUZZLINN_ADMIN_EMAILS)에 없어요.`, false);
+          return;
+        }
+        if (!started) { started = true; load(); }
+      });
+    })();
+  </script>
+</body>
+</html>
