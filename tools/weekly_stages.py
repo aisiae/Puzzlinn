@@ -1,4 +1,4 @@
-"""Transactional weekly stage generation for all four games."""
+"""Transactional weekly stage generation for all five games."""
 import os, re, subprocess, sys
 import argparse, fcntl, json, shutil, tempfile
 from datetime import datetime
@@ -21,7 +21,16 @@ def stage_counts():
         'sudoku': count('sudoku-stages.js', r"^\s+\{ id: \d+, diff: "),
         'honeycomb': count('honeycomb-stages.js', r'^\s+\{"id":\d+,'),
         'mushroom': count('mushroom-stages.js', r'^\s+\{"id":\d+,'),
+        'color-block': count('colorblock-stages.js', r'^\s+\{"id":\d+,'),
     }
+
+
+# 한 번에 추가하는 판 수 (적지 않은 게임은 10판)
+PER_WEEK = {'color-block': 20}
+
+
+def weekly_amount(game):
+    return PER_WEEK.get(game, 10)
 
 
 def sync_games_js(counts):
@@ -37,11 +46,11 @@ def sync_games_js(counts):
 
 
 FILES = ['stages.js', 'sudoku-stages.js', 'honeycomb-stages.js',
-         'mushroom-stages.js', 'games.js', 'tools/honeycomb-tuning.json']
+         'mushroom-stages.js', 'colorblock-stages.js', 'games.js', 'tools/honeycomb-tuning.json']
 
 
 def main():
-    parser = argparse.ArgumentParser(description='한국 시간 기준 매주 게임별 10판 추가')
+    parser = argparse.ArgumentParser(description='한국 시간 기준 매주 게임별 10판(컬러 블록은 20판) 추가')
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     state_path = Path(ROOT) / 'tools/weekly-stages-state.json'
@@ -72,17 +81,18 @@ def main():
                 commands = [[PY, 'tools/gen_' + game + '.py', '--append', '10']
                             for game in ['sudoku', 'honeycomb', 'mushroom']]
                 commands.append(['node', 'tools/arrow_stages.js', '--append', '10', '--precompute'])
+                commands.append(['node', 'tools/gen_colorblock.js', '--append', str(weekly_amount('color-block'))])
             commands += [[PY, 'tools/gen_' + game + '.py', '--check']
                          for game in ['sudoku', 'honeycomb', 'mushroom']]
             commands.append(['node', 'tools/arrow_stages.js', '--check'])
+            commands.append(['node', 'tools/gen_colorblock.js', '--check'])
             for command in commands:
                 subprocess.run(command, cwd=work, check=True)
             result = subprocess.check_output(
                 [PY, '-c', 'from tools.weekly_stages import stage_counts; import json; print(json.dumps(stage_counts()))'],
                 cwd=work, text=True)
             after = json.loads(result)
-            expected = 0 if args.check else 10
-            if any(after[game] - before[game] != expected for game in before):
+            if any(after[game] - before[game] != (0 if args.check else weekly_amount(game)) for game in before):
                 raise SystemExit('게임별 추가 개수가 일치하지 않습니다')
             if args.check:
                 print('모두 통과', after)
