@@ -527,14 +527,5 @@ window.PUZZLINN_GAMES = [
       '<path d="M4.6 25.8C4.6 14.6 13.3 6 24 6s19.4 8.6 19.4 19.8c0 1.9-1.4 3-3.3 3H7.9c-1.9 0-3.3-1.1-3.3-3z" fill="url(#icm)" stroke="#4a2a15" stroke-width="2" stroke-linejoin="round"/>' +
       '<path d="M10.4 17.6c2-5 6.6-8.4 11.6-8.8" fill="none" stroke="#ffc293" stroke-width="2.4" stroke-linecap="round"/>' +
       '<g fill="#fbeed5"><ellipse cx="14.6" cy="20.8" rx="3.2" ry="2.7"/><ellipse cx="25.2" cy="13.8" rx="3.6" ry="3"/><ellipse cx="34.4" cy="21" rx="2.8" ry="2.4"/><ellipse cx="24" cy="22.6" rx="1.9" ry="1.6"/></g></svg>'
-  },
-  {
-    id: 'yarn', name: '실타래 공방', url: 'yarn.html',
-    desc: '알록달록한 실을 색깔별로 모아 나무 실패에 감아요',
-    category: '색 퍼즐', color: '#ffdfba', color2: '#953a51',
-    stages: 50, freeStages: 1, storageKey: 'puzzlinn_yarn_save_v1',
-    doneLabel: '스테이지 다시 하기', isNew: true,
-    thumb: '<img src="yarn.svg" width="100%" height="100%" alt="">',
-    icon: '<img src="yarn.svg" width="48" height="48" alt="">'
   }
 ];
