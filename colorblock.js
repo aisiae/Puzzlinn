@@ -3,7 +3,7 @@
    - 규칙: colorblock-engine.js / 스테이지: colorblock-stages.js (tools/gen_colorblock.js 가 생성)
    - 진행 저장: localStorage + 로그인하면 Firestore users/{uid}/games/color-block
        { stages: { 스테이지id: { cleared, bestStars, bestTime } },
-         items: { freeze, hammer, magnet }, daily: 'YYYY-MM-DD', seen: { 안내id: true }, sound }
+         items: { freeze, hammer, magnet, axe }, seen: { 안내id: true }, sound }
    - 로그인 기능이 켜져 있으면 게스트는 1스테이지만 할 수 있어요.
 ========================================================= */
 (function () {
@@ -26,21 +26,22 @@
   const FREEZE_SEC = 15; // 얼음 시계가 시간을 멈추는 길이
   const STAR3 = 0.4; // 남은 시간이 이 비율 이상이면 별 3개
   const STAR2 = 0.15;
-  const START_ITEMS = { freeze: 2, hammer: 2, magnet: 1 };
-  const REWARD_EVERY = 10; // 이 번호의 배수 스테이지를 처음 깨면 아이템 1개씩
+  const START_ITEMS = { freeze: 2, hammer: 2, magnet: 1, axe: 1 };
+  const ITEM_NAMES = { freeze: '얼음 시계', hammer: '망치', magnet: '자석', axe: '도끼' };
+  const REWARD_EVERY = 5; // 새 스테이지를 이만큼 깰 때마다 아이템 1개 (네 가지 중 랜덤)
 
-  // top 윗면, side 앞면(두께), hi 윗면 가장자리의 옅은 빛. 순서는 생성기의 COLOR 번호와 같아요.
+  // top 윗면, side 앞면(두께), hi 빛 받는 모서리, low 그늘진 모서리. 순서는 생성기의 COLOR 번호와 같아요.
   const COLORS = [
-    { name: '빨강', top: '#d8393c', hi: '#e8605f', side: '#8f1d20' },
-    { name: '주황', top: '#fb8636', hi: '#ffa565', side: '#b9540f' },
-    { name: '노랑', top: '#f9bd3a', hi: '#ffd573', side: '#b87f12' },
-    { name: '초록', top: '#2fba43', hi: '#5fd66d', side: '#157a26' },
-    { name: '하늘', top: '#27b0dc', hi: '#66cdef', side: '#11749a' },
-    { name: '남색', top: '#3f3dcf', hi: '#6a68e8', side: '#24228c' },
-    { name: '보라', top: '#8a36cf', hi: '#aa64e6', side: '#581b8d' },
-    { name: '분홍', top: '#db51bc', hi: '#ee83d6', side: '#962b7e' },
-    { name: '청록', top: '#14606f', hi: '#2f8191', side: '#083843' },
-    { name: '진초록', top: '#1c5e25', hi: '#3a8144', side: '#0c3512' }
+    { name: '빨강', top: '#d8393c', hi: '#e8605f', side: '#8f1d20', low: '#b42b2e' },
+    { name: '주황', top: '#fb8636', hi: '#ffa565', side: '#b9540f', low: '#da6d22' },
+    { name: '노랑', top: '#f9bd3a', hi: '#ffd573', side: '#b87f12', low: '#d89e26' },
+    { name: '초록', top: '#2fba43', hi: '#5fd66d', side: '#157a26', low: '#229a34' },
+    { name: '하늘', top: '#27b0dc', hi: '#66cdef', side: '#11749a', low: '#1c92bb' },
+    { name: '남색', top: '#3f3dcf', hi: '#6a68e8', side: '#24228c', low: '#3230ae' },
+    { name: '보라', top: '#8a36cf', hi: '#aa64e6', side: '#581b8d', low: '#7128ae' },
+    { name: '분홍', top: '#db51bc', hi: '#ee83d6', side: '#962b7e', low: '#b83e9d' },
+    { name: '청록', top: '#14606f', hi: '#2f8191', side: '#083843', low: '#0e4c59' },
+    { name: '진초록', top: '#1c5e25', hi: '#3a8144', side: '#0c3512', low: '#144a1c' }
   ];
 
   const $ = id => document.getElementById(id);
@@ -49,7 +50,7 @@
      1. 저장
   ========================================================= */
   function normalizeSave(raw) {
-    const out = { stages: {}, items: Object.assign({}, START_ITEMS), daily: '', seen: {}, sound: true };
+    const out = { stages: {}, items: Object.assign({}, START_ITEMS), seen: {}, sound: true };
     if (raw && typeof raw === 'object') {
       if (raw.stages && typeof raw.stages === 'object') out.stages = raw.stages;
       if (raw.items && typeof raw.items === 'object') {
@@ -58,7 +59,6 @@
           if (n >= 0) out.items[k] = n;
         });
       }
-      if (typeof raw.daily === 'string') out.daily = raw.daily;
       if (raw.seen && typeof raw.seen === 'object') out.seen = raw.seen;
       if (typeof raw.sound === 'boolean') out.sound = raw.sound;
     }
@@ -84,7 +84,7 @@
     if (currentUid && cloudOk && Auth) Auth.saveGame(GAME_ID, save);
   }
 
-  /* 스테이지 기록만 합칩니다 (더 좋은 기록을 남김). 아이템·선물 날짜는 base 것을 써요. */
+  /* 스테이지 기록만 합칩니다 (더 좋은 기록을 남김). 아이템은 base 것을 써요. */
   function mergeStages(base, extra) {
     const out = normalizeSave(base);
     const add = normalizeSave(extra).stages;
@@ -266,9 +266,10 @@
   };
 
   /* 칸 묶음의 테두리를 따라가는 둥근 모서리 path. inset 만큼 안쪽으로 줄여요.
-     bottom 을 따로 주면 아랫변만 그만큼 더 줄임 (블록 앞면이 칸 안에 들어가게) */
-  function outline(cells, inset, radius, bottom) {
+     bottom, right 를 따로 주면 아랫변, 오른쪽 변만 그만큼 줄임 (앞면 두께와 모서리 깎임에 씀) */
+  function outline(cells, inset, radius, bottom, right) {
     const low = bottom == null ? inset : bottom;
+    const far = right == null ? inset : right;
     const has = new Set(cells.map(c => c.join()));
     const edges = new Map(); // 시작점 → 끝점들 (시계 방향)
     const add = (a, b) => {
@@ -305,7 +306,8 @@
         .filter(v => v.a[0] !== v.b[0] || v.a[1] !== v.b[1]);
       pts.forEach((v, i) => {
         const h = v.a[0] + v.b[0]; // 가로 변의 방향: 1 윗변, -1 아랫변
-        const x = v.p[0] * U + (-v.a[1] - v.b[1]) * inset;
+        const down = v.a[1] + v.b[1]; // 세로 변의 방향: 1 오른쪽 변, -1 왼쪽 변
+        const x = v.p[0] * U + (down > 0 ? -far : inset);
         const y = v.p[1] * U + (h > 0 ? inset : -low);
         d += `${i ? 'L' : 'M'}${x - v.a[0] * radius} ${y - v.a[1] * radius}Q${x} ${y} ${x + v.b[0] * radius} ${y + v.b[1] * radius}`;
       });
@@ -314,37 +316,165 @@
     return d;
   }
 
-  // 이웃한 칸 사이의 얇은 이음선
-  function seams(cells) {
-    const has = new Set(cells.map(c => c.join()));
-    return cells.map(([x, y]) =>
-      (has.has([x + 1, y].join()) ? `M${(x + 1) * U} ${y * U + 5}v${has.has([x, y + 1].join()) ? 95 : 82}` : '') +
-      (has.has([x, y + 1].join()) ? `M${x * U + 5} ${(y + 1) * U}h90` : '')).join('');
+  /* 칸 하나가 윗면에서 차지하는 자리 {x0, x1, y0, y1}.
+     앞면 두께 때문에 윗면은 칸보다 위로 올라가 있어서, 판의 칸 경계가 아니라
+     눈에 보이는 윗면(한 줄로 이어진 칸들)을 똑같은 크기로 나눕니다. */
+  const RIM = 3 + 7; // 블록 바깥 여백 + 깎인 모서리
+  function panel(cells, x, y) {
+    const at = (i, j) => cells.some(c => c[0] === i && c[1] === j);
+    const cut = (pos, before, after, tail) => {
+      const from = (pos - before) * U + RIM;
+      const size = ((pos + after + 1) * U - tail - from) / (before + after + 1);
+      return [from + size * before, from + size * (before + 1)];
+    };
+    const run = (dx, dy) => {
+      let n = 0;
+      while (at(x + dx * (n + 1), y + dy * (n + 1))) n++;
+      return n;
+    };
+    const [x0, x1] = cut(x, run(-1, 0), run(1, 0), RIM);
+    const [y0, y1] = cut(y, run(0, -1), run(0, 1), RIM + THICK);
+    return { x0, x1, y0, y1 };
   }
 
-  /* 블록 하나의 그림 (왼쪽 위 칸이 0,0): 무늬 없는 평평한 윗면 + 얇은 앞면.
-     그림 전체가 자기 칸 안에 들어가서 옆 블록이나 틀을 덮지 않습니다. */
+  /* 나뉜 자리 사이의 얇은 홈. 윗면 안에만 그리고, 높이가 있는 모서리와 앞면은 지나가지 않아요. */
+  function seams(cells) {
+    const at = (x, y) => cells.some(c => c[0] === x && c[1] === y);
+    const gap = 2;
+    let d = '';
+    cells.forEach(([x, y]) => {
+      const p = panel(cells, x, y);
+      const right = at(x + 1, y);
+      const below = at(x, y + 1);
+      if (right) {
+        const from = at(x, y - 1) && at(x + 1, y - 1) ? p.y0 : y * U + RIM + gap;
+        const to = below && at(x + 1, y + 1) ? p.y1 : (y + 1) * U - RIM - THICK - gap;
+        d += `M${p.x1} ${from}V${to}`;
+      }
+      if (below) {
+        const from = at(x - 1, y) && at(x - 1, y + 1) ? p.x0 : x * U + RIM + gap;
+        const to = right && at(x + 1, y + 1) ? p.x1 : (x + 1) * U - RIM - gap;
+        d += `M${from} ${p.y1}H${to}`;
+      }
+    });
+    return d;
+  }
+
+  /* ---------- 나무결 ----------
+     나이테 무늬 한 장을 처음에 한 번만 그려서 모든 블록이 색 위에 겹쳐 씁니다.
+     무늬는 사방으로 이어지고, 블록마다 시작 위치를 다르게 잡아 서로 다른 나무토막처럼 보여요. */
+  const GRAIN_W = 400;
+  const GRAIN_H = 200;
+  const GRAIN_CUTS = [[0, 0], [-130, -58], [-265, -112], [-60, -150], [-330, -30], [-195, -86]];
+
+  function grainImage() {
+    const w = 640;
+    const h = 320;
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    const cx = cv.getContext('2d');
+    let seed = 20261225;
+    const rnd = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    // 가장자리가 이어지는 부드러운 잡음 (-1 ~ 1)
+    const noise = (nx, ny) => {
+      const g = Array.from({ length: nx * ny }, () => rnd() * 2 - 1);
+      const mix = t => t * t * (3 - 2 * t);
+      return (u, v) => {
+        const x = u * nx;
+        const y = v * ny;
+        const x0 = Math.floor(x);
+        const y0 = Math.floor(y);
+        const fx = mix(x - x0);
+        const fy = mix(y - y0);
+        const at = (i, j) => g[(j % ny) * nx + (i % nx)];
+        const top = at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx;
+        return top * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
+      };
+    };
+    const bend = noise(3, 3);
+    const wave = noise(7, 6);
+    const tone = noise(2, 9);
+    const fibre = noise(10, 150);
+    const pore = noise(26, 110);
+    const img = cx.createImageData(w, h);
+    for (let j = 0; j < h; j++) {
+      for (let i = 0; i < w; i++) {
+        const u = i / w;
+        const v = j / h;
+        const ring = v * 13 + bend(u, v) * 1.5 + wave(u, v) * 0.3;
+        const f = ring - Math.floor(ring);
+        // 나이테: 천천히 짙어지다가 뚝 끊기는 선
+        const line = f < 0.86 ? Math.pow(f / 0.86, 3) : (1 - f) / 0.14;
+        const t = line * 0.62 - 0.2 + tone(u, v) * 0.22 + fibre(u, v) * 0.26 + Math.max(0, pore(u, v) - 0.45) * 0.7;
+        const k = (j * w + i) * 4;
+        const dark = t > 0;
+        img.data[k] = dark ? 48 : 255;
+        img.data[k + 1] = dark ? 20 : 236;
+        img.data[k + 2] = dark ? 6 : 205;
+        img.data[k + 3] = Math.min(1, Math.abs(t) * (dark ? 0.5 : 0.6)) * 255;
+      }
+    }
+    cx.putImageData(img, 0, 0);
+    return cv.toDataURL();
+  }
+
+  function addWoodDefs() {
+    const src = grainImage();
+    const cut = (id, [x, y], turn) =>
+      `<pattern id="${id}" patternUnits="userSpaceOnUse" x="${x}" y="${y}" width="${GRAIN_W}" height="${GRAIN_H}"${turn ? ' patternTransform="rotate(90)"' : ''}>` +
+      `<image href="${src}" width="${GRAIN_W}" height="${GRAIN_H}" preserveAspectRatio="none"/></pattern>`;
+    // display:none 이면 무늬가 안 그려지는 브라우저가 있어서 크기만 0 으로 둠
+    const el = mk('svg', { width: 0, height: 0, 'aria-hidden': 'true', style: 'position:absolute' },
+      '<defs>' + GRAIN_CUTS.map((c, i) => cut(`cb-wood-h${i}`, c) + cut(`cb-wood-v${i}`, c, true)).join('') +
+      '<linearGradient id="cb-lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a1000" stop-opacity=".12"/></linearGradient></defs>');
+    document.body.appendChild(el);
+  }
+  addWoodDefs();
+
+  const THICK = 17; // 블록 앞면의 높이 (한 칸이 100)
+
+  /* 색을 입힌 나무토막 (왼쪽 위 칸이 0,0): 도톰한 앞면, 빛을 받는 위·왼쪽 모서리,
+     그늘진 아래·오른쪽 모서리, 나무결 윗면. 전체가 자기 칸 안에 들어가서 옆 블록이나 틀을 덮지 않습니다. */
+  function woodArt(cells, col, grain, inset, thick, foot) {
+    const base = foot || inset; // 앞면이 끝나는 높이
+    const low = base + thick;
+    const side = outline(cells, inset, 12, base);
+    const top = outline(cells, inset + 7, 8, low + 7);
+    return `<path d="${side}" fill="${col.side}"/>` +
+      `<path d="${side}" fill="url(#${grain})" opacity=".7"/>` +
+      `<path d="${outline(cells, inset, 12, low)}" fill="${col.low}"/>` +
+      `<path d="${outline(cells, inset, 11, low + 6, inset + 6)}" fill="${col.hi}"/>` +
+      `<path d="${top}" fill="${col.top}"/>` +
+      `<path d="${top}" fill="url(#${grain})"/>` +
+      `<path d="${top}" fill="url(#cb-lit)"/>`;
+  }
+
   function blockArt(b) {
     const sh = E.SHAPES[b.s];
     const col = COLORS[b.c];
-    const face = outline(sh.cells, 3, 11, 13);
+    const cut = (b.grain || 0) % GRAIN_CUTS.length;
+    const grain = `cb-wood-${sh.h > sh.w ? 'v' : 'h'}${cut}`;
+    const face = outline(sh.cells, 3, 12, 3 + THICK);
     const seam = seams(sh.cells);
-    let h =
-      `<path d="${outline(sh.cells, 3, 11)}" fill="${col.side}"/>` +
-      `<path d="${face}" fill="${col.hi}"/>` +
-      `<path d="${outline(sh.cells, 6, 9, 15)}" fill="${col.top}"/>`;
-    if (seam) h += `<path d="${seam}" stroke="${col.side}" stroke-width="3" opacity=".5" fill="none"/>`;
+    let h = woodArt(sh.cells, col, grain, 3, THICK);
+    // 칸 경계는 얕게 판 홈: 어두운 선 옆에 밝은 선
+    if (seam) h += `<path d="${seam}" transform="translate(2 2)" stroke="${col.hi}" stroke-width="2" opacity=".55" fill="none"/><path d="${seam}" stroke="${col.side}" stroke-width="3" opacity=".6" fill="none"/>`;
     if (b.c2 != null) {
-      const inn = COLORS[b.c2];
-      h += `<path d="${outline(sh.cells, 27, 7, 35)}" fill="${inn.top}" stroke="${col.side}" stroke-width="5"/>`;
+      // 파낸 자리에 끼워 넣은 속 블록
+      h += `<path d="${outline(sh.cells, 22, 9, 29)}" fill="${col.side}"/>` +
+        woodArt(sh.cells, COLORS[b.c2], grain, 27, 10, 32);
     }
     if (b.ice > 0) {
       // 얼음은 윗면만 덮어서 앞면 색으로 어떤 색 블록인지 알 수 있음
-      const [nx, ny] = centerCell(sh);
-      const cracks = sh.cells.filter(([x, y]) => x * U + 50 !== nx || y * U + 45 !== ny);
+      const mid = midCell(sh);
+      const cracks = sh.cells.filter(c => c !== mid);
       h += `<path class="cb-ice" d="${face}"/>` +
         (seam ? `<path d="${seam}" stroke="#fff" stroke-width="3" opacity=".6" fill="none"/>` : '') +
-        `<path d="${cracks.map(([x, y]) => `M${x * U + 16} ${y * U + 32}l20-12 12 8M${x * U + 60} ${y * U + 76}l14-10 12 5`).join('')}" stroke="#fff" stroke-width="3.5" fill="none" opacity=".75" stroke-linecap="round"/>`;
+        `<path d="${cracks.map(([x, y]) => `M${x * U + 16} ${y * U + 32}l20-12 12 8M${x * U + 60} ${y * U + 70}l14-10 12 5`).join('')}" stroke="#fff" stroke-width="3.5" fill="none" opacity=".75" stroke-linecap="round"/>`;
     }
     if (b.ax) h += arrowArt(b, sh);
     if (b.ice > 0) {
@@ -355,12 +485,15 @@
   }
 
   // 모양의 가운데에 가장 가까운 칸의 중심
-  function centerCell(sh) {
-    const c = sh.cells.slice().sort((p, q) => dist(p) - dist(q))[0];
+  function midCell(sh) {
+    return sh.cells.slice().sort((p, q) => dist(p) - dist(q))[0];
     function dist(p) {
       return Math.abs(p[0] + 0.5 - sh.w / 2) + Math.abs(p[1] + 0.5 - sh.h / 2);
     }
-    return [c[0] * U + 50, c[1] * U + 45];
+  }
+  function centerCell(sh) {
+    const p = panel(sh.cells, ...midCell(sh));
+    return [(p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2];
   }
 
   /* 한 방향으로만 움직이는 블록: 그 방향으로 가장 긴 줄에 흰 화살표 */
@@ -375,8 +508,8 @@
       if (!best || len > best.len) best = { x, y, len };
     });
     const cx = (best.x + (v ? 0.5 : best.len / 2)) * U;
-    const cy = (best.y + (v ? best.len / 2 : 0.5)) * U - 5;
-    const L = best.len * 50 - 18;
+    const cy = (best.y + (v ? best.len / 2 : 0.5)) * U - 9;
+    const L = best.len * 50 - (v ? 24 : 20);
     return `<path transform="translate(${cx} ${cy}) rotate(${v ? 90 : 0})" d="M${-L} 0L${-L + 22}-20V-8H${L - 22}V-20L${L} 0 ${L - 22} 20V8H${-L + 22}V20Z" ` +
       'fill="#ffffff" stroke="#23283a" stroke-opacity=".35" stroke-width="4" stroke-linejoin="round"/>';
   }
@@ -393,6 +526,7 @@
 
   let level = null;
   let state = [];
+  let layerShade = null;
   let layerBlocks = null;
   let layerFx = null;
   let doorEls = [];
@@ -424,6 +558,9 @@
       `<path d="${edge}" fill="#6d7594"/>` +
       cells.map(([x, y]) => `<rect x="${x * U + 1.5}" y="${y * U + 1.5}" width="97" height="97" rx="4" fill="${(x + y) % 2 ? '#838cab' : '#8a93b2'}"/>`).join('')));
 
+    // 블록 그림자는 바닥에만 깔려서 옆 블록 위로 올라가지 않음
+    layerShade = mk('g', { 'clip-path': 'url(#cb-clip)', 'pointer-events': 'none' });
+    svg.appendChild(layerShade);
     layerBlocks = mk('g', { 'clip-path': 'url(#cb-clip)' });
     svg.appendChild(layerBlocks);
 
@@ -450,15 +587,23 @@
     layerFx = mk('g', { 'pointer-events': 'none' });
     svg.appendChild(layerFx);
 
-    views = state.map((b, i) => {
-      const el = mk('g', { class: 'cb-block', 'data-i': i }, `<g class="cb-in">${blockArt(b)}</g>`);
-      layerBlocks.appendChild(el);
-      const v = { el, x: b.x, y: b.y };
-      place(v);
-      return v;
-    });
+    views = state.map(addView);
   }
-  const place = v => v.el.setAttribute('transform', `translate(${v.x * U} ${v.y * U})`);
+  function addView(b, i) {
+    b.grain = i;
+    const el = mk('g', { class: 'cb-block', 'data-i': i }, `<g class="cb-in">${blockArt(b)}</g>`);
+    layerBlocks.appendChild(el);
+    const shade = shadeOf(b);
+    const v = { el, shade, x: b.x, y: b.y };
+    place(v);
+    return v;
+  }
+  function shadeOf(b) {
+    const el = mk('g', { class: 'cb-shade' }, `<path d="${outline(E.SHAPES[b.s].cells, 3, 12)}" transform="translate(5 11)"/>`);
+    layerShade.appendChild(el);
+    return el;
+  }
+  const place = v => [v.el, v.shade].forEach(el => el.setAttribute('transform', `translate(${v.x * U} ${v.y * U})`));
   const redraw = i => (views[i].el.firstChild.innerHTML = blockArt(state[i]));
   function pulse(i, cls) {
     const el = views[i].el.firstChild;
@@ -704,6 +849,7 @@
     // 나가는 모습은 따로 띄우고, 두 겹 블록이면 속 블록은 제자리에 남김
     const ghost = mk('g', { class: 'cb-ghost' }, blockArt(Object.assign({}, b, { c2: null })));
     layerBlocks.appendChild(ghost);
+    const ghostShade = shadeOf(b);
     afterRemove(i, E.takeOut(state, i));
 
     const el = doorEls[level.doors.indexOf(door)];
@@ -714,13 +860,14 @@
       const q = easeInOut(k);
       const gx = from.x + (b.x - from.x) * Math.min(1, k * 5) + dx * dist * q;
       const gy = from.y + (b.y - from.y) * Math.min(1, k * 5) + dy * dist * q;
-      ghost.setAttribute('transform', `translate(${gx * U} ${gy * U})`);
+      place({ el: ghost, shade: ghostShade, x: gx, y: gy });
       if (k > 0.2 && k < 0.92 && k - puffed > 0.09) {
         puffed = k;
         puff(door, color, 3);
       }
     }, () => {
       ghost.remove();
+      ghostShade.remove();
       el.classList.remove('open');
       checkClear();
     });
@@ -732,6 +879,7 @@
     const b = state[i];
     if (b.out) {
       v.el.style.display = 'none';
+      v.shade.style.display = 'none';
     } else {
       v.x = b.x;
       v.y = b.y;
@@ -795,7 +943,7 @@
   let left = 0; // 남은 시간(초)
   let frozen = 0; // 얼음 시계가 남은 시간(초)
   let itemsUsed = 0;
-  let mode = null; // 'hammer' | 'magnet'
+  let mode = null; // 'hammer' | 'magnet' | 'axe'
   const paused = () => modalOpen() || document.hidden || !onScreen('game');
 
   function startStage(idx) {
@@ -877,8 +1025,13 @@
       bestStars: Math.max(stars, prev.bestStars || 0),
       bestTime: prev.bestTime ? Math.min(prev.bestTime, used) : used
     };
-    const reward = first && level.id % REWARD_EVERY === 0;
-    if (reward) Object.keys(START_ITEMS).forEach(k => save.items[k]++);
+    let reward = null;
+    if (first && totals().cleared % REWARD_EVERY === 0) {
+      const keys = Object.keys(START_ITEMS);
+      reward = keys[Math.floor(Math.random() * keys.length)];
+      save.items[reward]++;
+      renderItems();
+    }
     persist();
     play('win');
     for (let k = 0; k < 5; k++) {
@@ -893,6 +1046,7 @@
     $('clear-left').textContent = fmtTime(Math.floor(left));
     $('clear-desc').textContent = stars === 3 ? '여유 있게 모두 내보냈어요'
       : itemsUsed ? '아이템을 쓰지 않으면 별 3개까지 받을 수 있어요' : '시간을 더 남기면 별이 늘어나요';
+    if (reward) $('clear-reward').textContent = `새 스테이지 ${REWARD_EVERY}개 클리어! ${ITEM_NAMES[reward]} 1개를 받았어요`;
     $('clear-reward').style.display = reward ? '' : 'none';
     $('btn-clear-next').style.display = stageIdx + 1 < STAGES.length ? '' : 'none';
     setTimeout(() => finished && onScreen('game') && openModal('modal-clear'), 650);
@@ -915,7 +1069,7 @@
   /* =========================================================
      8. 아이템
   ========================================================= */
-  const MODE_TEXT = { hammer: '부술 블록을 누르세요', magnet: '블록을 누르면 같은 색이 모두 빠져나가요' };
+  const MODE_TEXT = { hammer: '부술 블록을 누르세요', magnet: '블록을 누르면 같은 색이 모두 빠져나가요', axe: '한 칸씩 쪼갤 블록을 누르세요' };
   function renderItems() {
     Object.keys(START_ITEMS).forEach(k => {
       const btn = $(`item-${k}`);
@@ -941,7 +1095,7 @@
     $(`item-${k}`).addEventListener('click', () => {
       if (finished || paused()) return;
       if (mode === k) return setMode(null);
-      if (save.items[k] <= 0) return toast(`${REWARD_EVERY}판마다, 그리고 매일 첫 접속 때 아이템을 받아요`);
+      if (save.items[k] <= 0) return toast(`새 스테이지를 ${REWARD_EVERY}개 깰 때마다 아이템을 하나 받아요`);
       if (k !== 'freeze') return setMode(k);
       if (frozen > 0) return toast('이미 시간이 멈춰 있어요');
       setMode(null);
@@ -963,14 +1117,33 @@
     const col = COLORS[b.c];
     sh.cells.forEach(([x, y]) => burst((b.x + x) * U + 50, (b.y + y) * U + 50, [col.top, col.hi, col.side], 6));
   }
+  /* 도끼: 블록을 한 칸짜리 조각들로 나눔 */
+  function chop(i) {
+    smash(i);
+    views[i].settling = (views[i].settling || 0) + 1;
+    views[i].el.style.display = 'none';
+    views[i].shade.style.display = 'none';
+    E.split(state, i).forEach(n => {
+      views[n] = addView(state[n], n);
+      pulse(n, 'pop');
+    });
+    renderHud();
+  }
   function useOn(i) {
     const k = mode;
+    if (k === 'axe' && !E.canSplit(state[i])) {
+      pulse(i, 'shake');
+      play('no');
+      return toast(state[i].c2 != null ? '두 겹 블록은 쪼갤 수 없어요' : '한 칸 블록은 더 쪼갤 수 없어요');
+    }
     startClock();
     hideHand();
     spend(k);
     setMode(null);
     play('hit');
-    if (k === 'hammer') {
+    if (k === 'axe') {
+      chop(i);
+    } else if (k === 'hammer') {
       smash(i);
       state[i].c2 = null; // 두 겹이어도 한 번에
       state[i].ice = 0;
@@ -992,7 +1165,7 @@
   const demo = (blocks, extra) => `<svg viewBox="-20 ${extra ? '20 340 200' : '35 340 140'}">${blocks.map(b => `<g transform="translate(${b.x * U} ${b.y * U})">${blockArt(b)}</g>`).join('')}${extra || ''}</svg>`;
   const INTROS = {
     1: { key: 'rules', pill: '놀이 방법', title: '같은 색 문으로 내보내요', text: '블록을 끌어서 같은 색 문으로 밀면 빠져나가요. 시간 안에 모두 내보내면 클리어! 시간은 첫 블록을 만질 때부터 흘러요.', art: () => demo([{ s: 'h2', x: 0, y: 0.5, c: 5 }], `<g transform="translate(228 50)"><rect width="50" height="100" rx="6" fill="${COLORS[5].top}"/><path d="M17 38L35 50 17 62Z" fill="#ffffff"/></g><path d="M60 185H215M195 168L215 185 195 202" fill="none" stroke="#4a5270" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`) },
-    3: { key: 'items', pill: '아이템', title: '막히면 아이템을 써 보세요', text: '얼음 시계는 시간을 15초 멈추고, 망치는 블록 하나를 부수고, 자석은 같은 색 블록을 한꺼번에 빼내요. 아이템을 쓰면 별은 2개까지예요.', art: () => '' },
+    3: { key: 'items', pill: '아이템', title: '막히면 아이템을 써 보세요', text: '얼음 시계는 시간을 15초 멈추고, 망치는 블록 하나를 부숴요. 자석은 같은 색 블록을 한꺼번에 빼내고, 도끼는 블록 하나를 한 칸씩 쪼개요. 아이템을 쓰면 별은 2개까지예요.', art: () => '' },
     5: { key: 'arrow', pill: '새 블록', title: '화살표 블록', text: '화살표가 그려진 블록은 그 방향으로만 움직여요. 다른 블록을 비켜 길을 내 주세요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 3, ax: 'h' }]) },
     9: { key: 'ice', pill: '새 블록', title: '얼음 블록', text: '얼어 있는 블록은 움직일 수 없어요. 적힌 숫자만큼 다른 블록이 나가면 얼음이 녹아요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 1, ice: 2 }]) },
     14: { key: 'layer', pill: '새 블록', title: '두 겹 블록', text: '겉 색의 문으로 먼저 보내면 겉이 벗겨지고 속 색 블록이 남아요. 속 색의 문으로 한 번 더 보내 주세요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 7, c2: 2 }]) }
@@ -1041,23 +1214,6 @@
         return;
       }
     }
-  }
-
-  /* 하루 첫 접속 선물: 아이템 하나 (돌아가며) */
-  function checkDaily() {
-    if (authActive() && !loggedIn()) return; // 1스테이지 체험 중에는 필요 없어요
-    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜
-    if (save.daily === today) return;
-    const firstVisit = !save.daily;
-    save.daily = today;
-    if (!firstVisit) {
-      const keys = Object.keys(START_ITEMS);
-      const k = keys[Math.floor(Date.now() / 864e5) % keys.length];
-      save.items[k]++;
-      toast(`오늘의 선물: ${{ freeze: '얼음 시계', hammer: '망치', magnet: '자석' }[k]} 1개`);
-      renderItems();
-    }
-    persist();
   }
 
   /* =========================================================
@@ -1237,7 +1393,6 @@
       renderSound();
       renderItems();
     }
-    if (st.ready && !(uid && st.needsSignup)) checkDaily();
     if (onScreen('start')) renderStart();
     if (onScreen('levels')) renderLevels();
     renderAccountUi();
@@ -1251,7 +1406,6 @@
   renderSound();
   renderItems();
   if (Auth) Auth.onChange(onAuthState);
-  else checkDaily();
   const q = new URLSearchParams(location.search).get('stage');
   if (q) {
     const idx = STAGES.findIndex(s => String(s.id) === q);

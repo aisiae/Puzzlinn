@@ -153,9 +153,24 @@
     return melted;
   }
 
+  /* 도끼로 쪼갤 수 있는 블록인지: 두 칸 이상이고 두 겹이 아닌 것.
+     두 겹 블록은 한 줄 통로에서 겉과 속 조각이 서로 길을 막아 못 푸는 판이 될 수 있어서 뺍니다. */
+  function canSplit(b) {
+    return !b.out && b.c2 == null && SHAPES[b.s].cells.length > 1;
+  }
+
+  /* 블록 i 를 한 칸짜리 조각들로 나눔 (색·화살표·얼음은 그대로).
+     원래 블록은 없애고 조각을 state 끝에 붙인 뒤, 조각 번호들을 돌려줍니다. */
+  function split(state, i) {
+    const b = state[i];
+    b.out = true;
+    return SHAPES[b.s].cells.map(([dx, dy]) =>
+      state.push({ s: 'dot', x: b.x + dx, y: b.y + dy, c: b.c, c2: null, ax: b.ax, ice: b.ice, out: false }) - 1);
+  }
+
   function layersLeft(state) {
     return state.reduce((n, b) => n + (b.out ? 0 : b.c2 != null ? 2 : 1), 0);
   }
 
-  return { SHAPES, newState, occupancy, fits, reachable, exitsAt, takeOut, layersLeft };
+  return { SHAPES, newState, occupancy, fits, reachable, exitsAt, takeOut, canSplit, split, layersLeft };
 });

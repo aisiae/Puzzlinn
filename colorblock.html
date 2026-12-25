@@ -70,6 +70,10 @@
         <path d="M5 4v8a7 7 0 0 0 14 0V4h-4.500v8a2.500 2.500 0 0 1-5 0V4Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
         <path d="M5 8h4.500M14.500 8H19" stroke="currentColor" stroke-width="2.1" />
       </symbol>
+      <symbol id="ico-axe" viewBox="0 0 24 24">
+        <path d="M5 21L15.500 6.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+        <path d="M11 4.500l7.500 5.500c-.8 2.300-.6 4.200.5 6 2.300-2 3.300-4.800 2.800-7.800C21.200 4.800 18.500 2.500 15 2.200c-1.600-.1-3 .7-4 2.300Z" fill="currentColor" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round" />
+      </symbol>
     </defs>
   </svg>
 
@@ -206,6 +210,9 @@
             <button id="item-magnet" type="button" class="cb-item" aria-pressed="false">
               <svg width="24" height="24"><use href="#ico-magnet" /></svg><span>자석</span><i class="cb-count">0</i>
             </button>
+            <button id="item-axe" type="button" class="cb-item" aria-pressed="false">
+              <svg width="24" height="24"><use href="#ico-axe" /></svg><span>도끼</span><i class="cb-count">0</i>
+            </button>
           </div>
         </div>
       </div>
@@ -229,7 +236,7 @@
         <h3 id="clear-title" class="modal-title">모두 내보냈어요!</h3>
         <p id="clear-desc" class="modal-desc"></p>
         <div id="clear-stars" class="stars-row"></div>
-        <div id="clear-reward" class="reward-banner" style="display:none;">10판 돌파 선물! 아이템을 1개씩 받았어요</div>
+        <div id="clear-reward" class="reward-banner" style="display:none;"></div>
         <div class="stats-row">
           <div class="stat-box"><div class="k">걸린 시간</div><div id="clear-time" class="v">0:00</div></div>
           <div class="stat-box"><div class="k">남긴 시간</div><div id="clear-left" class="v">0:00</div></div>

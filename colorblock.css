@@ -209,6 +209,11 @@
   transform-origin: center;
 }
 
+.cb-shade {
+  fill: #1f2438;
+  fill-opacity: 0.38;
+}
+
 .cb-block.held {
   cursor: grabbing;
 }
@@ -351,7 +356,7 @@
 
 .cb-items {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
 }
 
