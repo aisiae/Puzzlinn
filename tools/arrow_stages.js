@@ -129,6 +129,7 @@ function preview(outFile) {
   console.log(`arrow: ${cells.length}개 미리보기를 ${outFile} 에 썼어요`);
 }
 
+if (args.includes('--append')) require('./append_arrow')(Number(args[args.indexOf('--append') + 1]), load().ctx.STAGES);
 if (args.includes('--precompute')) precompute();
 if (args.includes('--preview')) preview(args[args.indexOf('--preview') + 1] || 'arrow-preview.html');
 if (args.includes('--check') || !args.length) process.exit(check() ? 0 : 1);

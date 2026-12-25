@@ -1,0 +1,4 @@
+__pycache__/
+.weekly-stages.lock
+.weekly-stages-backup/
+.weekly-work-*/

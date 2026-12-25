@@ -1,29 +1,13 @@
-"""Puzzlinn 매주 새 스테이지 추가 (매주 금요일 루틴이 돌리는 스크립트).
-
-하는 일
-  1. 스도쿠 · 헥사 · 버섯 숲: 생성기로 새 스테이지를 게임마다 10개씩 파일 끝에 이어 붙여요.
-     (번호마다 시드가 정해져 있어 같은 결과가 나오고, 기존 스테이지는 한 글자도 바꾸지 않아요)
-  2. 화살표 빼기: stages.js 의 STAGE_DEFS 끝에 새 그림 10개가 먼저 추가돼 있어야 해요 (그림은 사람이나 Claude가 그려요).
-     이 스크립트는 그 판들을 미리 만들어 PRECOMPUTED 에 넣어요.
-  3. 네 게임 모두 검사 (해답 하나뿐 / 풀 수 있음 / 번호가 이어짐) 하고 games.js 의 스테이지 수를 맞춰요.
-  저장된 진행(클리어 기록)은 스테이지 id로 저장되기 때문에, 뒤에 붙이기만 하면 그대로 유지돼요.
-
-실행
-  python tools/weekly_stages.py                 → 위 1~3 전부 (화살표는 새 그림이 들어 있다고 가정)
-  python tools/weekly_stages.py --skip-arrow    → 화살표는 건너뛰기
-  python tools/weekly_stages.py --check         → 추가 없이 검사와 games.js 숫자 맞추기만
-  python tools/weekly_stages.py --count 10      → 게임마다 추가할 수 (기본 10)
-"""
+"""Transactional weekly stage generation for all four games."""
 import os, re, subprocess, sys
+import argparse, fcntl, json, shutil, tempfile
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 PY = sys.executable
-
-
-def run(cmd):
-    print('$', ' '.join(cmd), flush=True)
-    return subprocess.run(cmd, cwd=ROOT).returncode == 0
 
 
 def count(path, pattern):
@@ -52,30 +36,74 @@ def sync_games_js(counts):
     print('games.js stages:', ', '.join('%s=%d' % kv for kv in counts.items()))
 
 
+FILES = ['stages.js', 'sudoku-stages.js', 'honeycomb-stages.js',
+         'mushroom-stages.js', 'games.js', 'tools/honeycomb-tuning.json']
+
+
 def main():
-    args = sys.argv[1:]
-    n = int(args[args.index('--count') + 1]) if '--count' in args else 10
-    check_only = '--check' in args
-    skip_arrow = '--skip-arrow' in args
-    before = stage_counts()
-    ok = True
-    if not check_only:
-        ok &= run([PY, os.path.join(HERE, 'gen_sudoku.py'), '--append', str(n)])
-        ok &= run([PY, os.path.join(HERE, 'gen_honeycomb.py'), '--append', str(n)])
-        ok &= run([PY, os.path.join(HERE, 'gen_mushroom.py'), '--append', str(n)])
-        if not skip_arrow:
-            ok &= run(['node', os.path.join(HERE, 'arrow_stages.js'), '--precompute'])
-    ok &= run([PY, os.path.join(HERE, 'gen_sudoku.py'), '--check'])
-    ok &= run([PY, os.path.join(HERE, 'gen_honeycomb.py'), '--check'])
-    ok &= run([PY, os.path.join(HERE, 'gen_mushroom.py'), '--check'])
-    ok &= run(['node', os.path.join(HERE, 'arrow_stages.js'), '--check'])
-    after = stage_counts()
-    sync_games_js(after)
-    for gid in after:
-        print('%-13s %3d → %3d (+%d)' % (gid, before[gid], after[gid], after[gid] - before[gid]))
-    if not ok:
-        raise SystemExit('검사에 실패한 게임이 있어요. 위 로그를 확인해 주세요.')
-    print('모두 통과')
+    parser = argparse.ArgumentParser(description='한국 시간 기준 매주 게임별 10판 추가')
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    state_path = Path(ROOT) / 'tools/weekly-stages-state.json'
+    # Keep the lock outside tracked content. Concurrent local runs wait here.
+    with open(Path(ROOT) / '.weekly-stages.lock', 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        backup = Path(ROOT) / '.weekly-stages-backup'
+        if backup.exists():
+            saved = json.loads(state_path.read_text()) if state_path.exists() else {}
+            if (backup / 'week').exists() and (backup / 'week').read_text() not in saved:
+                for name in FILES:
+                    shutil.copy2(backup / name, Path(ROOT) / name)
+            shutil.rmtree(backup)
+        week = datetime.now(ZoneInfo('Asia/Seoul')).strftime('%G-W%V')
+        state = json.loads(state_path.read_text()) if state_path.exists() else {}
+        if not args.check and week in state:
+            print(week + ': 이미 생성 완료')
+            return
+        # Generate and validate in isolation. Failed runs leave live files intact.
+        with tempfile.TemporaryDirectory(prefix='.weekly-work-', dir=ROOT) as temp:
+            work = Path(temp)
+            for source in Path(ROOT).glob('*.js'):
+                shutil.copy2(source, work / source.name)
+            shutil.copytree(Path(ROOT) / 'tools', work / 'tools')
+            before = stage_counts()
+            commands = []
+            if not args.check:
+                commands = [[PY, 'tools/gen_' + game + '.py', '--append', '10']
+                            for game in ['sudoku', 'honeycomb', 'mushroom']]
+                commands.append(['node', 'tools/arrow_stages.js', '--append', '10', '--precompute'])
+            commands += [[PY, 'tools/gen_' + game + '.py', '--check']
+                         for game in ['sudoku', 'honeycomb', 'mushroom']]
+            commands.append(['node', 'tools/arrow_stages.js', '--check'])
+            for command in commands:
+                subprocess.run(command, cwd=work, check=True)
+            result = subprocess.check_output(
+                [PY, '-c', 'from tools.weekly_stages import stage_counts; import json; print(json.dumps(stage_counts()))'],
+                cwd=work, text=True)
+            after = json.loads(result)
+            expected = 0 if args.check else 10
+            if any(after[game] - before[game] != expected for game in before):
+                raise SystemExit('게임별 추가 개수가 일치하지 않습니다')
+            if args.check:
+                print('모두 통과', after)
+                return
+            subprocess.run([PY, '-c', 'from tools.weekly_stages import sync_games_js, stage_counts; sync_games_js(stage_counts())'], cwd=work, check=True)
+            # Journal backups permit recovery even after process interruption.
+            backup = Path(ROOT) / '.weekly-stages-backup'
+            backup.mkdir()
+            for name in FILES:
+                target = backup / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(Path(ROOT) / name, target)
+            (backup / 'week').write_text(week)
+            for name in FILES:
+                shutil.copy2(work / name, Path(ROOT) / name)
+            state[week] = after
+            pending = state_path.with_suffix('.tmp')
+            pending.write_text(json.dumps(state, indent=2) + '\n')
+            os.replace(pending, state_path)
+            shutil.rmtree(backup)
+            print(week, after)
 
 
 if __name__ == '__main__':
