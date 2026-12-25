@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#14161f" />
+  <meta name="apple-mobile-web-app-title" content="퍼즐린" />
+  <meta name="robots" content="noindex" />
+  <title>Puzzlinn 관리자 · 보안</title>
+  <style>    :root {
+      --bg: #0b0c11;
+      --panel: #161925;
+      --card: #1e2130;
+      --line: #2c3045;
+      --border: #454b68;
+      --text: #eceaf4;
+      --muted: #9a9db2;
+      --blue: #5b9bff;
+      --gold: #e6ae33;
+      --berry: #ec5560;
+      --good: #3fbf6f;
+      /* 차트 색 (어두운 바탕용 파랑 한 가지 + 오늘 강조) */
+      --bar: #338ced;
+      --bar-hover: #6aabf1;
+      --bar-soft: #1f3f66;
+      --grid: #262a3c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    header h1 { font-size: 16px; font-weight: 900; }
+    header h1 span { color: var(--gold); }
+    .tabs { display: flex; gap: 4px; background: var(--bg); border-radius: 12px; padding: 3px; }
+    .tabs a {
+      font-size: 13px; font-weight: 800; color: var(--muted); text-decoration: none;
+      padding: 6px 12px; border-radius: 9px;
+    }
+    .tabs a.on { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--border); }
+    .spacer { flex: 1; }
+    .who { font-size: 12px; color: var(--muted); }
+    button, a.btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button.on { background: var(--blue); border-color: #8bb8ff; color: #04142e; }
+    button:focus-visible, a:focus-visible, .col:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 20px 18px 60px; display: flex; flex-direction: column; gap: 18px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .toolbar .label { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 2px; }
+    .seg { display: inline-flex; gap: 4px; }
+    .updated { font-size: 12px; color: var(--muted); }
+
+    .notice {
+      font-size: 13px; line-height: 1.6;
+      color: #ffd98a; background: #2b2616;
+      border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px 14px;
+    }
+    .notice.demo { color: #bcd8ff; background: #152238; border-color: var(--blue); }
+    .notice code { background: rgba(255,255,255,.08); padding: 1px 5px; border-radius: 5px; }
+
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .tile { background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+    .tile .k { font-size: 12px; font-weight: 800; color: var(--muted); }
+    .tile .v { font-size: 28px; font-weight: 900; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; }
+    .tile .v small { font-size: 14px; font-weight: 800; color: var(--muted); margin-left: 2px; }
+    .tile .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .up { color: var(--good); font-weight: 800; }
+    .down { color: var(--berry); font-weight: 800; }
+
+    .card { background: var(--panel); border: 1.5px solid var(--line); border-radius: 18px; padding: 16px 18px 18px; }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; }
+    .card-head h2 { font-size: 15px; font-weight: 900; }
+    .card-head .sub { font-size: 12px; color: var(--muted); }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+    /* 세로 막대 차트 */
+    .vchart { position: relative; height: 220px; padding-left: 38px; }
+    .vchart.short { height: 160px; }
+    .vchart .gl { position: absolute; left: 38px; right: 0; border-top: 1px solid var(--grid); }
+    .vchart .gl span { position: absolute; right: calc(100% + 6px); top: -7px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .vchart .gl.base { border-top-color: var(--border); }
+    .vchart .cols { position: absolute; left: 38px; right: 0; top: 0; bottom: 0; display: flex; align-items: flex-end; gap: 2px; }
+    .vchart .col { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: default; min-width: 0; }
+    .vchart .bar { width: 100%; max-width: 26px; background: var(--bar); border-radius: 4px 4px 0 0; min-height: 0; transition: background .12s; }
+    .vchart .col.today .bar { background: var(--bar-hover); }
+    .vchart .col:hover .bar, .vchart .col.active .bar { background: #9dc8f7; }
+    .xlabels { display: flex; gap: 2px; margin-left: 38px; margin-top: 6px; }
+    .xlabels span { flex: 1; min-width: 0; text-align: center; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: visible; }
+
+    /* 가로 막대 목록 */
+    .hbars { display: flex; flex-direction: column; gap: 10px; }
+    .hrow { display: grid; grid-template-columns: 92px 1fr 92px; align-items: center; gap: 10px; font-size: 13px; }
+    .hrow .name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hrow .track { height: 14px; background: var(--bar-soft); border-radius: 4px; overflow: hidden; }
+    .hrow .fill { height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; }
+    .hrow .num { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .hrow .num b { color: var(--text); }
+    .empty { font-size: 13px; color: var(--muted); padding: 10px 0; }
+
+    /* 툴팁 */
+    #tip {
+      position: fixed; z-index: 20; pointer-events: none;
+      background: #0f1119; border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 7px 10px; font-size: 12px; line-height: 1.5; box-shadow: 0 6px 20px rgba(0,0,0,.5);
+      white-space: nowrap; display: none;
+    }
+    #tip b { font-size: 13px; }
+
+    /* 표 */
+    details summary { cursor: pointer; font-size: 13px; font-weight: 800; color: var(--muted); }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 800; font-size: 12px; }
+
+    .gate {
+      margin: 60px auto; max-width: 400px; text-align: center;
+      background: var(--card); border: 2px solid var(--border); border-radius: 22px; padding: 26px 22px;
+    }
+    .gate h2 { font-size: 20px; margin-bottom: 8px; }
+    .gate p { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 16px; }
+    .gate .btn, .gate button { display: inline-block; margin: 4px; }
+
+    @media (max-width: 560px) {
+      main { padding: 14px 12px 50px; }
+      .tile .v { font-size: 24px; }
+      .hrow { grid-template-columns: 74px 1fr 78px; font-size: 12px; }
+    }
+  
+    /* 보안 화면 */
+    .banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; border-radius: 18px; padding: 16px 18px; border: 1.5px solid var(--line); background: var(--panel); }
+    .banner b { font-size: 17px; font-weight: 900; }
+    .banner span { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .banner.ok { border-color: var(--good); }
+    .banner.bad { border-color: var(--berry); }
+    .banner.warn { border-color: var(--gold); }
+    .checks { list-style: none; }
+    .checks li { display: grid; grid-template-columns: 82px 1fr; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.6; }
+    .checks li:first-child { border-top: 0; padding-top: 0; }
+    .checks strong { font-weight: 800; font-size: 14px; }
+    .checks p { color: var(--muted); }
+    .checks a, .plain a { color: #8bb8ff; }
+    .badge { justify-self: start; align-self: start; font-size: 12px; font-weight: 800; border-radius: 8px; padding: 2px 8px; white-space: nowrap; border: 1.5px solid var(--border); color: var(--muted); }
+    .badge.ok { color: #7fe0a3; border-color: var(--good); }
+    .badge.bad { color: #ff9aa3; border-color: var(--berry); }
+    .badge.warn { color: #ffd98a; border-color: var(--gold); }
+    .kinds td, .kinds th { text-align: left; white-space: normal; line-height: 1.55; vertical-align: top; }
+    .kinds td:nth-child(2), .kinds th:nth-child(2) { text-align: right; white-space: nowrap; }
+    .kinds td:first-child { font-weight: 800; min-width: 110px; }
+    .kinds td:last-child { min-width: 230px; color: var(--muted); }
+    .todo { display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
+    .todo input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--blue); cursor: pointer; }
+    .plain { font-size: 13px; line-height: 1.75; color: var(--muted); padding-left: 18px; }
+    .plain b { color: var(--text); }
+    @media (max-width: 560px) { .checks li:not(.todo) { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Puzzlinn <span>관리자 모드</span></h1>
+    <nav class="tabs" aria-label="관리자 메뉴">
+      <a href="admin-stats.html">방문 통계</a>
+      <a href="admin.html">모바일 미리보기</a>
+      <a href="admin-security.html" class="on" aria-current="page">보안</a>
+    </nav>
+    <span class="spacer"></span>
+    <span id="who" class="who"></span>
+    <a class="btn" href="index.html">게임으로</a>
+  </header>
+
+  <main id="app"></main>
+  <div id="tip" role="tooltip"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="admin-guard.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const PROJECT_ID = (window.PUZZLINN_FIREBASE_CONFIG || {}).projectId || '';
+      const PREF_KEY = 'puzzlinn_admin_security';
+
+      // 종류는 vercel.json, api/trap.js, firestore.rules 와 같아야 해요
+      const KINDS = {
+        secret: { name: '비밀 설정 파일', what: '/.env 같은 파일에서 비밀번호나 키를 훔치려는 시도', safe: '사이트에 그런 파일이 없어서 빈손으로 돌아가요.' },
+        git: { name: '소스 저장소', what: '/.git 폴더로 코드를 통째로 내려받으려는 시도', safe: '폴더를 배포하지 않아요. 코드는 원래 GitHub에 공개돼 있어요.' },
+        wp: { name: '워드프레스', what: '/wp-login.php 등 워드프레스 약점을 찾는 로봇', safe: '워드프레스를 쓰지 않아서 해당이 없어요.' },
+        db: { name: 'DB 관리 도구', what: '/phpmyadmin 등 데이터베이스 관리 화면 찾기', safe: '그런 화면이 없어요. 데이터는 Firebase 규칙이 지켜요.' },
+        backup: { name: '백업 파일', what: '.zip, .sql, .bak 등 실수로 올린 백업 찾기', safe: '백업 파일을 저장소에 올리지만 않으면 괜찮아요.' },
+        login: { name: '관리자·로그인 주소 추측', what: '/admin, /login 등 흔한 주소 넣어 보기', safe: '로그인은 구글이 처리하고, 이 주소들은 없는 페이지예요.' },
+        exploit: { name: '서버 약점 공격', what: '.php, /cgi-bin 등 서버 프로그램의 약점 찾기', safe: '서버 프로그램이 거의 없는 정적 사이트라 통하지 않아요.' },
+        admin_guest: { name: '관리자 화면 열어 봄 (비로그인)', what: '로그인하지 않은 사람이 관리자 화면 주소를 연 것', safe: '로그인 안내만 보여요. 새 기기에서 연 본인일 수도 있어요.' },
+        admin_member: { name: '관리자 화면 열어 봄 (다른 계정)', what: '관리자가 아닌 구글 계정으로 관리자 화면을 연 것', safe: '“관리자만 볼 수 있어요”만 보여요. 늘어나면 눈여겨보세요.' }
+      };
+      const KIND_NAMES = Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, v.name]));
+
+      // 화면이 대신 확인할 수 없어서 직접 챙겨야 하는 것
+      const TODOS = [
+        { id: 'google2fa', title: '구글 계정 2단계 인증 켜기', text: '이 계정이 관리자 모드와 Firebase의 열쇠라 가장 중요해요.', url: 'https://myaccount.google.com/security', link: '구글 보안 설정' },
+        { id: 'github2fa', title: 'GitHub 계정 2단계 인증 켜기', text: 'main에 코드가 올라가면 바로 사이트에 배포돼요.', url: 'https://github.com/settings/security', link: 'GitHub 보안 설정' },
+        { id: 'domains', title: 'Firebase 승인된 도메인 정리', text: '내 사이트 주소와 localhost, Firebase 기본 주소만 남기고 모르는 주소는 지워요.', url: `https://console.firebase.google.com/project/${PROJECT_ID}/authentication/settings`, link: '승인된 도메인' },
+        { id: 'usage', title: 'Firestore 사용량 확인 (한 달에 한 번)', text: '쓰기가 방문자 수에 비해 갑자기 늘었다면 누군가 일부러 요청을 보내는 것일 수 있어요. 무료 한도(하루 쓰기 2만 번)를 넘으면 진행 저장이 멈춰요.', url: `https://console.firebase.google.com/project/${PROJECT_ID}/firestore/usage`, link: 'Firestore 사용량' },
+        { id: 'firewall', title: 'Vercel 방화벽 화면 확인', text: '요청이 갑자기 몰리면 여기서 Attack Mode를 켜서 로봇을 걸러낼 수 있어요. IP별 요청도 여기서 봐요.', url: 'https://vercel.com/siaes-projects/puzzlinn/firewall', link: 'Vercel 방화벽' }
+      ];
+
+      const app = document.getElementById('app');
+      const whoEl = document.getElementById('who');
+      const tip = document.getElementById('tip');
+
+      let pref = { days: 30, done: {} };
+      try { pref = Object.assign(pref, JSON.parse(localStorage.getItem(PREF_KEY)) || {}); } catch (_) {}
+      function savePref() { try { localStorage.setItem(PREF_KEY, JSON.stringify(pref)); } catch (_) {} }
+
+      let rows = []; // [{ day, n, k:{}, c:{}, h:{}, last }] 오래된 날 → 오늘
+      let checks = []; // [{ status: 'ok'|'bad'|'warn'|'unknown', title, text, html }]
+      let demo = /[?&]demo=1/.test(location.search);
+      let loadError = '';
+      let lastLoaded = null;
+
+      /* ---------- 날짜 도우미 (한국 시간) ---------- */
+      function kstDay(date) {
+        const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
+        return f.format(date);
+      }
+      function dayList(n) {
+        const out = [];
+        const now = Date.now();
+        for (let i = n - 1; i >= 0; i--) out.push(kstDay(new Date(now - i * 86400000)));
+        return out;
+      }
+      function shortDay(d) {
+        const [, m, dd] = d.split('-');
+        return `${+m}/${+dd}`;
+      }
+      function weekday(d) {
+        return '일월화수목금토'[new Date(d + 'T12:00:00+09:00').getDay()];
+      }
+
+      const num = v => (Number.isFinite(+v) && +v > 0 ? +v : 0);
+      const fmt = n => Math.round(n).toLocaleString('ko-KR');
+      function sumMap(list, key) {
+        const out = {};
+        list.forEach(r => Object.entries(r[key] || {}).forEach(([k, v]) => (out[k] = (out[k] || 0) + (+v || 0))));
+        return out;
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function niceMax(v) {
+        if (v <= 8) return v <= 4 ? 4 : 8;
+        const p = Math.pow(10, Math.floor(Math.log10(v)));
+        for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p;
+        return 10 * p;
+      }
+
+      function countryNames(map) {
+        const out = { ZZ: '알 수 없음' };
+        let dn = null;
+        try { dn = new Intl.DisplayNames(['ko'], { type: 'region' }); } catch (_) {}
+        Object.keys(map).forEach(c => {
+          if (out[c]) return;
+          try { out[c] = dn ? dn.of(c) : c; } catch (_) { out[c] = c; }
+        });
+        return out;
+      }
+      function topOnly(map, n) {
+        const e = Object.entries(map).sort((a, b) => b[1] - a[1]);
+        return Object.fromEntries(e.slice(0, n));
+      }
+
+      /* ---------- 해킹 시도 기록 불러오기 ---------- */
+      const emptyRow = day => ({ day, n: 0, k: {}, c: {}, h: {}, last: null });
+
+      async function readDaily(name, days) {
+        const snap = await firebase.firestore()
+          .collection(name)
+          .where(firebase.firestore.FieldPath.documentId(), '>=', days[0])
+          .get();
+        const out = {};
+        snap.forEach(doc => (out[doc.id] = doc.data()));
+        return out;
+      }
+
+      function makeDemo() {
+        let seed = 11;
+        const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+        const share = { wp: 0.34, secret: 0.24, exploit: 0.16, git: 0.1, login: 0.08, backup: 0.04, db: 0.04 };
+        const where = { US: 0.36, CN: 0.18, NL: 0.14, RU: 0.12, DE: 0.1, SG: 0.07, KR: 0.03 };
+        return dayList(90).map((day, i) => {
+          const r = emptyRow(day);
+          const base = 12 + rnd() * 25 + (i === 78 ? 210 : 0);
+          Object.entries(share).forEach(([k, s]) => (r.k[k] = Math.round(base * s * (0.6 + rnd() * 0.8))));
+          if (rnd() < 0.25) r.k.admin_guest = 1 + Math.floor(rnd() * 2);
+          if (rnd() < 0.05) r.k.admin_member = 1;
+          r.n = Object.values(r.k).reduce((a, b) => a + b, 0);
+          Object.entries(where).forEach(([c, s]) => (r.c[c] = Math.round(r.n * s)));
+          for (let h = 0; h < 24; h++) r.h[String(h).padStart(2, '0')] = Math.round((r.n / 24) * (0.4 + rnd() * 1.2));
+          return r;
+        });
+      }
+
+      /* ---------- 자동 점검 ---------- */
+      const RULES_URL = `https://console.firebase.google.com/project/${PROJECT_ID}/firestore/rules`;
+      const RULES_FIX = `<a href="${RULES_URL}" target="_blank" rel="noopener">Firebase 규칙 화면</a>에 저장소의 <a href="https://github.com/aisiae/puzzlinn/blob/main/firestore.rules" target="_blank" rel="noopener">firestore.rules</a> 내용을 붙여 넣고 <b>게시</b>를 눌러 주세요.`;
+
+      // 로그인 정보 없이 직접 읽어 봐서, 정말로 막히는지 확인해요
+      async function checkLocked(title, collection) {
+        try {
+          const res = await fetch(
+            `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${collection}?pageSize=1`,
+            { cache: 'no-store' }
+          );
+          if (res.status === 403) return { status: 'ok', title, html: '로그인 없이 읽어 봤더니 거절됐어요.' };
+          if (res.ok) return { status: 'bad', title, html: `<b>로그인하지 않아도 읽혀요.</b> 바로 고쳐야 해요. ${RULES_FIX}` };
+          return { status: 'unknown', title, html: `확인하지 못했어요 (응답 ${res.status}).` };
+        } catch (_) {
+          return { status: 'unknown', title, html: '네트워크 문제로 확인하지 못했어요. 새로고침해 보세요.' };
+        }
+      }
+
+      async function checkHeaders() {
+        const title = '브라우저 보호 설정';
+        try {
+          const res = await fetch('index.html', { method: 'HEAD', cache: 'no-store' });
+          const miss = [];
+          if (!/sameorigin|deny/i.test(res.headers.get('x-frame-options') || '')) miss.push('다른 사이트에 몰래 끼워 넣기 방지');
+          if (!/nosniff/i.test(res.headers.get('x-content-type-options') || '')) miss.push('파일 종류 속이기 방지');
+          if (!res.headers.get('strict-transport-security')) miss.push('HTTPS 강제');
+          return miss.length
+            ? { status: 'warn', title, html: `빠진 설정: ${miss.map(esc).join(', ')}. vercel.json 이 배포됐는지 확인해 주세요.` }
+            : { status: 'ok', title, html: 'HTTPS 강제, 끼워 넣기 방지, 파일 종류 속이기 방지가 모두 켜져 있어요.' };
+        } catch (_) {
+          return { status: 'unknown', title, html: '확인하지 못했어요.' };
+        }
+      }
+
+      async function checkTrap() {
+        const title = '해킹 시도 기록 기능';
+        try {
+          const res = await fetch('/api/trap?k=ping', { cache: 'no-store' });
+          const body = res.ok ? await res.json() : {};
+          if (body.ok) return { status: 'ok', title, html: '기록하는 함수가 배포돼 있고 응답해요.' };
+        } catch (_) {}
+        return { status: 'bad', title, html: '기록하는 함수(api/trap.js)가 응답하지 않아요. 지금은 시도가 있어도 세지 못해요. Vercel 배포 상태를 확인해 주세요.' };
+      }
+
+      // 방문 통계 숫자가 앞뒤가 맞는지 검사해요. 정상 기록이라면 항상 맞아야 하는 식이에요.
+      function checkStats(byDay) {
+        const title = '방문 통계 조작 흔적';
+        const total = m => Object.values(m || {}).reduce((a, v) => a + num(v), 0);
+        const odd = [];
+        const past = [];
+        Object.keys(byDay).sort().forEach(day => {
+          const r = byDay[day];
+          const why = [];
+          if (num(r.uv) > num(r.pv)) why.push('방문자가 페이지뷰보다 많음');
+          if (num(r.nv) > num(r.uv)) why.push('신규가 방문자보다 많음');
+          if (num(r.mv) > num(r.pv)) why.push('회원이 페이지뷰보다 많음');
+          if (total(r.p) !== num(r.pv)) why.push('게임별 합계가 다름');
+          if (total(r.h) !== num(r.pv)) why.push('시간대 합계가 다름');
+          if (total(r.d) !== num(r.uv) || total(r.r) !== num(r.uv)) why.push('기기·유입 합계가 다름');
+          const recent = past.slice(-14).sort((a, b) => a - b);
+          const mid = recent[Math.floor(recent.length / 2)] || 0;
+          if (recent.length >= 5 && num(r.pv) >= 300 && num(r.pv) > mid * 10) why.push('페이지뷰가 평소의 10배 이상 (인기일 수도 있어요)');
+          past.push(num(r.pv));
+          if (why.length) odd.push(`${shortDay(day)}: ${why.join(', ')}`);
+        });
+        const n = Object.keys(byDay).length;
+        if (!n) return { status: 'unknown', title, html: '아직 검사할 방문 기록이 없어요.' };
+        return odd.length
+          ? { status: 'warn', title, html: `앞뒤가 안 맞는 날이 ${odd.length}일 있어요. ${odd.slice(-5).reverse().map(esc).join(' / ')}` }
+          : { status: 'ok', title, html: `최근 90일 중 기록이 있는 ${n}일의 숫자가 모두 앞뒤가 맞아요.` };
+      }
+
+      async function load() {
+        loadError = '';
+        const days = dayList(90);
+        if (demo) {
+          rows = makeDemo();
+          checks = [
+            { status: 'ok', title: '회원 정보 잠금', html: '로그인 없이 읽어 봤더니 거절됐어요.' },
+            { status: 'ok', title: '방문 통계 잠금', html: '로그인 없이 읽어 봤더니 거절됐어요.' },
+            { status: 'warn', title: '방문 통계 조작 흔적', html: '앞뒤가 안 맞는 날이 1일 있어요. 12/3: 방문자가 페이지뷰보다 많음' }
+          ];
+        } else {
+          app.setAttribute('aria-busy', 'true');
+          if (!rows.length) app.innerHTML = '<p class="empty">점검하고 있어요…</p>';
+          const attempts = readDaily('security_daily', days).then(
+            byDay => {
+              rows = days.map(d => Object.assign(emptyRow(d), byDay[d]));
+              return { status: 'ok', title: 'Firebase 보안 규칙', html: '해킹 시도 기록이 포함된 새 규칙이 게시돼 있어요.' };
+            },
+            err => {
+              console.error(err);
+              rows = days.map(emptyRow);
+              const denied = err && err.code === 'permission-denied';
+              loadError = denied ? 'rules' : 'error';
+              return denied
+                ? { status: 'bad', title: 'Firebase 보안 규칙', html: `<b>새 규칙이 아직 게시되지 않았어요.</b> 게시하기 전에는 해킹 시도가 저장되지 않고, 방문 통계 숫자를 부풀릴 수 있는 빈틈도 남아 있어요. ${RULES_FIX}` }
+                : { status: 'unknown', title: 'Firebase 보안 규칙', html: '기록을 불러오지 못해서 확인하지 못했어요. 새로고침해 보세요.' };
+            }
+          );
+          const stats = readDaily('stats_daily', days).then(checkStats, () => ({ status: 'unknown', title: '방문 통계 조작 흔적', html: '방문 통계를 읽지 못했어요.' }));
+          checks = await Promise.all([
+            attempts,
+            checkLocked('회원 정보 잠금', 'users'),
+            checkLocked('방문 통계 잠금', 'stats_daily'),
+            checkLocked('해킹 시도 기록 잠금', 'security_daily'),
+            checkTrap(),
+            checkHeaders(),
+            stats
+          ]);
+          app.removeAttribute('aria-busy');
+        }
+        lastLoaded = new Date();
+        render();
+      }
+
+      /* ---------- 그리기 ---------- */
+      function vchart(items, opts) {
+        // items: [{ label, value, tip, today }]
+        const max = niceMax(Math.max(1, ...items.map(i => i.value)));
+        const ticks = [0, 0.25, 0.5, 0.75, 1];
+        const every = Math.ceil(items.length / (opts.maxLabels || 10));
+        let html = `<div class="vchart${opts.short ? ' short' : ''}" role="img" aria-label="${esc(opts.aria)}">`;
+        ticks.forEach(t => {
+          html += `<div class="gl${t === 0 ? ' base' : ''}" style="bottom:${t * 100}%"><span>${fmt(max * t)}</span></div>`;
+        });
+        html += '<div class="cols">';
+        items.forEach((it, i) => {
+          const h = (it.value / max) * 100;
+          html += `<div class="col${it.today ? ' today' : ''}" tabindex="0" data-tip="${esc(it.tip)}" aria-label="${esc(it.tip.replace(/\|/g, ', '))}"><div class="bar" style="height:${h}%"></div></div>`;
+        });
+        html += '</div></div><div class="xlabels" aria-hidden="true">';
+        items.forEach((it, i) => {
+          const last = items.length - 1;
+          const show = opts.labelAll || i === last || (i % every === 0 && last - i >= Math.ceil(every / 2));
+          html += `<span>${show ? esc(it.label) : ''}</span>`;
+        });
+        html += '</div>';
+        return html;
+      }
+
+      function hbars(map, names, unit) {
+        const entries = Object.entries(map).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+        if (!entries.length) return '<p class="empty">아직 기록이 없어요.</p>';
+        const total = entries.reduce((a, [, v]) => a + v, 0);
+        const max = entries[0][1];
+        return (
+          '<div class="hbars">' +
+          entries
+            .map(([k, v]) => {
+              const pct = Math.round((v / total) * 100);
+              return `<div class="hrow"><span class="name" title="${esc(names[k] || k)}">${esc(names[k] || k)}</span>` +
+                `<span class="track"><span class="fill" style="display:block;width:${(v / max) * 100}%"></span></span>` +
+                `<span class="num"><b>${fmt(v)}</b>${unit} · ${pct}%</span></div>`;
+            })
+            .join('') +
+          '</div>'
+        );
+      }
+
+      const BADGE = { ok: '✓ 정상', bad: '✕ 고쳐야 함', warn: '! 확인 필요', unknown: '? 확인 못 함' };
+
+      function banner() {
+        const count = s => checks.filter(c => c.status === s).length;
+        const bad = count('bad');
+        const warn = count('warn');
+        const unknown = count('unknown');
+        if (bad) return `<section class="banner bad"><b>고쳐야 할 것이 ${bad}개 있어요</b><span>아래 자동 점검에서 방법을 확인해 주세요.</span></section>`;
+        if (warn) return `<section class="banner warn"><b>확인할 것이 ${warn}개 있어요</b><span>급하지는 않지만 아래 자동 점검을 한번 봐 주세요.</span></section>`;
+        if (unknown) return `<section class="banner warn"><b>${unknown}개 항목은 확인하지 못했어요</b><span>나머지 점검은 모두 정상이에요.</span></section>`;
+        return '<section class="banner ok"><b>자동 점검이 모두 정상이에요</b><span>해킹 시도 숫자가 있어도 대부분 인터넷 전체를 훑는 로봇이라 걱정하지 않아도 돼요.</span></section>';
+      }
+
+      function render() {
+        const period = rows.slice(-pref.days);
+        const today = rows[rows.length - 1];
+        const yesterday = rows[rows.length - 2];
+        const total = period.reduce((a, r) => a + num(r.n), 0);
+        const kinds = sumMap(period, 'k');
+        const adminTries = num(kinds.admin_guest) + num(kinds.admin_member);
+        const okCount = checks.filter(c => c.status === 'ok').length;
+        const lastRow = rows.slice().reverse().find(r => r.last && r.last.toDate);
+        const lastText = lastRow
+          ? lastRow.last.toDate().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+          : '';
+
+        let html = '';
+        if (demo) {
+          html += '<div class="notice demo"><b>예시 데이터</b>로 보고 있어요. 실제 해킹 시도 기록이 아니에요. ' +
+            '<button type="button" id="btn-real">실제 기록 보기</button></div>';
+        }
+        html += banner();
+
+        html += '<div class="toolbar"><span class="label">기간</span><div class="seg">' +
+          [7, 30, 90].map(n => `<button type="button" data-days="${n}" class="${pref.days === n ? 'on' : ''}" aria-pressed="${pref.days === n}">최근 ${n}일</button>`).join('') +
+          '</div><span class="spacer"></span>' +
+          `<span class="updated">점검한 시각 ${lastLoaded.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>` +
+          '<button type="button" id="btn-reload">다시 점검</button></div>';
+
+        // 기록을 못 읽었을 때 0으로 보이면 "공격이 없다"로 오해할 수 있어서 '–'로 보여 줘요
+        const n = v => (loadError ? '–' : fmt(v) + '<small>회</small>');
+        html += '<section class="tiles" aria-label="핵심 숫자">' +
+          `<div class="tile"><div class="k">오늘 해킹 시도</div><div class="v">${n(num(today.n))}</div><div class="s">${loadError ? '기록을 읽을 수 없어요' : `어제 ${fmt(num(yesterday.n))}회`}</div></div>` +
+          `<div class="tile"><div class="k">최근 ${pref.days}일 합계</div><div class="v">${n(total)}</div><div class="s">${lastText ? '마지막 ' + esc(lastText) : '하루 평균 ' + (loadError ? '–' : fmt(total / pref.days) + '회')}</div></div>` +
+          `<div class="tile"><div class="k">관리자 화면 접근</div><div class="v">${n(adminTries)}</div><div class="s">다른 계정으로 로그인 ${loadError ? '–' : fmt(num(kinds.admin_member)) + '회'}</div></div>` +
+          `<div class="tile"><div class="k">자동 점검</div><div class="v">${okCount}<small>/ ${checks.length} 정상</small></div><div class="s">이 화면을 열 때마다 다시 확인해요</div></div>` +
+          '</section>';
+
+        html += '<section class="card"><div class="card-head"><h2>자동 점검</h2><span class="sub">고칠 것이 있으면 방법까지 알려 드려요</span></div><ul class="checks">' +
+          checks.map(c => `<li><span class="badge ${c.status}">${BADGE[c.status]}</span><div><strong>${esc(c.title)}</strong><p>${c.html}</p></div></li>`).join('') +
+          '</ul></section>';
+
+        if (!loadError) {
+          html += '<section class="card"><div class="card-head"><h2>일별 해킹 시도</h2><span class="sub">막대에 마우스를 올리거나 눌러 보세요 · 밝은 막대 = 오늘</span></div>' +
+            vchart(
+              period.map(r => ({
+                label: shortDay(r.day),
+                value: num(r.n),
+                today: r.day === today.day,
+                tip: `${shortDay(r.day)} (${weekday(r.day)})${r.day === today.day ? ' 오늘' : ''}|${fmt(num(r.n))}회` +
+                  Object.entries(r.k || {}).filter(([k, v]) => KINDS[k] && num(v)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `|${KINDS[k].name} ${fmt(num(v))}회`).join('')
+              })),
+              { aria: `최근 ${pref.days}일 일별 해킹 시도 막대 차트`, maxLabels: pref.days === 7 ? 7 : 8 }
+            ) + '</section>';
+
+          const list = Object.entries(kinds).filter(([k, v]) => KINDS[k] && num(v)).sort((a, b) => b[1] - a[1]);
+          html += `<section class="card"><div class="card-head"><h2>무엇을 노렸나</h2><span class="sub">최근 ${pref.days}일</span></div>` +
+            (list.length
+              ? '<div class="table-wrap" style="margin-top:0"><table class="kinds"><thead><tr><th>종류</th><th>횟수</th><th>어떤 시도인가</th><th>우리 사이트는</th></tr></thead><tbody>' +
+                list.map(([k, v]) => `<tr><td>${esc(KINDS[k].name)}</td><td>${fmt(num(v))}회</td><td>${esc(KINDS[k].what)}</td><td>${esc(KINDS[k].safe)}</td></tr>`).join('') +
+                '</tbody></table></div>'
+              : '<p class="empty">아직 기록된 시도가 없어요. 배포한 뒤부터 쌓여요.' + (demo ? '' : ' <button type="button" id="btn-demo">예시 데이터로 화면 보기</button>') + '</p>') +
+            '</section>';
+
+          const countries = topOnly(sumMap(period, 'c'), 8);
+          const hourMap = sumMap(period, 'h');
+          const hourItems = [];
+          for (let h = 0; h < 24; h++) {
+            const v = num(hourMap[String(h).padStart(2, '0')]);
+            hourItems.push({ label: String(h), value: v, tip: `${h}시~${h + 1}시|${fmt(v)}회 (${pref.days}일 합계)` });
+          }
+          html += '<div class="grid2">' +
+            `<section class="card"><div class="card-head"><h2>어느 나라에서</h2><span class="sub">많은 순 8곳 · 실제 위치와 다를 수 있어요</span></div>${hbars(countries, countryNames(countries), '회')}</section>` +
+            `<section class="card"><div class="card-head"><h2>시간대</h2><span class="sub">한국 시간 · 최근 ${pref.days}일 합계</span></div>` +
+            vchart(hourItems, { aria: '시간대별 해킹 시도 막대 차트', short: true, maxLabels: 8 }) + '</section></div>';
+        }
+
+        html += '<section class="card"><div class="card-head"><h2>직접 챙길 것</h2><span class="sub">이 화면이 대신 확인할 수 없는 항목이에요. 체크는 이 브라우저에만 저장돼요</span></div><ul class="checks">' +
+          TODOS.map(t => `<li class="todo"><input type="checkbox" id="todo-${t.id}" data-todo="${t.id}"${pref.done[t.id] ? ' checked' : ''} /><div><label for="todo-${t.id}"><strong>${esc(t.title)}</strong></label><p>${esc(t.text)} <a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.link)} 열기</a></p></div></li>`).join('') +
+          '</ul></section>';
+
+        html += '<section class="card"><div class="card-head"><h2>이 화면이 못 보는 것</h2></div><ul class="plain">' +
+          '<li><b>목록에 없는 주소</b>로 온 요청과 대량 접속(디도스)은 여기서 세지 않아요. Vercel 방화벽 화면에서 봐요.</li>' +
+          '<li><b>구글 로그인 실패</b>나 계정 도용 시도는 구글만 알 수 있어요.</li>' +
+          '<li><b>Firebase에 직접 보낸 요청</b>은 규칙이 막지만 횟수는 남지 않아요.</li>' +
+          '<li><b>게임 기록을 스스로 고치는 회원</b>은 찾아내지 못해요. 자기 기록만 바뀌고 다른 회원에게는 영향이 없어요.</li>' +
+          '<li>횟수는 <b>대략적인 값</b>이에요. 요청이 몰리면 덜 셀 수 있고, 방법을 아는 사람이 숫자를 부풀릴 수도 있어요. 누구인지(IP)는 저장하지 않아요.</li>' +
+          '</ul></section>';
+
+        app.innerHTML = html;
+        bind();
+      }
+
+      function bind() {
+        const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+        app.querySelectorAll('[data-days]').forEach(b => b.addEventListener('click', () => { pref.days = +b.dataset.days; savePref(); render(); }));
+        app.querySelectorAll('[data-todo]').forEach(c => c.addEventListener('change', () => { pref.done[c.dataset.todo] = c.checked; savePref(); }));
+        on('btn-reload', load);
+        on('btn-demo', () => { demo = true; load(); });
+        on('btn-real', () => { demo = false; load(); });
+      }
+
+      /* ---------- 툴팁 (마우스, 키보드, 터치) ---------- */
+      let activeCol = null;
+      function showTip(col, x, y) {
+        if (activeCol && activeCol !== col) activeCol.classList.remove('active');
+        activeCol = col;
+        col.classList.add('active');
+        const parts = col.dataset.tip.split('|');
+        tip.innerHTML = `<b>${esc(parts[0])}</b>` + parts.slice(1).map(p => `<br>${esc(p)}`).join('');
+        tip.style.display = 'block';
+        const w = tip.offsetWidth;
+        const h = tip.offsetHeight;
+        let left = x - w / 2;
+        left = Math.max(8, Math.min(window.innerWidth - w - 8, left));
+        let top = y - h - 14;
+        if (top < 8) top = y + 18;
+        tip.style.left = left + 'px';
+        tip.style.top = top + 'px';
+      }
+      function hideTip() {
+        tip.style.display = 'none';
+        if (activeCol) activeCol.classList.remove('active');
+        activeCol = null;
+      }
+      app.addEventListener('pointermove', e => {
+        const col = e.target.closest('.col');
+        if (col) showTip(col, e.clientX, e.clientY);
+        else if (e.pointerType === 'mouse') hideTip();
+      });
+      app.addEventListener('pointerdown', e => {
+        const col = e.target.closest('.col');
+        if (col) showTip(col, e.clientX, e.clientY);
+        else hideTip();
+      });
+      app.addEventListener('pointerleave', hideTip);
+      app.addEventListener('focusin', e => {
+        const col = e.target.closest('.col');
+        if (!col) return;
+        const r = col.getBoundingClientRect();
+        showTip(col, r.left + r.width / 2, r.top + r.height * 0.4);
+      });
+      app.addEventListener('focusout', hideTip);
+      window.addEventListener('scroll', hideTip, { passive: true });
+
+      /* ---------- 관리자 확인 ---------- */
+      function showGate(title, text, withLogin) {
+        app.innerHTML = '';
+        const g = document.createElement('div');
+        g.className = 'gate';
+        g.innerHTML = `<h2>${esc(title)}</h2><p>${esc(text)}</p>`;
+        if (withLogin) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = 'Google 계정으로 로그인';
+          b.addEventListener('click', () => PuzzlinnAuth.signIn().catch(err => console.error(err)));
+          g.appendChild(b);
+        }
+        const back = document.createElement('a');
+        back.className = 'btn';
+        back.href = 'index.html';
+        back.textContent = '게임으로 돌아가기';
+        g.appendChild(back);
+        app.appendChild(g);
+      }
+
+      let started = false;
+      PuzzlinnAuth.onChange(st => {
+        if (!st.configured) {
+          // 관리자 확인을 할 수 없으면 아무것도 보여 주지 않아요
+          whoEl.textContent = '';
+          showGate('관리자 확인 불가', 'Firebase 설정이 없어서 관리자 확인을 할 수 없어요.', false);
+          return;
+        }
+        if (!st.user) {
+          started = false;
+          whoEl.textContent = '';
+          showGate('관리자 로그인', '관리자로 등록된 구글 계정으로 로그인해 주세요.', true);
+          return;
+        }
+        whoEl.textContent = st.user.email;
+        if (!st.isAdmin) {
+          started = false;
+          showGate('관리자만 볼 수 있어요', `${st.user.email} 계정은 관리자 목록(firebase-config.js 의 PUZZLINN_ADMIN_EMAILS)에 없어요.`, false);
+          return;
+        }
+        if (!started) { started = true; load(); }
+      });
+    })();
+  </script>
+</body>
+</html>

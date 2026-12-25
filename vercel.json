@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/(\\.git(?:/.*)?)", "destination": "/api/trap?k=git" },
+    { "source": "/(\\.(?!well-known).*)", "destination": "/api/trap?k=secret" },
+    { "source": "/(.*\\.(?:env|pem|key|ini|yml|yaml|log))", "destination": "/api/trap?k=secret" },
+    { "source": "/((?:wp-admin|wp-content|wp-includes|wp-json|wordpress)(?:/.*)?)", "destination": "/api/trap?k=wp" },
+    { "source": "/((?:wp-|xmlrpc).*\\.php)", "destination": "/api/trap?k=wp" },
+    { "source": "/((?:phpmyadmin|phpMyAdmin|pma|mysql|adminer)(?:/.*)?)", "destination": "/api/trap?k=db" },
+    { "source": "/(.*\\.(?:sql|bak|old|backup|zip|tar|gz|rar|7z))", "destination": "/api/trap?k=backup" },
+    { "source": "/((?:admin|administrator|login|manager|console|dashboard)(?:/.*)?)", "destination": "/api/trap?k=login" },
+    { "source": "/((?:cgi-bin|vendor|actuator|solr|boaform|HNAP1)(?:/.*)?)", "destination": "/api/trap?k=exploit" },
+    { "source": "/(.*\\.(?:php|asp|aspx|jsp|cgi))", "destination": "/api/trap?k=exploit" }
+  ]
+}
