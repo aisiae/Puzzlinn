@@ -316,23 +316,45 @@
     return d;
   }
 
-  /* 이웃한 칸 사이의 얇은 홈. 윗면 안에만 그리고, 높이가 있는 모서리와 앞면은 지나가지 않아요. */
+  /* 칸 하나가 윗면에서 차지하는 자리 {x0, x1, y0, y1}.
+     앞면 두께 때문에 윗면은 칸보다 위로 올라가 있어서, 판의 칸 경계가 아니라
+     눈에 보이는 윗면(한 줄로 이어진 칸들)을 똑같은 크기로 나눕니다. */
+  const RIM = 3 + 7; // 블록 바깥 여백 + 깎인 모서리
+  function panel(cells, x, y) {
+    const at = (i, j) => cells.some(c => c[0] === i && c[1] === j);
+    const cut = (pos, before, after, tail) => {
+      const from = (pos - before) * U + RIM;
+      const size = ((pos + after + 1) * U - tail - from) / (before + after + 1);
+      return [from + size * before, from + size * (before + 1)];
+    };
+    const run = (dx, dy) => {
+      let n = 0;
+      while (at(x + dx * (n + 1), y + dy * (n + 1))) n++;
+      return n;
+    };
+    const [x0, x1] = cut(x, run(-1, 0), run(1, 0), RIM);
+    const [y0, y1] = cut(y, run(0, -1), run(0, 1), RIM + THICK);
+    return { x0, x1, y0, y1 };
+  }
+
+  /* 나뉜 자리 사이의 얇은 홈. 윗면 안에만 그리고, 높이가 있는 모서리와 앞면은 지나가지 않아요. */
   function seams(cells) {
-    const has = new Set(cells.map(c => c.join()));
-    const at = (x, y) => has.has([x, y].join());
-    const edge = 3 + 7 + 2; // 옆·위 모서리 폭
-    const foot = edge + THICK; // 아래 모서리 + 앞면
+    const at = (x, y) => cells.some(c => c[0] === x && c[1] === y);
+    const gap = 2;
     let d = '';
     cells.forEach(([x, y]) => {
-      if (at(x + 1, y)) {
-        const from = at(x, y - 1) && at(x + 1, y - 1) ? 0 : edge;
-        const to = at(x, y + 1) && at(x + 1, y + 1) ? 100 : 100 - foot;
-        d += `M${(x + 1) * U} ${y * U + from}V${y * U + to}`;
+      const p = panel(cells, x, y);
+      const right = at(x + 1, y);
+      const below = at(x, y + 1);
+      if (right) {
+        const from = at(x, y - 1) && at(x + 1, y - 1) ? p.y0 : y * U + RIM + gap;
+        const to = below && at(x + 1, y + 1) ? p.y1 : (y + 1) * U - RIM - THICK - gap;
+        d += `M${p.x1} ${from}V${to}`;
       }
-      if (at(x, y + 1)) {
-        const from = at(x - 1, y) && at(x - 1, y + 1) ? 0 : edge;
-        const to = at(x + 1, y) && at(x + 1, y + 1) ? 100 : 100 - edge;
-        d += `M${x * U + from} ${(y + 1) * U}H${x * U + to}`;
+      if (below) {
+        const from = at(x - 1, y) && at(x - 1, y + 1) ? p.x0 : x * U + RIM + gap;
+        const to = right && at(x + 1, y + 1) ? p.x1 : (x + 1) * U - RIM - gap;
+        d += `M${from} ${p.y1}H${to}`;
       }
     });
     return d;
@@ -448,8 +470,8 @@
     }
     if (b.ice > 0) {
       // 얼음은 윗면만 덮어서 앞면 색으로 어떤 색 블록인지 알 수 있음
-      const [nx, ny] = centerCell(sh);
-      const cracks = sh.cells.filter(([x, y]) => x * U + 50 !== nx || y * U + 41 !== ny);
+      const mid = midCell(sh);
+      const cracks = sh.cells.filter(c => c !== mid);
       h += `<path class="cb-ice" d="${face}"/>` +
         (seam ? `<path d="${seam}" stroke="#fff" stroke-width="3" opacity=".6" fill="none"/>` : '') +
         `<path d="${cracks.map(([x, y]) => `M${x * U + 16} ${y * U + 32}l20-12 12 8M${x * U + 60} ${y * U + 70}l14-10 12 5`).join('')}" stroke="#fff" stroke-width="3.5" fill="none" opacity=".75" stroke-linecap="round"/>`;
@@ -463,12 +485,15 @@
   }
 
   // 모양의 가운데에 가장 가까운 칸의 중심
-  function centerCell(sh) {
-    const c = sh.cells.slice().sort((p, q) => dist(p) - dist(q))[0];
+  function midCell(sh) {
+    return sh.cells.slice().sort((p, q) => dist(p) - dist(q))[0];
     function dist(p) {
       return Math.abs(p[0] + 0.5 - sh.w / 2) + Math.abs(p[1] + 0.5 - sh.h / 2);
     }
-    return [c[0] * U + 50, c[1] * U + 41];
+  }
+  function centerCell(sh) {
+    const p = panel(sh.cells, ...midCell(sh));
+    return [(p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2];
   }
 
   /* 한 방향으로만 움직이는 블록: 그 방향으로 가장 긴 줄에 흰 화살표 */
