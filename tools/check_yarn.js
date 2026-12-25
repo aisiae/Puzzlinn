@@ -39,7 +39,8 @@ if (require.main === module) {
     assert.equal(s.id, i + 1);
     assert.equal(s.art.length, s.size * s.size);
     const need = {};
-    s.art.split('').forEach(c => (need[c] = (need[c] || 0) + 1));
+    assert.equal(s.over.length % s.size, 0);
+    (s.art + s.over).split('').forEach(c => (need[c] = (need[c] || 0) + 1));
     s.queue.flat().forEach(q => (need[q.c] -= q.n));
     assert(Object.values(need).every(n => n === 0), `${s.id}: 용량 합이 다름`);
     const path = solve(s);
@@ -52,7 +53,7 @@ if (require.main === module) {
     assert(Yarn.won(st));
   });
   // 규칙 확인: 가려진 색은 못 감고, 슬롯이 차면 막힘, 코바늘은 가려진 색도 감음
-  const tiny = { size: 2, rows: ['rr', 'bb'], slots: 1, queue: [[{ c: 'r', n: 2 }], [{ c: 'b', n: 2 }]] };
+  const tiny = { size: 2, art: 'rrbb', over: '', slots: 1, queue: [[{ c: 'r', n: 2 }], [{ c: 'b', n: 2 }]] };
   const st = Yarn.create(tiny);
   Yarn.pick(st, 0);
   assert.equal(Yarn.step(st).length, 0);
@@ -62,6 +63,14 @@ if (require.main === module) {
   Yarn.settle(st);
   Yarn.pick(st, 1);
   assert(Yarn.won(Yarn.settle(st)));
+  // 같은 색 3개는 가운데 하나로 합쳐짐
+  const tri = Yarn.create({ size: 2, art: 'rrrrbb', over: '', slots: 3, queue: [[{ c: 'r', n: 2 }, { c: 'r', n: 1 }, { c: 'r', n: 1 }, { c: 'b', n: 2 }]] });
+  [0, 0, 0].forEach(q => Yarn.pick(tri, q));
+  assert.deepEqual(Yarn.merge(tri), { from: [0, 1, 2], to: 1 });
+  assert.equal(tri.slots[1].left, 4);
+  Yarn.settle(tri);
+  Yarn.pick(tri, 0);
+  assert(Yarn.won(Yarn.settle(tri)));
   console.log(`${STAGES.length}개 스테이지 모두 클리어 가능`);
 }
 module.exports = { solve };

@@ -4,43 +4,46 @@
    화면(yarn.js)과 스테이지 생성기(tools/gen_yarn.js)가 같이 씁니다.
 
    규칙
-   - 그림은 size×size 칸의 '코'로 되어 있고, 아래에서부터 풀립니다.
-     세로줄마다 맨 아래에 남아 있는 코만 풀 수 있어요.
+   - 그림은 세로줄(코의 기둥)로 되어 있고, 줄마다 맨 아래 코만 풀 수 있어요.
+     아래가 풀리면 그 줄이 통째로 내려오고, 그림 위에 숨어 있던 실이 이어서 나옵니다.
    - 실뭉치 줄(queue)에서는 줄마다 맨 앞 실뭉치만 고를 수 있어요.
-   - 고른 실뭉치는 빈 슬롯에 올라가 같은 색 코를 감고, 다 감으면 슬롯을 비웁니다.
+   - 고른 실뭉치는 빈 슬롯에 올라가, 맨 아래가 같은 색인 모든 줄에서 한꺼번에 실을 감습니다.
+     다 감으면 슬롯을 비웁니다.
+   - 슬롯에 같은 색이 3개 모이면 하나로 합쳐져 슬롯 2칸이 비어요.
    - 슬롯이 꽉 찼는데 아무 실도 감을 수 없으면 막힌 것.
-   - 색마다 실뭉치 용량의 합 = 그림 속 코 수. 그래서 다 감으면 그림도 다 풀려요.
+   - 색마다 실뭉치 용량의 합 = 코 수. 그래서 다 감으면 그림도 다 풀려요.
 ========================================================= */
 const Yarn = (() => {
-  const EMPTY = '.';
+  const FREE_PER_STEP = 8; // 코바늘을 쓴 실뭉치가 한 박자에 감는 코 수
 
+  /* cols[x] = 그 줄의 코 색들 (위 → 아래 순서라서 맨 아래 코가 배열 끝) */
   function create(stage) {
     const size = stage.size;
+    const all = (stage.over || '') + stage.art;
+    const cols = Array.from({ length: size }, () => []);
+    for (let i = 0; i < all.length; i++) cols[i % size].push(all[i]);
     return {
       size,
-      grid: stage.rows.join('').split(''),
-      low: Array(size).fill(size - 1), // 세로줄마다 맨 아래 남은 코의 y (-1이면 빈 줄)
-      left: size * size,
+      cols,
+      left: all.length,
+      total: all.length,
       slots: Array(stage.slots).fill(null),
       queue: stage.queue.map(col => col.map(s => ({ c: s.c, n: s.n, hidden: !!s.hidden })))
     };
   }
 
   function clone(st) {
-    return {
-      size: st.size,
-      grid: st.grid.slice(),
-      low: st.low.slice(),
-      left: st.left,
+    return Object.assign({}, st, {
+      cols: st.cols.map(c => c.slice()),
       slots: st.slots.map(s => s && Object.assign({}, s)),
       queue: st.queue.map(col => col.slice())
-    };
+    });
   }
 
   /* 실뭉치를 첫 빈 슬롯에 올립니다. 슬롯 번호를 돌려주고, 꽉 찼으면 -1 */
   function place(st, spool) {
     const i = st.slots.indexOf(null);
-    if (i >= 0) st.slots[i] = { c: spool.c, n: spool.n, left: spool.n, x: st.size / 2, free: false };
+    if (i >= 0) st.slots[i] = { c: spool.c, n: spool.n, left: spool.n, free: false };
     return i;
   }
 
@@ -53,60 +56,90 @@ const Yarn = (() => {
     return i;
   }
 
-  /* 이 슬롯이 다음에 풀 코: 가장 아래, 그다음 방금 풀던 곳에서 가까운 순서 */
-  function nextStitch(st, s) {
-    let bx = -1, by = -1, bd = 0;
-    for (let x = 0; x < st.size; x++) {
-      let y = st.low[x];
-      // 코바늘을 쓴 실뭉치는 가려진 코도 꺼낼 수 있음
-      if (s.free) while (y >= 0 && st.grid[y * st.size + x] !== s.c) y--;
-      if (y < 0 || st.grid[y * st.size + x] !== s.c) continue;
-      const d = Math.abs(x - s.x);
-      if (y > by || (y === by && d < bd)) {
-        bx = x;
-        by = y;
-        bd = d;
-      }
+  /* 같은 색 3개 → 가운데 하나로 합치기. 합쳐졌으면 { from: [슬롯 3개], to } */
+  function merge(st) {
+    const by = {};
+    for (let i = 0; i < st.slots.length; i++) {
+      const s = st.slots[i];
+      if (!s || s.wait) continue;
+      const list = (by[s.c] = by[s.c] || []);
+      list.push(i);
+      if (list.length < 3) continue;
+      const [a, b, c] = list.map(k => st.slots[k]);
+      const to = list[1];
+      st.slots[to] = { c: s.c, n: a.n + b.n + c.n, left: a.left + b.left + c.left, free: a.free || b.free || c.free };
+      st.slots[list[0]] = st.slots[list[2]] = null;
+      return { from: list, to };
     }
-    return bx < 0 ? null : { x: bx, y: by };
+    return null;
   }
 
-  /* 한 박자: 슬롯마다 한 코씩 풉니다. 푼 코 목록을 돌려줘요 (비어 있으면 멈춘 상태) */
+  const bottom = col => col[col.length - 1];
+
+  /* 이 슬롯이 이번 박자에 풀 줄들. 다 못 감으면 많이 남은 줄부터 */
+  function reach(st, s) {
+    const xs = [];
+    st.cols.forEach((col, x) => bottom(col) === s.c && xs.push(x));
+    if (xs.length > s.left) {
+      xs.sort((a, b) => st.cols[b].length - st.cols[a].length || a - b);
+      xs.length = s.left;
+    }
+    return xs;
+  }
+
+  /* 코바늘: 가려져 있어도 가장 아래쪽에 있는 같은 색 코 */
+  function deepest(st, c) {
+    let best = null;
+    st.cols.forEach((col, x) => {
+      const y = col.lastIndexOf(c);
+      const d = col.length - 1 - y;
+      if (y >= 0 && (!best || d < best.d)) best = { x, y, d };
+    });
+    return best;
+  }
+
+  /* 한 박자: 슬롯마다 닿는 줄에서 한 코씩 풉니다.
+     [{ slot, c, xs, inner, left, n }] 를 돌려줘요 (비어 있으면 멈춘 상태) */
   function step(st) {
     const out = [];
     st.slots.forEach((s, i) => {
       if (!s || s.wait) return;
-      const p = nextStitch(st, s);
-      if (!p) return;
-      st.grid[p.y * st.size + p.x] = EMPTY;
-      while (st.low[p.x] >= 0 && st.grid[st.low[p.x] * st.size + p.x] === EMPTY) st.low[p.x]--;
-      st.left--;
-      s.left--;
-      s.x = p.x;
+      const xs = reach(st, s);
+      xs.forEach(x => st.cols[x].pop());
+      s.left -= xs.length;
+      const inner = []; // 가운데에서 빠진 줄 (화면에서 줄을 다시 그려야 함)
+      if (s.free) {
+        for (let k = 0; k < FREE_PER_STEP && s.left; k++) {
+          const p = deepest(st, s.c);
+          st.cols[p.x].splice(p.y, 1);
+          s.left--;
+          inner.push(p.x);
+        }
+      }
+      if (!xs.length && !inner.length) return;
+      st.left -= xs.length + inner.length;
       if (!s.left) st.slots[i] = null;
-      out.push({ slot: i, x: p.x, y: p.y, c: s.c, left: s.left, n: s.n });
+      out.push({ slot: i, c: s.c, xs, inner, left: s.left, n: s.n });
     });
     return out;
   }
 
   function settle(st) {
-    while (step(st).length);
-    return st;
+    for (;;) {
+      while (merge(st));
+      if (!step(st).length) return st;
+    }
   }
 
   const won = st => st.left === 0;
   const full = st => !st.slots.includes(null);
-  const canWind = st => st.slots.some(s => s && nextStitch(st, s));
+  const canWind = st => st.slots.some(s => s && (s.free || st.cols.some(col => bottom(col) === s.c)));
   const stuck = st => !won(st) && full(st) && !canWind(st);
 
-  /* 지금 풀 수 있는 색 → 코 수 */
+  /* 지금 풀 수 있는 색 → 줄 수 */
   function exposed(st) {
     const out = {};
-    st.low.forEach((y, x) => {
-      if (y < 0) return;
-      const c = st.grid[y * st.size + x];
-      out[c] = (out[c] || 0) + 1;
-    });
+    st.cols.forEach(col => col.length && (out[bottom(col)] = (out[bottom(col)] || 0) + 1));
     return out;
   }
 
@@ -168,6 +201,6 @@ const Yarn = (() => {
     return null;
   }
 
-  return { create, clone, place, pick, step, settle, won, full, canWind, stuck, exposed, arrange, rng, shuffled, nextStitch };
+  return { create, clone, place, pick, merge, step, settle, won, full, canWind, stuck, exposed, arrange, rng, shuffled };
 })();
 if (typeof module !== 'undefined') module.exports = Yarn;

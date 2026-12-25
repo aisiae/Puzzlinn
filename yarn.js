@@ -13,10 +13,10 @@
   const STORAGE_KEY = 'puzzlinn_yarn_unravel_save_v1';
   const ADMIN_UNLOCK_KEY = 'puzzlinn_admin_unlock_all';
   const GUEST_STAGE_LIMIT = 1;
-  const SPEED = 46; // 슬롯 하나가 1초에 푸는 코 수
+  const SPEED = 11; // 한 줄이 1초에 풀리는 코 수 (닿은 줄은 모두 한꺼번에 풀림)
   const SHORT = matchMedia('(max-height: 760px) and (max-width: 859px)'); // yarn.css 와 같은 조건
   const rowsShown = () => (SHORT.matches ? 3 : 4);
-  const MAX_EXTRA_SLOTS = 2;
+  const MAX_EXTRA_SLOTS = 1;
 
   const COLORS = {
     k: ['#453a4f', '먹색'], w: ['#fff4e0', '크림'], r: ['#e2474f', '빨강'], o: ['#f58b3a', '주황'], y: ['#ffd04a', '노랑'],
@@ -26,7 +26,7 @@
   };
   const DIFF_NAMES = ['쉬움', '보통', '어려움', '아주 어려움'];
   const ITEMS = {
-    needle: { name: '코바늘', icon: '<path d="M5 19L16 8M16 8c-1-3 1-5 3-4s1.500 4-1 4.500M4 20l1-1"/>', tip: '코바늘: 슬롯의 실뭉치를 누르면 가려진 실까지 한 번에 감아요' },
+    needle: { name: '코바늘', icon: '<path d="M5 19L16 8M16 8c-1-3 1-5 3-4s1.500 4-1 4.500M4 20l1-1"/>', tip: '코바늘: 슬롯의 실뭉치를 누르면 가려진 실까지 감아요' },
     shuffle: { name: '섞기', icon: '<path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-1.500 4-3M13 10c1-1.700 2-3 4-3h3M18 4.500L20.500 7 18 9.500M18 14.500l2.500 2.500-2.500 2.500"/>', tip: '' },
     magnet: { name: '자석', icon: '<path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4zM6 8h4M14 8h4"/>', tip: '자석: 뒤에 있는 실뭉치도 바로 꺼낼 수 있어요' },
     slot: { name: '슬롯 추가', icon: '<path d="M12 5v14M5 12h14"/>', tip: '' }
@@ -48,6 +48,7 @@
   let mode = null; // 'needle' | 'magnet' | null
   let ended = false;
   let toldStuck = false;
+  let score = 0;
 
   /* =========================================================
      1. 저장
@@ -180,34 +181,57 @@
     return out;
   }
 
-  function drawPicture(canvas, size, grid, px) {
-    canvas.width = canvas.height = size * px;
+  function drawPicture(canvas, stage, px) {
+    canvas.width = canvas.height = stage.size * px;
     const g = canvas.getContext('2d');
     const sprites = stitchSprites(px);
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const sp = sprites[grid[y * size + x]];
-        if (sp) g.drawImage(sp, x * px, y * px);
-      }
+    stage.art.split('').forEach((c, i) => g.drawImage(sprites[c], (i % stage.size) * px, Math.floor(i / stage.size) * px));
+  }
+
+  /* 게임 판: 세로줄마다 긴 띠를 미리 그려 두고, 매 프레임에는 띠를 아래로 밀어서 보여 줍니다 */
+  const strip = document.createElement('canvas');
+  let sprites = null;
+  let slide = []; // 줄마다 아직 덜 내려온 거리 (코 단위)
+  let dirty = true;
+
+  function drawStrip(x) {
+    const g = strip.getContext('2d');
+    g.clearRect(x * cell, 0, cell, strip.height);
+    st.cols[x].forEach((c, y) => g.drawImage(sprites[c], x * cell, y * cell));
+  }
+
+  function drawBoard() {
+    const g = pic.getContext('2d');
+    const H = pic.height;
+    g.clearRect(0, 0, H, H);
+    for (let x = 0; x < st.size; x++) {
+      const len = st.cols[x].length;
+      if (!len) continue;
+      const bottom = H - Math.round(slide[x] * cell); // 띠의 맨 아래가 올 자리
+      const show = Math.min(len * cell, bottom);
+      if (show > 0) g.drawImage(strip, x * cell, len * cell - show, cell, show, x * cell, bottom - show, cell, show);
     }
   }
 
   function drawThumb(canvas, stage) {
     canvas.width = canvas.height = stage.size;
     const g = canvas.getContext('2d');
-    stage.rows.forEach((row, y) =>
-      row.split('').forEach((c, x) => {
-        g.fillStyle = COLORS[c][0];
-        g.fillRect(x, y, 1, 1);
-      })
-    );
+    stage.art.split('').forEach((c, i) => {
+      g.fillStyle = COLORS[c][0];
+      g.fillRect(i % stage.size, Math.floor(i / stage.size), 1, 1);
+    });
   }
 
   function layout() {
     if (!st) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     cell = Math.max(8, Math.round((pic.clientWidth * dpr) / st.size));
-    drawPicture(pic, st.size, st.grid, cell);
+    sprites = stitchSprites(cell);
+    pic.width = pic.height = st.size * cell;
+    strip.width = st.size * cell;
+    strip.height = Math.max(...st.cols.map(c => c.length), 1) * cell;
+    st.cols.forEach((_, x) => drawStrip(x));
+    dirty = true;
     const play = $('play').getBoundingClientRect();
     const th = $('threads');
     th.width = play.width * dpr;
@@ -241,9 +265,10 @@
       if (s) fillSlot(i);
     });
     const plus = document.createElement('button');
+    if (extra >= MAX_EXTRA_SLOTS) return measure();
     plus.className = 'slot plus';
     plus.innerHTML = `+<small>${save.items.slot}개</small>`;
-    plus.disabled = ended || !save.items.slot || extra >= MAX_EXTRA_SLOTS;
+    plus.disabled = ended || !save.items.slot;
     plus.setAttribute('aria-label', `슬롯 한 칸 추가, ${save.items.slot}개 남음`);
     plus.onclick = addSlot;
     box.append(plus);
@@ -330,7 +355,8 @@
   function idleNote() {
     if (mode) return ITEMS[mode].tip;
     if (STAGES[idx].id === 1) return '그림 맨 아래에 보이는 색의 실뭉치를 눌러 보세요';
-    if (STAGES[idx].id === 2) return '위쪽 색은 아래 실이 풀려야 감을 수 있어요';
+    if (STAGES[idx].id === 2) return '같은 색 실뭉치 3개를 올리면 하나로 합쳐져요';
+    if (STAGES[idx].id === 3) return '다 풀리면 위에 숨어 있던 실이 이어서 내려와요';
     return '';
   }
 
@@ -385,7 +411,7 @@
   /* =========================================================
      5. 움직임: 한 박자마다 슬롯별로 한 코씩 풀고, 실을 그려요
   ========================================================= */
-  const strands = {}; // 슬롯 번호 → 지금 풀리는 실 { x, y, c, age }
+  const strands = {}; // 슬롯 번호 → { c, cols: Map(줄 → 마지막으로 풀린 시각) }
   let last = 0;
   let debt = 0;
 
@@ -394,12 +420,12 @@
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
     if (!st) return;
+    const t = now / 1000;
+    const speed = SPEED * (st.queue.every(q => !q.length) ? 1.6 : 1); // 고를 실뭉치가 없으면 마지막은 빠르게
 
     if (!ended) {
-      // 고를 실뭉치가 없으면 마지막은 빠르게
-      const rush = st.queue.every(q => !q.length) ? 2 : 1;
-      debt += dt * SPEED * rush;
-      let changed = false;
+      for (let m = Yarn.merge(st); m; m = Yarn.merge(st)) joinSlots(m);
+      debt = Math.min(2, debt + dt * speed);
       while (debt >= 1) {
         debt -= 1;
         const got = Yarn.step(st);
@@ -407,24 +433,67 @@
           debt = 0;
           break;
         }
-        changed = true;
-        got.forEach(unravel);
+        got.forEach(e => unravel(e, t));
+        $('bar').style.width = 100 - (st.left / st.total) * 100 + '%';
+        $('score').textContent = score.toLocaleString();
       }
-      if (changed) $('bar').style.width = 100 - (st.left / (st.size * st.size)) * 100 + '%';
       check();
     }
-    drawThreads(now / 1000, dt);
+    // 풀린 만큼 줄이 스르륵 내려옴
+    for (let x = 0; x < st.size; x++) {
+      if (slide[x] > 0) {
+        slide[x] = Math.max(0, slide[x] - dt * speed * (slide[x] > 1.5 ? 2 : 1.05));
+        dirty = true;
+      }
+    }
+    if (dirty) {
+      dirty = false;
+      drawBoard();
+    }
+    drawThreads(t);
   }
 
-  function unravel(e) {
-    const g = pic.getContext('2d');
-    g.clearRect(e.x * cell, e.y * cell, cell, cell);
-    const t = strands[e.slot] && strands[e.slot].c === e.c ? strands[e.slot] : (strands[e.slot] = { x: e.x, y: e.y, c: e.c });
-    t.tx = e.x;
-    t.ty = e.y;
-    t.age = 0;
+  function unravel(e, t) {
+    let s = strands[e.slot];
+    if (!s || s.c !== e.c) s = strands[e.slot] = { c: e.c, cols: new Map() };
+    e.xs.concat(e.inner).forEach(x => {
+      s.cols.set(x, t);
+      if (!calm.matches) slide[x] = Math.min(3, slide[x] + 1);
+    });
+    new Set(e.inner).forEach(drawStrip);
+    dirty = true;
+    score += (e.xs.length + e.inner.length) * 10;
     if (e.left) updateSlot(e.slot, e.left, e.n);
     else finishSlot(e);
+  }
+
+  /* 같은 색 3개가 가운데로 모여 하나가 됨 */
+  function joinSlots(m) {
+    const c = st.slots[m.to].c;
+    score += 500;
+    $('score').textContent = score.toLocaleString();
+    const to = slotEl(m.to).getBoundingClientRect();
+    m.from.forEach(i => {
+      delete strands[i];
+      const from = slotEl(i).getBoundingClientRect();
+      slotEl(i).replaceChildren();
+      if (i !== m.to && !calm.matches) fly(spoolSvg(c, '', 0.6), from, to, 200, () => {});
+    });
+    fillSlot(m.to);
+    if (!calm.matches) {
+      slotEl(m.to).firstChild.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.3)', offset: 0.6 }, { transform: 'none' }], { duration: 380 });
+    }
+    popup('합체! +500', to);
+  }
+
+  function popup(text, at) {
+    const p = document.createElement('div');
+    p.className = 'popup';
+    p.textContent = text;
+    p.style.left = at.left + at.width / 2 + 'px';
+    p.style.top = at.top - 6 + 'px';
+    document.body.append(p);
+    setTimeout(() => p.remove(), 800);
   }
 
   /* 다 감은 실뭉치는 톡 튀어 오르며 사라짐 */
@@ -432,6 +501,7 @@
     const el = slotEl(e.slot);
     const r = el.getBoundingClientRect();
     el.innerHTML = '';
+    popup('+' + (e.n * 10).toLocaleString(), r);
     if (calm.matches) return;
     const f = document.createElement('div');
     f.className = 'fly';
@@ -445,59 +515,60 @@
     setTimeout(() => f.remove(), 420);
   }
 
-  function drawThreads(t, dt) {
+  /* 풀리는 줄마다 한 가닥씩, 그림 아래에서 모여 실패로 감겨 들어감 */
+  function drawThreads(t) {
     const g = $('threads').getContext('2d');
     g.clearRect(0, 0, 4000, 4000);
     const b = geo.board;
     if (!b) return;
     const unit = b.w / st.size;
-    const wide = Math.max(2.4, unit * 0.34);
+    const wide = Math.min(5, Math.max(2.2, unit * 0.42));
+    g.lineCap = 'round';
     Object.keys(strands).forEach(k => {
       const s = strands[k];
-      s.age += dt;
       const slot = geo.slots[k];
-      if (s.age > 0.12 || !slot) {
+      s.cols.forEach((at, x) => t - at > 0.16 && s.cols.delete(x));
+      if (!s.cols.size || !slot) {
         delete strands[k];
         return;
       }
-      const ease = 1 - Math.pow(0.0001, dt * 3);
-      s.x += (s.tx - s.x) * ease;
-      s.y += (s.ty - s.y) * ease;
-      const x0 = b.x + (s.x + 0.5) * unit;
-      const y0 = b.y + (s.y + 0.8) * unit;
-      const x1 = slot.x + slot.w / 2 + Math.sin(t * 26 + +k) * slot.w * 0.26; // 실패에 좌우로 감기는 느낌
-      const y1 = slot.y + slot.h * 0.5;
-      const len = Math.hypot(x1 - x0, y1 - y0);
-      const amp = Math.min(13, len * 0.09);
-      g.beginPath();
-      for (let i = 0; i <= 28; i++) {
-        const q = i / 28;
-        const e = q * q * (3 - 2 * q);
-        const w = Math.sin(q * Math.PI) * amp * Math.sin(q * 9 - t * 17 + +k * 2);
-        const x = x0 + (x1 - x0) * e + w;
-        const y = y0 + (y1 - y0) * q;
-        if (i) g.lineTo(x, y);
-        else g.moveTo(x, y);
-      }
-      g.lineCap = g.lineJoin = 'round';
-      g.strokeStyle = 'rgba(50,28,40,.55)';
-      g.lineWidth = wide + 2;
-      g.stroke();
-      g.strokeStyle = COLORS[s.c][0];
+      const y0 = b.y + b.h;
+      const x1 = slot.x + slot.w / 2;
+      const y1 = slot.y + slot.h * 0.42;
+      const gap = slot.y - y0;
+      const spin = Math.sin(t * 24 + +k) * slot.w * 0.2; // 실패에 좌우로 감기는 느낌
+      const path = new Path2D();
+      const light = new Path2D();
+      s.cols.forEach((_, x) => {
+        const xa = b.x + (x + 0.5) * unit;
+        const sway = Math.sin(t * 15 + x * 0.8) * 4;
+        const end = x1 + spin + Math.sin(x * 2.4) * slot.w * 0.13;
+        path.moveTo(xa, y0 - slide[x] * unit - 1);
+        path.lineTo(xa, y0);
+        path.bezierCurveTo(xa + sway, y0 + gap * 0.75, x1 + (xa - x1) * 0.35 - sway, y0 + gap * 0.45, end, y1);
+        light.moveTo(xa, y0);
+        light.bezierCurveTo(xa + sway, y0 + gap * 0.75, x1 + (xa - x1) * 0.35 - sway, y0 + gap * 0.45, end, y1);
+      });
+      const base = COLORS[s.c][0];
+      g.strokeStyle = shade(base, -0.38);
+      g.lineWidth = wide + 1.6;
+      g.stroke(path);
+      g.strokeStyle = base;
       g.lineWidth = wide;
-      g.stroke();
+      g.stroke(path);
       // 꼬임 무늬
-      g.setLineDash([wide * 1.1, wide * 1.3]);
-      g.lineDashOffset = -t * 160;
-      g.strokeStyle = shade(COLORS[s.c][0], 0.42);
-      g.lineWidth = wide * 0.38;
-      g.stroke();
+      g.setLineDash([wide, wide * 1.6]);
+      g.lineDashOffset = -t * 170;
+      g.strokeStyle = shade(base, 0.4);
+      g.lineWidth = wide * 0.36;
+      g.stroke(light);
       g.setLineDash([]);
     });
   }
 
   function check() {
     if (Yarn.won(st)) return win();
+    if (st.slots.some(s => s && s.wait)) return; // 날아가는 중인 실뭉치가 내려앉은 뒤에 판단
     const stuck = Yarn.stuck(st);
     if (stuck !== toldStuck) {
       toldStuck = stuck;
@@ -613,11 +684,11 @@
         openDialog(
           `<h2>${stage.name}, 다 풀었어요!</h2><canvas class="finished" id="finished"></canvas>` +
             `<div class="stars" aria-label="별 ${stars}개">${'★'.repeat(stars)}<i>${'★'.repeat(3 - stars)}</i></div>` +
-            `<p>${gained.length ? `선물로 ${ITEMS[gained[0]].name} 1개를 받았어요` : used ? '아이템 없이 풀면 별이 3개예요' : '아이템 없이 깔끔하게 풀었어요'}</p>` +
+            `<p class="total">${score.toLocaleString()}점</p><p>${gained.length ? `선물로 ${ITEMS[gained[0]].name} 1개를 받았어요` : used ? '아이템 없이 풀면 별이 3개예요' : '아이템 없이 깔끔하게 풀었어요'}</p>` +
             next +
             '<button class="ghost" id="again">다시 하기</button><button class="ghost" id="list">그림 모음 보기</button>',
           b => {
-            drawPicture(b.querySelector('#finished'), stage.size, stage.rows.join(''), 12);
+            drawPicture(b.querySelector('#finished'), stage, 12);
             const n = b.querySelector('#next');
             if (n) n.onclick = () => start(idx + 1);
             b.querySelector('#again').onclick = () => start(idx);
@@ -632,7 +703,7 @@
     const canSlot = save.items.slot > 0 && extra < MAX_EXTRA_SLOTS;
     const canNeedle = save.items.needle > 0;
     openDialog(
-      '<h2>슬롯이 꽉 찼어요</h2><p>올려 둔 실의 색이 아직 그림 안쪽에 있어요. 아이템으로 이어 가거나 처음부터 다시 해 보세요.</p>' +
+      '<h2>슬롯이 꽉 찼어요</h2><p>올려 둔 실의 색이 아직 그림 위쪽에 있어요. 아이템으로 이어 가거나 처음부터 다시 해 보세요.</p>' +
         (canSlot ? `<button class="cta" id="s">슬롯 한 칸 추가 (${save.items.slot}개 있음)</button>` : '') +
         (canNeedle ? `<button class="cta" id="n">코바늘 쓰기 (${save.items.needle}개 있음)</button>` : '') +
         `<button class="${canSlot || canNeedle ? 'ghost' : 'cta'}" id="r">처음부터 다시</button>`,
@@ -675,10 +746,11 @@
     openDialog(
       '<h2>게임 방법</h2><ul class="how">' +
         '<li><b>실뭉치 누르기</b><br>줄 맨 앞의 실뭉치를 누르면 빈 슬롯에 올라가요.</li>' +
-        '<li><b>실 풀기</b><br>그림 맨 아래에 드러난 같은 색 실이 풀려 감겨요. 숫자만큼 다 감으면 슬롯이 비어요.</li>' +
-        '<li><b>순서 고르기</b><br>안쪽 색을 먼저 올리면 슬롯만 차지해요. 다음에 드러날 색을 보고 골라 주세요.</li>' +
+        '<li><b>실 풀기</b><br>그림 맨 아래에 닿은 같은 색 실이 한꺼번에 풀리고, 그림이 아래로 내려와요. 숫자만큼 다 감으면 슬롯이 비어요.</li>' +
+        '<li><b>3개 합치기</b><br>슬롯에 같은 색이 3개 모이면 하나로 합쳐져 자리가 나요.</li>' +
+        '<li><b>순서 고르기</b><br>위쪽 색을 먼저 올리면 슬롯만 차지해요. 다음에 내려올 색을 보고 골라 주세요.</li>' +
         '<li><b>? 실뭉치</b><br>줄 맨 앞에 오면 색이 보여요.</li>' +
-        '<li><b>막혔을 때</b><br>코바늘은 가려진 실까지 감고, 섞기는 실뭉치 순서를 바꾸고, 자석은 뒤쪽 실뭉치를 꺼내요. + 는 슬롯을 한 칸 늘려요.</li>' +
+        '<li><b>막혔을 때</b><br>코바늘은 가려진 실까지 감고, 섞기는 실뭉치 순서를 바꾸고, 자석은 뒤쪽 실뭉치를 꺼내요. + 는 슬롯을 한 칸 늘려요 (한 판에 한 번).</li>' +
         '</ul><button class="cta" data-close>알겠어요</button>'
     );
   }
@@ -691,14 +763,15 @@
     idx = i;
     const stage = STAGES[i];
     st = Yarn.create(stage);
-    used = extra = debt = 0;
+    used = extra = debt = score = 0;
+    slide = Array(st.size).fill(0);
     mode = null;
     ended = toldStuck = false;
     Object.keys(strands).forEach(k => delete strands[k]);
     $('stage-no').textContent = `스테이지 ${stage.id}`;
     $('stage-name').textContent = `${stage.name} · ${DIFF_NAMES[stage.diff]}`;
     pic.setAttribute('aria-label', `실로 짠 ${stage.name} 그림`);
-    $('bar').style.width = '0';
+    $('bar').style.width = $('score').textContent = '0';
     renderSlots();
     renderTray();
     renderItems();
@@ -758,7 +831,7 @@
     if (who) persist();
 
     // 로그인 확인이 늦게 끝나도, 이미 풀고 있던 판은 끊지 않아요
-    if (!begun || !unlocked(idx) || (st && st.left === st.size * st.size && !st.slots.some(Boolean))) {
+    if (!begun || !unlocked(idx) || (st && st.left === st.total && !st.slots.some(Boolean))) {
       const q = Number(new URLSearchParams(location.search).get('stage'));
       const asked = STAGES.findIndex(s => s.id === q);
       start(!begun && asked >= 0 && unlocked(asked) ? asked : firstOpen());

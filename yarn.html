@@ -24,6 +24,7 @@
         <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
       </a>
       <h1><span id="stage-no">실타래 공방</span><small id="stage-name"></small></h1>
+      <div class="gauge" aria-hidden="true"><i id="bar"></i><b>★ <span id="score">0</span></b></div>
       <button class="round" id="btn-help" aria-label="게임 방법">
         <svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 1.9v.6M12 17.8v.1" /></svg>
       </button>
@@ -40,7 +41,6 @@
         <div class="hanging">
           <div class="rod"></div>
           <div id="board"><canvas id="picture" role="img"></canvas></div>
-          <div class="progress" aria-hidden="true"><i id="bar"></i></div>
         </div>
         <div id="slots" aria-label="실뭉치를 올리는 슬롯"></div>
       </div>

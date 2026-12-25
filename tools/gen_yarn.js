@@ -10,6 +10,7 @@ const { execFileSync } = require('node:child_process');
 const Yarn = require('../yarn-engine');
 
 const ROOT = path.join(__dirname, '..');
+const SLOTS = 6;
 const DIFFS = [
   // 마지막 스테이지, 이름, 줄 수, 봇 목표 성공률(처음→끝), 숨은 실뭉치 비율
   { to: 10, diff: 0, cols: 4, goal: [1, 0.85], hidden: 0 },
@@ -18,10 +19,42 @@ const DIFFS = [
   { to: 50, diff: 3, cols: 4, goal: [0.25, 0.08], hidden: 0.28 }
 ];
 
-function split(rows, target) {
+/* 그림 위에 숨어서 이어 나오는 실: 그림에 많이 쓴 색으로 만든 굵은 색 띠.
+   띠마다 물결·계단·좌우 나눔 중 하나라서 풀리는 순서가 줄마다 달라져요 */
+function overlay(rows, height, rand) {
+  const size = rows.length;
   const count = {};
   rows.join('').split('').forEach(c => (count[c] = (count[c] || 0) + 1));
-  const total = rows.length * rows.length;
+  const palette = Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 6);
+  const cols = Array.from({ length: size }, () => []); // 아래 → 위
+  let prev = rows[0][0];
+  while (cols.some(c => c.length < height)) {
+    const thick = 4 + Math.floor(rand() * 6);
+    const pick = not => {
+      const ok = palette.filter(c => !not.includes(c));
+      return ok[Math.floor(rand() * ok.length)];
+    };
+    const a = pick([prev]);
+    const b = pick([prev, a]) || a;
+    const kind = Math.floor(rand() * 3);
+    const cut = Math.round(size * (0.15 + rand() * 0.25));
+    const phase = rand() * 6;
+    for (let x = 0; x < size; x++) {
+      const side = kind === 2 && (x < cut || x >= size - cut);
+      const wave = kind === 0 ? Math.round(Math.sin(x / size * 7 + phase) * 2) : kind === 1 ? Math.floor(x / cut) % 3 : 0;
+      for (let i = 0; i < Math.max(2, thick + wave); i++) cols[x].push(side ? b : a);
+    }
+    prev = a;
+  }
+  let out = '';
+  for (let y = height - 1; y >= 0; y--) for (let x = 0; x < size; x++) out += cols[x][y];
+  return out;
+}
+
+function split(all, target) {
+  const count = {};
+  all.split('').forEach(c => (count[c] = (count[c] || 0) + 1));
+  const total = all.length;
   const cap = Math.round(total / target / 5) * 5;
   const out = [];
   Object.keys(count).sort().forEach(c => {
@@ -59,8 +92,11 @@ function build(pic, id) {
   const t = (id - from) / (d.to - from);
   const goal = d.goal[0] + (d.goal[1] - d.goal[0]) * t;
   const size = pic.rows.length;
-  const spools = split(pic.rows, id === 1 ? 8 : 12 + Math.round(id * 0.5));
-  const base = { size, rows: pic.rows, slots: 5, queue: [] };
+  const art = pic.rows.join('');
+  const height = id < 3 ? 0 : Math.round(size * (0.2 + (0.8 * (id - 3)) / 47));
+  const over = overlay(pic.rows, height, Yarn.rng(id * 31));
+  const spools = split(over + art, id === 1 ? 8 : 12 + Math.round(id * 0.55));
+  const base = { size, art, over, slots: SLOTS, queue: [] };
   let best = null;
   for (let k = 0; k < 80; k++) {
     const rand = Yarn.rng(id * 1000 + k);
@@ -78,7 +114,7 @@ function build(pic, id) {
   best.stage.queue = best.stage.queue.map(q =>
     q.map((s, i) => ({ c: s.c, n: s.n, hidden: i > 1 && best.rand() < d.hidden * 1.5 }))
   );
-  console.log(String(id).padStart(2), pic.name, size, '실뭉치', spools.length, '색', new Set(spools.map(s => s.c)).size,
+  console.log(String(id).padStart(2), pic.name, `${size}x${size + height}`, '실뭉치', spools.length, '색', new Set(spools.map(s => s.c)).size,
     '목표', goal.toFixed(2), '봇', best.rate.toFixed(2));
   return Object.assign({ id, name: pic.name, diff: d.diff }, best.stage);
 }
@@ -90,15 +126,14 @@ const lines = pics.map((p, i) => {
   const s = build(p, i + 1);
   // 실뭉치 한 개 = "색글자+용량", 숨은 실뭉치는 뒤에 ?
   const queue = s.queue.map(q => q.map(x => x.c + x.n + (x.hidden ? '?' : '')).join(' '));
-  return '  ' + JSON.stringify({ id: s.id, name: s.name, diff: s.diff, size: s.size, slots: s.slots, queue, art: s.rows.join('') });
+  return '  ' + JSON.stringify({ id: s.id, name: s.name, diff: s.diff, size: s.size, slots: s.slots, queue, art: s.art, over: s.over });
 });
 fs.writeFileSync(path.join(ROOT, 'yarn-stages.js'),
 `/* 실타래 공방 스테이지 — tools/gen_yarn.js 가 만든 파일 (직접 고치지 마세요)
-   art: 그림의 코 색을 왼쪽 위부터 한 글자씩, queue: 실뭉치 줄 (앞에서부터 '색글자+용량', ?는 숨은 실뭉치) */
+   art: 그림의 코 색을 왼쪽 위부터 한 글자씩, over: 그림 위에 숨어 있다가 내려오는 실, queue: 실뭉치 줄 (앞에서부터 '색글자+용량', ?는 숨은 실뭉치) */
 const YARN_STAGES = [
 ${lines.join(',\n')}
 ].map(s => Object.assign(s, {
-  rows: s.art.match(new RegExp('.{' + s.size + '}', 'g')),
   queue: s.queue.map(q => q.split(' ').filter(Boolean).map(t => ({ c: t[0], n: parseInt(t.slice(1), 10), hidden: t.endsWith('?') })))
 }));
 if (typeof module !== 'undefined') module.exports = YARN_STAGES;
