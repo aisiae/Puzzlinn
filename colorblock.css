@@ -2,17 +2,28 @@
    컬러 블록 — 스타일 (colorblock.css)
    - 공통 버튼·모달·상단바·HUD는 style.css 것을 그대로 쓰고,
      여기에는 이 게임에만 필요한 것만 둡니다.
-   - 대표 색은 보라(--cb-accent). 게임 목록(games.js)의 color와 같게.
+   - 대표 색은 주황(--cb-accent), 바탕은 나무 갈색. 게임 목록(games.js)의 color와 같게.
    - 블록 색은 colorblock.js 의 COLORS 에 있어요.
 ========================================================= */
 .colorblock-page {
-  --cb-accent: #a07bff;
-  --cb-accent-soft: rgba(160, 123, 255, 0.18);
+  --cb-accent: #fb8636;
+  --cb-accent-soft: rgba(251, 134, 54, 0.22);
+  /* style.css 의 어두운 남색 대신 이 게임만 따뜻한 나무색 */
+  --bg: #4b2015;
+  --card: #663020;
+  --card-hi: #7a3c29;
+  --recess: #3c180f;
+  --board-bg: #3c180f;
+  --line: #83452f;
+  --border: #a55b41;
+  --text: #fff3e6;
+  --muted: #e0b9a4;
+  --ad-bg: #3c180f;
 }
 
 .colorblock-page .title-text span {
   color: var(--cb-accent);
-  text-shadow: 0 0 18px rgba(160, 123, 255, 0.45);
+  text-shadow: 0 0 18px rgba(251, 134, 54, 0.4);
 }
 
 /* ---------- ① 시작 화면 ---------- */
@@ -37,6 +48,22 @@
   justify-content: center;
 }
 
+.colorblock-page .ad-slot {
+  border-top-color: var(--line);
+  color: #c79a85;
+}
+
+.colorblock-page .btn-ink,
+.colorblock-page .btn-berry {
+  background: #e8702a;
+  border-color: #ffa565;
+}
+
+/* 갈색 바탕에서도 난이도 표시가 또렷하게 */
+.colorblock-page .diff-badge {
+  background: #34130b;
+}
+
 /* ---------- ② 스테이지 고르기 ---------- */
 .cb-levels-scroll {
   flex: 1;
@@ -44,7 +71,7 @@
   padding-bottom: 14px;
   min-height: 0;
   scrollbar-width: thin;
-  scrollbar-color: #3a3f58 transparent;
+  scrollbar-color: #83452f transparent;
 }
 
 .cb-level-section {
@@ -96,18 +123,18 @@
 
 .cb-level.next {
   border-color: var(--cb-accent);
-  background: #2a2346;
+  background: #8a4526;
   box-shadow: 0 0 0 3px var(--cb-accent-soft);
 }
 
 .cb-level.cleared {
-  background: #18281f;
-  border-color: #2d6a44;
+  background: #5d3a1c;
+  border-color: #d59a3a;
 }
 
 .cb-level.locked {
   background: var(--recess);
-  color: #565b76;
+  color: #a87560;
   cursor: default;
 }
 
@@ -156,8 +183,8 @@
 }
 
 .cb-shadow {
-  fill: #05060b;
-  opacity: 0.42;
+  fill: #2a100a;
+  opacity: 0.45;
 }
 
 .cb-in {
@@ -209,17 +236,21 @@
 }
 
 .cb-ice {
-  fill: #c4ecff;
-  fill-opacity: 0.55;
-  stroke: #f2fbff;
-  stroke-width: 5;
+  fill: #7cc4f0;
+  fill-opacity: 0.93;
+  stroke: #c9ebff;
+  stroke-width: 4;
 }
 
 .cb-ice-n {
   fill: #fff;
-  font-size: 40px;
+  font-size: 54px;
   font-weight: 900;
   text-anchor: middle;
+  paint-order: stroke;
+  stroke: #2a6f9f;
+  stroke-width: 9px;
+  stroke-linejoin: round;
 }
 
 .cb-door {
@@ -262,7 +293,7 @@
   bottom: 6px;
   height: 4px;
   border-radius: 4px;
-  background: #12141c;
+  background: #34130b;
   overflow: hidden;
 }
 
@@ -300,7 +331,7 @@
 }
 
 @keyframes cbLow {
-  50% { background: #3a1c24; }
+  50% { background: #8a2320; }
 }
 
 .cb-items {
@@ -317,13 +348,13 @@
   padding: 0 14px;
   border-radius: 13px;
   z-index: 4;
-  background: #3a2c6b;
+  background: #a5491f;
 }
 
 .cb-item {
   position: relative;
-  border: 1.6px solid var(--line);
-  background: var(--card);
+  border: 2px solid #e29a78;
+  background: #b9573a;
   color: var(--text);
   border-radius: 14px;
   padding: 9px 4px 8px;
@@ -338,7 +369,7 @@
 .cb-item span {
   font-size: 11.5px;
   font-weight: 800;
-  color: var(--muted);
+  color: #ffe9da;
 }
 
 .cb-item:active {
@@ -351,8 +382,8 @@
 
 .cb-item[aria-pressed="true"] {
   border-color: var(--cb-accent);
-  background: #2a2346;
-  color: #cdb9ff;
+  background: #8a4526;
+  color: #ffe3c8;
 }
 
 .cb-count {

@@ -114,6 +114,15 @@ const SMALL = ['dot', 'h2', 'v2', 'h2', 'v2', 'sq', 'c1', 'c2', 'c3', 'c4'];
 const MID = SMALL.concat(['h3', 'v3', 'h3', 'v3', 'c1', 'c2', 'c3', 'c4', 'l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 't1', 't2', 't3', 't4', 'sq']);
 const BIG = MID.concat(['z1', 'z2', 'z3', 'z4', 'r6', 'r7', 'plus', 'u1', 'u2', 'l1', 'l4', 'l6', 'l7', 't1', 't2', 't3', 't4']);
 
+// 비슷한 색(청록·진초록, 남색·보라)은 색이 많은 판에서만 함께 나오게
+function pickColors(r, n) {
+  const a = shuffle(r, [0, 1, 2, 3, 4, 7]);
+  const twins = shuffle(r, [pick(r, [5, 6]), pick(r, [8, 9])]);
+  const first = shuffle(r, a.concat(twins)).slice(0, n);
+  const rest = shuffle(r, [5, 6, 8, 9].filter(c => !first.includes(c) && !twins.includes(c)));
+  return first.concat(rest).slice(0, n);
+}
+
 function makeLevel(r, p) {
   const { w, h } = p;
   const level = { w, h, walls: [], doors: [], blocks: [] };
@@ -130,7 +139,7 @@ function makeLevel(r, p) {
       }
     });
   }
-  const palette = shuffle(r, [0, 1, 2, 3, 4, 5, 6, 7]).slice(0, p.colors);
+  const palette = pickColors(r, p.colors);
   const pool = p.shapes;
   let tries = 0;
   while (level.blocks.length < p.blocks && tries++ < 260) {
@@ -193,7 +202,7 @@ function makeLevel(r, p) {
 
   const plain = shuffle(r, level.blocks.filter(b => !b.ax && b.c2 == null));
   if (plain.length < p.ice) return null;
-  plain.slice(0, p.ice).forEach((b, k) => (b.ice = Math.min(p.blocks - 2, int(r, 2, 3) + k)));
+  plain.slice(0, p.ice).forEach((b, k) => (b.ice = Math.min(p.blocks - 2, int(r, 2, p.blocks > 12 ? 5 : 3) + k * 2)));
   return level;
 }
 
@@ -212,67 +221,97 @@ function opening(level) {
 
 /* ---------- 스테이지 계획 ----------
    [가로, 세로, 블록, 색, 벽(쌍), 화살표, 얼음, 두 겹, prep 최소, prep 최대]
-   크기는 일부러 섞었습니다 (계속 커지기만 하면 단조로워서). */
+   크기는 일부러 섞었습니다 (계속 커지기만 하면 단조로워서).
+   1~2판은 조작을 익히는 판이고, 3판부터 바로 순서를 생각해야 풀립니다. */
 const PLAN = [
-  // 쉬움 1–12 : 끌기에 익숙해지고, 8판부터 화살표 블록
-  [4, 4, 2, 2, 0, 0, 0, 0, 0, 0], [4, 5, 3, 3, 0, 0, 0, 0, 0, 1], [5, 5, 4, 3, 0, 0, 0, 0, 1, 2],
-  [4, 6, 5, 3, 0, 0, 0, 0, 1, 3], [5, 6, 6, 4, 0, 0, 0, 0, 1, 3], [6, 5, 6, 4, 1, 0, 0, 0, 1, 3],
-  [5, 5, 6, 4, 0, 0, 0, 0, 2, 4], [5, 6, 6, 4, 0, 2, 0, 0, 1, 3], [6, 6, 7, 5, 1, 1, 0, 0, 2, 4],
-  [4, 6, 6, 4, 0, 1, 0, 0, 2, 4], [6, 7, 8, 5, 1, 2, 0, 0, 2, 4], [5, 7, 8, 5, 0, 1, 0, 0, 3, 5],
-  // 보통 13–25 : 16판부터 얼음 블록
-  [6, 6, 8, 5, 0, 2, 0, 0, 3, 5], [5, 6, 7, 5, 0, 1, 0, 0, 4, 6], [6, 7, 9, 5, 1, 1, 0, 0, 3, 6],
-  [5, 6, 6, 4, 0, 0, 1, 0, 2, 5], [6, 6, 8, 5, 1, 1, 1, 0, 3, 6], [7, 6, 9, 6, 1, 1, 1, 0, 3, 6],
-  [5, 7, 8, 5, 0, 1, 2, 0, 4, 7], [6, 7, 9, 6, 0, 2, 1, 0, 4, 7], [7, 7, 10, 6, 2, 1, 1, 0, 4, 7],
-  [5, 5, 6, 4, 0, 0, 1, 0, 4, 7], [6, 8, 10, 6, 1, 2, 1, 0, 4, 7], [7, 6, 9, 6, 0, 1, 2, 0, 5, 8],
-  [6, 7, 9, 6, 1, 1, 2, 0, 5, 8],
-  // 어려움 26–38 : 26판부터 두 겹 블록
-  [5, 6, 6, 4, 0, 0, 0, 2, 3, 6], [6, 7, 9, 6, 0, 1, 0, 2, 5, 8], [7, 7, 10, 6, 1, 1, 1, 1, 5, 9],
-  [6, 6, 8, 6, 0, 0, 1, 2, 6, 9], [6, 8, 11, 7, 1, 2, 1, 1, 5, 9], [7, 8, 12, 7, 2, 2, 1, 2, 5, 9],
-  [5, 7, 8, 5, 0, 1, 1, 1, 6, 10], [7, 7, 11, 7, 1, 1, 2, 1, 6, 10], [6, 7, 10, 6, 0, 1, 1, 2, 7, 11],
-  [7, 8, 12, 7, 1, 2, 2, 2, 6, 10], [6, 6, 9, 6, 0, 1, 1, 2, 7, 11], [8, 7, 12, 8, 1, 2, 1, 2, 7, 11],
-  [7, 8, 13, 8, 1, 2, 2, 2, 7, 12],
+  // 쉬움 1–12 : 3판 아이템 안내, 5판부터 화살표 블록, 9판부터 얼음 블록
+  [4, 5, 3, 3, 0, 0, 0, 0, 1, 1], [5, 5, 5, 4, 0, 0, 0, 0, 2, 4], [5, 6, 7, 5, 0, 0, 0, 0, 4, 6],
+  [4, 6, 7, 4, 0, 0, 0, 0, 4, 7], [6, 6, 8, 5, 0, 2, 0, 0, 5, 8], [5, 6, 8, 5, 0, 1, 0, 0, 5, 8],
+  [6, 7, 10, 6, 1, 1, 0, 0, 5, 8], [5, 5, 7, 5, 0, 1, 0, 0, 5, 9], [6, 6, 9, 6, 0, 1, 1, 0, 6, 9],
+  [7, 6, 10, 6, 1, 1, 1, 0, 6, 9], [5, 7, 9, 5, 0, 1, 1, 0, 7, 10], [6, 7, 11, 6, 0, 2, 1, 0, 7, 11],
+  // 보통 13–25 : 14판부터 두 겹 블록
+  [6, 6, 10, 6, 0, 1, 2, 0, 8, 12], [5, 6, 8, 5, 0, 1, 0, 2, 8, 12], [7, 7, 13, 7, 1, 2, 1, 1, 8, 12],
+  [6, 7, 11, 7, 0, 1, 1, 2, 9, 13], [6, 8, 13, 7, 1, 2, 2, 1, 9, 13], [5, 7, 10, 6, 0, 1, 1, 2, 9, 14],
+  [7, 7, 13, 7, 0, 2, 2, 1, 10, 14], [6, 6, 10, 6, 0, 1, 1, 2, 10, 15], [8, 7, 15, 8, 1, 2, 2, 2, 10, 15],
+  [6, 7, 12, 7, 0, 1, 2, 2, 11, 16], [7, 8, 15, 8, 1, 2, 2, 2, 11, 16], [5, 7, 10, 6, 0, 1, 1, 3, 11, 17],
+  [6, 8, 14, 8, 0, 2, 2, 2, 12, 17],
+  // 어려움 26–38
+  [7, 7, 14, 8, 0, 2, 2, 3, 12, 18], [6, 7, 12, 7, 0, 1, 2, 3, 13, 19], [8, 8, 17, 8, 1, 2, 3, 3, 13, 19],
+  [6, 6, 11, 7, 0, 1, 1, 3, 13, 20], [7, 8, 16, 8, 0, 2, 3, 3, 14, 20], [6, 8, 15, 8, 0, 2, 2, 3, 14, 21],
+  [5, 7, 11, 6, 0, 0, 2, 3, 14, 21], [7, 9, 18, 9, 1, 2, 3, 3, 15, 22], [7, 7, 15, 8, 0, 1, 2, 4, 15, 22],
+  [6, 7, 13, 7, 0, 1, 2, 3, 15, 23], [8, 8, 18, 9, 0, 2, 3, 4, 16, 24], [6, 8, 15, 8, 0, 1, 2, 4, 16, 24],
+  [7, 9, 19, 9, 1, 2, 3, 4, 16, 25],
   // 전문가 39–50
-  [6, 7, 10, 6, 0, 1, 2, 2, 9, 14], [7, 7, 11, 7, 0, 1, 1, 3, 9, 14], [6, 8, 12, 7, 0, 2, 2, 2, 9, 14],
-  [7, 8, 13, 8, 1, 1, 2, 3, 9, 15], [6, 6, 9, 6, 0, 0, 1, 3, 9, 15], [8, 8, 14, 8, 1, 2, 2, 3, 9, 15],
-  [7, 7, 12, 7, 0, 1, 2, 3, 10, 16], [6, 8, 12, 8, 0, 1, 2, 3, 10, 16], [7, 9, 15, 8, 1, 2, 3, 3, 10, 17],
-  [7, 8, 14, 8, 0, 2, 2, 4, 10, 17], [8, 8, 15, 8, 1, 2, 3, 4, 10, 18], [7, 9, 16, 8, 0, 2, 3, 4, 11, 20]
+  [7, 8, 17, 9, 0, 1, 3, 4, 17, 26], [6, 7, 13, 7, 0, 1, 2, 4, 17, 26], [8, 8, 19, 9, 0, 2, 3, 4, 18, 27],
+  [7, 7, 15, 8, 0, 1, 2, 5, 18, 27], [7, 9, 19, 9, 0, 2, 3, 5, 18, 28], [6, 8, 16, 8, 0, 1, 3, 4, 19, 28],
+  [8, 9, 21, 9, 1, 2, 4, 5, 19, 30], [7, 8, 18, 9, 0, 1, 3, 5, 20, 30], [6, 9, 18, 9, 0, 2, 3, 5, 20, 30],
+  [8, 8, 20, 9, 0, 1, 4, 5, 20, 32], [7, 9, 21, 9, 0, 2, 4, 5, 21, 33], [8, 9, 23, 10, 0, 2, 4, 6, 22, 36]
 ];
+const CAP = 12000; // 한 번에 살펴볼 상태 수 (이보다 복잡하면 사람에게도 무리라서 버림)
 const diffOf = id => (id <= 12 ? 0 : id <= 25 ? 1 : id <= 38 ? 2 : 3);
 
 function timeFor(level, prep, diff) {
   const layers = level.blocks.reduce((n, b) => n + (b.c2 != null ? 2 : 1), 0);
-  const t = (30 + layers * 5 + prep * 7) * [1.4, 1.25, 1.15, 1.1][diff];
-  return Math.ceil(t / 10) * 10;
+  const t = (18 + layers * 4 + prep * 5) * [1.2, 1.1, 1.05, 1][diff];
+  return Math.ceil(t / 5) * 5;
 }
 
 function generate(id) {
   const [w, h, blocks, colors, walls, arrows, ice, layers, lo, hi] = PLAN[id - 1];
   const diff = diffOf(id);
-  const shapes = id <= 4 ? SMALL : id <= 14 ? MID : BIG;
-  const r = rng(id * 7919 + 20261225);
-  const want = id <= 3 ? 1 : 6; // 후보 몇 개 중에서 가장 알맞은 판을 고를지
+  const shapes = id <= 2 ? SMALL : id <= 8 ? MID : BIG;
+  const r = rng(id * 7919 + 20261226);
+  const want = id <= 1 ? 1 : 8; // 후보 몇 개 중에서 가장 알맞은 판을 고를지
   const t0 = Date.now();
   let best = null;
+  let near = null; // 범위에 드는 판을 끝내 못 찾았을 때 쓸, 가장 어려운 판
   let found = 0;
   let n = 0;
-  while (found < want && (Date.now() - t0 < 60000 || !best)) {
-    if (Date.now() - t0 > 240000) break;
+  while (found < want && Date.now() - t0 < 45000) {
     n++;
     const level = makeLevel(r, { w, h, blocks, colors, walls, arrows, ice, layers, shapes });
     if (!level) continue;
     const op = opening(level);
-    if (op.touching || op.free > Math.max(2, 5 - diff)) continue;
-    const sol = solve(level, 6000);
-    if (!sol || sol.prep < lo || sol.prep > hi) continue;
+    if (op.touching || op.free > (id <= 2 ? 3 : 2)) continue; // 처음부터 거저 나가는 블록은 2개까지
+    const sol = solve(level, CAP);
+    // 한 고비에서 연달아 비켜야 하는 횟수는 난이도별로 제한 (너무 막막한 판 방지)
+    if (!sol || sol.prep > hi || sol.hardest > [4, 5, 6, 7][diff]) continue;
+    // 한 번에 여러 개를 비켜야 하는 고비가 있을수록 좋은 판
+    const cand = { score: sol.prep + Math.min(5, sol.hardest) * 1.5 - op.free * 2, level, sol };
+    if (sol.prep < lo) {
+      if (!near || cand.score > near.score) near = cand;
+      continue;
+    }
     found++;
-    // 한 번에 몰리지 않고 풀이 내내 생각할 거리가 있는 판을 우선
-    const score = sol.prep - Math.max(0, sol.hardest - 3) * 2 - op.free;
-    if (!best || score > best.score) best = { score, level, sol };
+    if (!best || cand.score > best.score) best = cand;
   }
-  if (!best) throw new Error(`stage ${id}: 판을 못 만들었어요 (${n}번 시도)`);
-  const { level, sol } = best;
-  console.log(`${id}\t${w}x${h}\tprep ${sol.prep}\thardest ${sol.hardest}\ttries ${n}\t${((Date.now() - t0) / 1000).toFixed(1)}s`);
-  return Object.assign({ id, diff, time: timeFor(level, sol.prep, diff) }, level);
+  const got = best || near;
+  if (!got) throw new Error(`stage ${id}: 판을 못 만들었어요 (${n}번 시도)`);
+  const { level, sol } = got;
+  const time = timeFor(level, sol.prep, diff);
+  console.log(`${id}\t${w}x${h}\tprep ${sol.prep}${best ? '' : ` (목표 ${lo} 미달)`}\thardest ${sol.hardest}\t${time}s\ttries ${n}\t${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  return Object.assign({ id, diff, time }, level);
+}
+
+/* 여러 코어로 나눠서 생성 */
+function generateAll() {
+  const { Worker } = require('worker_threads');
+  const todo = PLAN.map((_, k) => k + 1).reverse();
+  const done = [];
+  const lanes = Math.max(1, Math.min(4, require('os').cpus().length));
+  return new Promise((ok, no) => {
+    for (let k = 0; k < lanes; k++) {
+      const w = new Worker(__filename);
+      const next = () => (todo.length ? w.postMessage(todo.shift()) : w.terminate());
+      w.on('error', no);
+      w.on('message', s => {
+        done.push(s);
+        if (done.length === PLAN.length) ok(done.sort((a, b) => a.id - b.id));
+        next();
+      });
+      next();
+    }
+  });
 }
 
 function loadStages() {
@@ -285,7 +324,7 @@ function check() {
   const stages = loadStages();
   let bad = 0;
   stages.forEach((s, k) => {
-    const sol = solve(s, 6000);
+    const sol = solve(s, CAP);
     const cells = new Set(s.walls.map(([x, y]) => y * s.w + x));
     let overlap = false;
     s.blocks.forEach(b => E.SHAPES[b.s].cells.forEach(([dx, dy]) => {
@@ -311,8 +350,12 @@ function write(stages) {
     'window.COLORBLOCK_STAGES = [\n' + stages.map(s => '  ' + JSON.stringify(s)).join(',\n') + '\n];\n');
 }
 
-if (require.main === module) {
+const { isMainThread, parentPort } = require('worker_threads');
+if (!isMainThread) {
+  // 작업 스레드 안에서도 require.main === module 이라서 먼저 걸러야 함
+  parentPort.on('message', id => parentPort.postMessage(generate(id)));
+} else if (require.main === module) {
   if (process.argv.includes('--check')) check();
-  else write(PLAN.map((_, k) => generate(k + 1)));
+  else generateAll().then(write);
 }
-module.exports = { solve, generate, loadStages, PLAN };
+module.exports = { CAP, solve, generate, loadStages, PLAN };

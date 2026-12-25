@@ -29,28 +29,19 @@
   const START_ITEMS = { freeze: 2, hammer: 2, magnet: 1 };
   const REWARD_EVERY = 10; // 이 번호의 배수 스테이지를 처음 깨면 아이템 1개씩
 
-  // 색마다 무늬도 달라서 색을 구분하기 어려워도 짝을 찾을 수 있어요
+  // top 윗면, side 앞면(두께), hi 윗면 가장자리의 옅은 빛. 순서는 생성기의 COLOR 번호와 같아요.
   const COLORS = [
-    { name: '빨강', top: '#ff5a67', hi: '#ff8c93', side: '#b22b3b', mark: 'heart' },
-    { name: '주황', top: '#ff9433', hi: '#ffbb73', side: '#b85a0c', mark: 'tri' },
-    { name: '노랑', top: '#ffd23d', hi: '#ffe88a', side: '#b98a07', mark: 'star' },
-    { name: '초록', top: '#3ecb70', hi: '#83e6a3', side: '#1b8141', mark: 'clover' },
-    { name: '하늘', top: '#42d0ee', hi: '#97e9fa', side: '#1484a0', mark: 'drop' },
-    { name: '파랑', top: '#4b82ff', hi: '#8fb2ff', side: '#2549ae', mark: 'square' },
-    { name: '보라', top: '#a566ff', hi: '#cba5ff', side: '#6430b4', mark: 'moon' },
-    { name: '분홍', top: '#ff86cf', hi: '#ffb9e4', side: '#b8468c', mark: 'ring' }
+    { name: '빨강', top: '#d8393c', hi: '#e8605f', side: '#8f1d20' },
+    { name: '주황', top: '#fb8636', hi: '#ffa565', side: '#b9540f' },
+    { name: '노랑', top: '#f9bd3a', hi: '#ffd573', side: '#b87f12' },
+    { name: '초록', top: '#2fba43', hi: '#5fd66d', side: '#157a26' },
+    { name: '하늘', top: '#27b0dc', hi: '#66cdef', side: '#11749a' },
+    { name: '남색', top: '#3f3dcf', hi: '#6a68e8', side: '#24228c' },
+    { name: '보라', top: '#8a36cf', hi: '#aa64e6', side: '#581b8d' },
+    { name: '분홍', top: '#db51bc', hi: '#ee83d6', side: '#962b7e' },
+    { name: '청록', top: '#14606f', hi: '#2f8191', side: '#083843' },
+    { name: '진초록', top: '#1c5e25', hi: '#3a8144', side: '#0c3512' }
   ];
-  // 40×40, 가운데가 (0, 0)
-  const MARKS = {
-    heart: '<path d="M0 15C-18 3-17-13-7-13-3-13 0-10 0-7 0-10 3-13 7-13 17-13 18 3 0 15Z"/>',
-    tri: '<path d="M0-14L15 12H-15Z" stroke-linejoin="round"/>',
-    star: '<path d="M0-16L4.7-5.6 16-4.6 7.5 3 10 14 0 8.2-10 14-7.5 3-16-4.6-4.7-5.6Z"/>',
-    clover: '<circle cx="0" cy="-7" r="7"/><circle cx="-7.5" cy="4" r="7"/><circle cx="7.5" cy="4" r="7"/><path d="M-3 3H3L4 15H-4Z"/>',
-    drop: '<path d="M0-16C7-6 11-1 11 5A11 10.5 0 0 1-11 5C-11-1-7-6 0-16Z"/>',
-    square: '<rect x="-12" y="-12" width="24" height="24" rx="5"/>',
-    moon: '<path d="M6-14A14.500 14.500 0 1 0 13 8 12 12 0 0 1 6-14Z"/>',
-    ring: '<path fill-rule="evenodd" d="M0-14A14 14 0 1 0 0 14 14 14 0 1 0 0-14ZM0-6A6 6 0 1 1 0 6 6 6 0 1 1 0-6Z"/>'
-  };
 
   const $ = id => document.getElementById(id);
 
@@ -240,7 +231,7 @@
         const cls = !open ? ' locked' : isCleared(s.id) ? ' cleared' : i === next ? ' next' : '';
         const stars = isCleared(s.id) ? record(s.id).bestStars || 0 : 0;
         const inner = open
-          ? `<b>${s.id}</b><span class="mini-stars">${[1, 2, 3].map(n => `<svg fill="${n <= stars ? '#f4c430' : '#343952'}"><use href="#ico-star" /></svg>`).join('')}</span>`
+          ? `<b>${s.id}</b><span class="mini-stars">${[1, 2, 3].map(n => `<svg fill="${n <= stars ? '#f4c430' : '#5b3022'}"><use href="#ico-star" /></svg>`).join('')}</span>`
           : `<svg><use href="#ico-lock" /></svg><b>${s.id}</b>`;
         return `<button type="button" class="cb-level${cls}" data-idx="${i}" aria-label="스테이지 ${s.id} ${label}${open ? '' : ' 잠김'}">${inner}</button>`;
       }).join('');
@@ -319,39 +310,40 @@
     return d;
   }
 
-  function markAt(c, x, y, scale, fill, extra) {
-    return `<g transform="translate(${x} ${y}) scale(${scale})" fill="${fill}" ${extra || ''}>${MARKS[COLORS[c].mark]}</g>`;
+  // 이웃한 칸 사이의 얇은 이음선
+  function seams(cells) {
+    const has = new Set(cells.map(c => c.join()));
+    return cells.map(([x, y]) =>
+      (has.has([x + 1, y].join()) ? `M${(x + 1) * U} ${y * U + 5}v90` : '') +
+      (has.has([x, y + 1].join()) ? `M${x * U + 5} ${(y + 1) * U}h90` : '')).join('');
   }
 
-  /* 블록 하나의 그림 (왼쪽 위 칸이 0,0) */
+  /* 블록 하나의 그림 (왼쪽 위 칸이 0,0): 무늬 없는 평평한 윗면 + 얇은 두께 */
   function blockArt(b) {
     const sh = E.SHAPES[b.s];
     const col = COLORS[b.c];
-    const body = outline(sh.cells, 5, 20);
-    const face = outline(sh.cells, 12, 15);
+    const body = outline(sh.cells, 3, 11);
+    const seam = seams(sh.cells);
     let h =
-      `<path class="cb-shadow" d="${body}" transform="translate(0 13)"/>` +
+      `<path class="cb-shadow" d="${body}" transform="translate(0 11)"/>` +
       `<path d="${body}" transform="translate(0 5)" fill="${col.side}"/>` +
-      `<path d="${body}" transform="translate(0 -4)" fill="${col.hi}"/>` +
-      `<path d="${face}" transform="translate(0 -3)" fill="${col.top}"/>`;
+      `<path d="${body}" transform="translate(0 -5)" fill="${col.hi}"/>` +
+      `<path d="${outline(sh.cells, 6, 9)}" transform="translate(0 -4)" fill="${col.top}"/>`;
+    if (seam) h += `<path d="${seam}" transform="translate(0 -5)" stroke="${col.side}" stroke-width="3" opacity=".55" fill="none"/>`;
     if (b.c2 != null) {
       const inn = COLORS[b.c2];
-      h += `<path d="${outline(sh.cells, 29, 10)}" transform="translate(0 -3)" fill="${inn.top}" stroke="${col.side}" stroke-width="5"/>`;
-      sh.cells.forEach(([x, y]) => (h += markAt(b.c2, x * U + 50, y * U + 47, 0.85, '#fff', 'opacity=".7"')));
-    } else {
-      sh.cells.forEach(([x, y]) => {
-        h += markAt(b.c, x * U + 50, y * U + 50, 1.15, col.side, 'opacity=".5"');
-        h += markAt(b.c, x * U + 50, y * U + 47, 1.15, col.hi);
-      });
+      h += `<path d="${outline(sh.cells, 27, 7)}" transform="translate(0 -4)" fill="${inn.top}" stroke="${col.side}" stroke-width="5"/>`;
     }
-    if (b.ax) h += arrowArt(b, sh, col);
+    if (b.ice > 0) {
+      // 얼음은 윗면만 덮어서 앞면 색으로 어떤 색 블록인지 알 수 있음
+      h += `<path class="cb-ice" d="${body}" transform="translate(0 -5)"/>` +
+        (seam ? `<path d="${seam}" transform="translate(0 -5)" stroke="#fff" stroke-width="3" opacity=".6" fill="none"/>` : '') +
+        `<path d="${sh.cells.filter(([x, y]) => x * U + 50 !== centerCell(sh)[0] || y * U + 47 !== centerCell(sh)[1]).map(([x, y]) => `M${x * U + 14} ${y * U + 32}l20-12 12 8M${x * U + 62} ${y * U + 84}l14-10 14 5`).join('')}" stroke="#fff" stroke-width="3.5" fill="none" opacity=".75" stroke-linecap="round"/>`;
+    }
+    if (b.ax) h += arrowArt(b, sh);
     if (b.ice > 0) {
       const [cx, cy] = centerCell(sh);
-      h +=
-        `<path class="cb-ice" d="${body}" transform="translate(0 -4)"/>` +
-        sh.cells.map(([x, y]) => `<path d="M${x * U + 22} ${y * U + 40}L${x * U + 44} ${y * U + 18}M${x * U + 26} ${y * U + 58}L${x * U + 60} ${y * U + 24}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>`).join('') +
-        `<circle cx="${cx}" cy="${cy}" r="29" fill="#0d3a5c" stroke="#fff" stroke-width="5"/>` +
-        `<text class="cb-ice-n" x="${cx}" y="${cy + 14}">${b.ice}</text>`;
+      h += `<text class="cb-ice-n" x="${cx}" y="${cy + 18}">${b.ice}</text>`;
     }
     return h;
   }
@@ -365,12 +357,22 @@
     return [c[0] * U + 50, c[1] * U + 47];
   }
 
-  /* 한 방향으로만 움직이는 블록: 가운데 칸에 양쪽 화살표 */
-  function arrowArt(b, sh, col) {
-    const [cx, cy] = centerCell(sh);
-    const rot = b.ax === 'v' ? 90 : 0;
-    return `<g transform="translate(${cx} ${cy}) rotate(${rot})"><rect x="-41" y="-24" width="82" height="48" rx="24" fill="#fff"/>` +
-      `<path d="M-17-12L-29 0-17 12M17-12L29 0 17 12M-26 0H26" fill="none" stroke="${col.side}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  /* 한 방향으로만 움직이는 블록: 그 방향으로 가장 긴 줄에 흰 화살표 */
+  function arrowArt(b, sh) {
+    const v = b.ax === 'v';
+    let best = null;
+    sh.cells.forEach(([x, y]) => {
+      const has = n => sh.cells.some(c => c[0] === (v ? x : x + n) && c[1] === (v ? y + n : y));
+      if (has(-1)) return;
+      let len = 1;
+      while (has(len)) len++;
+      if (!best || len > best.len) best = { x, y, len };
+    });
+    const cx = (best.x + (v ? 0.5 : best.len / 2)) * U;
+    const cy = (best.y + (v ? best.len / 2 : 0.5)) * U - 4;
+    const L = best.len * 50 - 16;
+    return `<path transform="translate(${cx} ${cy}) rotate(${v ? 90 : 0})" d="M${-L} 0L${-L + 22}-20V-8H${L - 22}V-20L${L} 0 ${L - 22} 20V8H${-L + 22}V20Z" ` +
+      'fill="#fdf6ea" stroke="#3b1a10" stroke-opacity=".35" stroke-width="4" stroke-linejoin="round"/>';
   }
 
   function doorRect(d) {
@@ -402,21 +404,22 @@
     svg.appendChild(mk('defs', {}, `<clipPath id="cb-clip"><rect x="${-FRAME + 8}" y="${-FRAME + 8}" width="${W + FRAME * 2 - 16}" height="${H + FRAME * 2 - 16}" rx="30"/></clipPath>`));
 
     const outer = `M${-FRAME + 34} ${-FRAME}H${W + FRAME - 34}Q${W + FRAME} ${-FRAME} ${W + FRAME} ${-FRAME + 34}V${H + FRAME - 34}Q${W + FRAME} ${H + FRAME} ${W + FRAME - 34} ${H + FRAME}H${-FRAME + 34}Q${-FRAME} ${H + FRAME} ${-FRAME} ${H + FRAME - 34}V${-FRAME + 34}Q${-FRAME} ${-FRAME} ${-FRAME + 34} ${-FRAME}Z`;
-    let floor = `<path d="${outer}" transform="translate(0 12)" fill="#07080d" opacity=".55"/><rect x="-6" y="-6" width="${W + 12}" height="${H + 12}" fill="#171a29"/>`;
+    let floor = `<path d="${outer}" transform="translate(0 12)" fill="#2a100a" opacity=".5"/><rect x="-6" y="-6" width="${W + 12}" height="${H + 12}" fill="#4a2016"/>`;
     for (let y = 0; y < level.h; y++) {
-      for (let x = 0; x < level.w; x++) floor += `<rect x="${x * U + 4}" y="${y * U + 4}" width="92" height="92" rx="17" fill="${(x + y) % 2 ? '#22263a' : '#262b41'}"/>`;
+      for (let x = 0; x < level.w; x++) floor += `<rect x="${x * U + 1.5}" y="${y * U + 1.5}" width="97" height="97" rx="3" fill="${(x + y) % 2 ? '#602c1e' : '#653021'}"/>`;
     }
     svg.appendChild(mk('g', {}, floor));
 
     layerBlocks = mk('g', { 'clip-path': 'url(#cb-clip)' });
     svg.appendChild(layerBlocks);
 
-    let frame = `<path fill-rule="evenodd" d="${outer}M0 0V${H}H${W}V0Z" fill="#5a628a"/>` +
-      `<path fill-rule="evenodd" d="M-3-3V${H + 3}H${W + 3}V-3ZM4 4V${H - 4}H${W - 4}V4Z" fill="#3b4164"/>`;
+    // 나무 테두리: 바깥 면, 가운데 홈, 안쪽 그늘
+    let frame = `<path fill-rule="evenodd" d="${outer}M0 0V${H}H${W}V0Z" fill="#9a4f38"/>` +
+      `<rect x="-30" y="-30" width="${W + 60}" height="${H + 60}" rx="22" fill="none" stroke="#7a3a28" stroke-width="5"/>` +
+      `<path fill-rule="evenodd" d="M-5-5V${H + 5}H${W + 5}V-5ZM2 2V${H - 2}H${W - 2}V2Z" fill="#3d180f"/>`;
     if (level.walls.length) {
-      const wall = outline(level.walls, 3, 16);
-      frame += `<path d="${wall}" transform="translate(0 6)" fill="#3b4164"/><path d="${wall}" transform="translate(0 -3)" fill="#5a628a"/>` +
-        `<path d="${outline(level.walls, 15, 10)}" transform="translate(0 -3)" fill="#666f9b"/>`;
+      frame += `<path d="${outline(level.walls, 2, 14)}" transform="translate(0 5)" fill="#5a2819"/><path d="${outline(level.walls, 2, 14)}" transform="translate(0 -4)" fill="#9a4f38"/>` +
+        `<path d="${outline(level.walls, 17, 9)}" transform="translate(0 -4)" fill="#8b4430" stroke="#7a3a28" stroke-width="5"/>`;
     }
     svg.appendChild(mk('g', { class: 'cb-frame' }, frame));
 
@@ -425,14 +428,9 @@
       const col = COLORS[d.c];
       const cx = r.x + r.w / 2;
       const cy = r.y + r.h / 2;
-      const vert = d.side === 'T' || d.side === 'B';
-      let h = `<rect x="${r.x + 3}" y="${r.y + 3}" width="${r.w - 6}" height="${r.h - 6}" rx="13" fill="${col.side}"/>` +
-        `<rect x="${r.x + 3}" y="${r.y + 1}" width="${r.w - 6}" height="${r.h - 9}" rx="13" fill="${col.top}"/>`;
-      // 무늬는 문 가운데, 화살표는 양옆
-      h += markAt(d.c, cx, cy - 2, 0.86, '#fff');
-      const chev = (x, y) => `<path transform="translate(${x} ${y - 2}) rotate(${r.r})" d="M-5-9L5 0-5 9" fill="none" stroke="${col.side}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
-      const gap = d.len === 1 ? 31 : 44;
-      [-1, 1].forEach(s => (h += vert ? chev(cx + s * gap, cy) : chev(cx, cy + s * gap)));
+      const h = `<rect x="${r.x + 1}" y="${r.y + 1}" width="${r.w - 2}" height="${r.h - 2}" rx="6" fill="${col.side}"/>` +
+        `<rect x="${r.x + 1}" y="${r.y + 1}" width="${r.w - 2}" height="${r.h - 9}" rx="6" fill="${col.top}"/>` +
+        `<path transform="translate(${cx} ${cy - 3}) rotate(${r.r})" d="M-8-11L10 0-8 11Z" fill="#fdf6ea" stroke="#fdf6ea" stroke-width="3" stroke-linejoin="round"/>`;
       const g = mk('g', { class: 'cb-door' }, h);
       svg.appendChild(g);
       return g;
@@ -860,7 +858,7 @@
     }
     $('clear-stars').innerHTML = [1, 2, 3].map(n => {
       const sz = n === 2 ? 42 : 34;
-      return `<svg width="${sz}" height="${sz}"${n === 2 ? ' class="mid"' : ''} fill="${n <= stars ? '#f4c430' : '#343952'}"><use href="#ico-star" /></svg>`;
+      return `<svg width="${sz}" height="${sz}"${n === 2 ? ' class="mid"' : ''} fill="${n <= stars ? '#f4c430' : '#5b3022'}"><use href="#ico-star" /></svg>`;
     }).join('');
     $('clear-time').textContent = fmtTime(used);
     $('clear-left').textContent = fmtTime(Math.floor(left));
@@ -964,15 +962,15 @@
   ========================================================= */
   const demo = (blocks, extra) => `<svg viewBox="-20 ${extra ? '20 340 200' : '35 340 140'}">${blocks.map(b => `<g transform="translate(${b.x * U} ${b.y * U})">${blockArt(b)}</g>`).join('')}${extra || ''}</svg>`;
   const INTROS = {
-    1: { pill: '놀이 방법', title: '같은 색 문으로 내보내요', text: '블록을 끌어서 같은 색, 같은 무늬의 문으로 밀면 빠져나가요. 시간 안에 모두 내보내면 클리어! 시간은 첫 블록을 만질 때부터 흘러요.', art: () => demo([{ s: 'h2', x: 0, y: 0.5, c: 5 }], `<g transform="translate(228 50)"><rect width="50" height="100" rx="13" fill="${COLORS[5].top}"/>${markAt(5, 25, 50, 0.9, '#fff')}</g><path d="M60 185H215M195 168L215 185 195 202" fill="none" stroke="#eceaf4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`) },
-    4: { pill: '아이템', title: '막히면 아이템을 써 보세요', text: '얼음 시계는 시간을 15초 멈추고, 망치는 블록 하나를 부수고, 자석은 같은 색 블록을 한꺼번에 빼내요. 아이템을 쓰면 별은 2개까지예요.', art: () => '' },
-    8: { pill: '새 블록', title: '화살표 블록', text: '화살표가 그려진 블록은 그 방향으로만 움직여요. 다른 블록을 비켜 길을 내 주세요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 3, ax: 'h' }]) },
-    16: { pill: '새 블록', title: '얼음 블록', text: '얼어 있는 블록은 움직일 수 없어요. 적힌 숫자만큼 다른 블록이 나가면 얼음이 녹아요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 1, ice: 2 }]) },
-    26: { pill: '새 블록', title: '두 겹 블록', text: '겉 색의 문으로 먼저 보내면 겉이 벗겨지고 속 색 블록이 남아요. 속 색의 문으로 한 번 더 보내 주세요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 7, c2: 2 }]) }
+    1: { key: 'rules', pill: '놀이 방법', title: '같은 색 문으로 내보내요', text: '블록을 끌어서 같은 색 문으로 밀면 빠져나가요. 시간 안에 모두 내보내면 클리어! 시간은 첫 블록을 만질 때부터 흘러요.', art: () => demo([{ s: 'h2', x: 0, y: 0.5, c: 5 }], `<g transform="translate(228 50)"><rect width="50" height="100" rx="6" fill="${COLORS[5].top}"/><path d="M17 38L35 50 17 62Z" fill="#fdf6ea"/></g><path d="M60 185H215M195 168L215 185 195 202" fill="none" stroke="#eceaf4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`) },
+    3: { key: 'items', pill: '아이템', title: '막히면 아이템을 써 보세요', text: '얼음 시계는 시간을 15초 멈추고, 망치는 블록 하나를 부수고, 자석은 같은 색 블록을 한꺼번에 빼내요. 아이템을 쓰면 별은 2개까지예요.', art: () => '' },
+    5: { key: 'arrow', pill: '새 블록', title: '화살표 블록', text: '화살표가 그려진 블록은 그 방향으로만 움직여요. 다른 블록을 비켜 길을 내 주세요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 3, ax: 'h' }]) },
+    9: { key: 'ice', pill: '새 블록', title: '얼음 블록', text: '얼어 있는 블록은 움직일 수 없어요. 적힌 숫자만큼 다른 블록이 나가면 얼음이 녹아요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 1, ice: 2 }]) },
+    14: { key: 'layer', pill: '새 블록', title: '두 겹 블록', text: '겉 색의 문으로 먼저 보내면 겉이 벗겨지고 속 색 블록이 남아요. 속 색의 문으로 한 번 더 보내 주세요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 7, c2: 2 }]) }
   };
-  function showIntro(force) {
+  function showIntro() {
     const it = INTROS[level.id];
-    if (!it || (save.seen[level.id] && !force)) return showHand();
+    if (!it || (save.seen[it.key])) return showHand();
     $('intro-pill').textContent = it.pill;
     $('intro-title').textContent = it.title;
     $('intro-text').textContent = it.text;
@@ -981,7 +979,7 @@
     openModal('modal-intro');
   }
   $('btn-intro-ok').addEventListener('click', () => {
-    save.seen[level.id] = true;
+    save.seen[INTROS[level.id].key] = true;
     persist();
     closeModal('modal-intro');
     showHand();
@@ -1008,7 +1006,7 @@
         const vert = door.side === 'T' || door.side === 'B';
         const mid = vert ? [to[0], from[1]] : [from[0], to[1]];
         hand = mk('g', { class: 'cb-hand' },
-          '<g><circle r="30" fill="#fff" opacity=".3"/><path d="M-4 2V-22a9 9 0 0 1 18 0V-2L36 4q8 3 6 12L36 42q-2 8-10 8H4q-6 0-9-5L-20 20q-4-7 3-11 5-3 9 2Z" fill="#fff" stroke="#14161f" stroke-width="5" stroke-linejoin="round" transform="translate(-4 20)"/>' +
+          '<g><circle r="30" fill="#fff" opacity=".3"/><path d="M-4 2V-22a9 9 0 0 1 18 0V-2L36 4q8 3 6 12L36 42q-2 8-10 8H4q-6 0-9-5L-20 20q-4-7 3-11 5-3 9 2Z" fill="#fff" stroke="#3b1a10" stroke-width="5" stroke-linejoin="round" transform="translate(-4 20)"/>' +
           `<animateMotion dur="2.6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;.15;.8;1" path="M${from}L${mid}L${to}"/></g>`);
         layerFx.appendChild(hand);
         return;
