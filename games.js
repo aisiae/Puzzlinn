@@ -77,6 +77,39 @@ window.PUZZLINN_GAMES = [
       '<polygon points="78,108 75,102 78,103.4 81,102" fill="#ffd84d"/></g></svg>'
   },
   {
+    id: 'color-block',
+    name: '컬러 블록',
+    desc: '블록을 끌어 같은 색 문으로, 시간 안에 모두 내보내요',
+    url: 'colorblock.html',
+    color: '#fb8636',
+    color2: '#5f2a14',
+    category: '색 퍼즐',
+    stages: 100,
+    freeStages: 1,
+    storageKey: 'puzzlinn_color_block_save_v1',
+    isNew: true,
+    doneLabel: '스테이지 다시 보기',
+    thumb:
+      '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tgcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffab6b"/><stop offset="1" stop-color="#c4571a"/></linearGradient></defs><rect width="200" height="200" fill="url(#tgcb)"/>' +
+      '<rect x="14" y="18" width="172" height="172" rx="12" fill="#23283a" opacity=".4"/><rect x="14" y="14" width="172" height="172" rx="12" fill="#3d445c"/><rect x="28" y="28" width="144" height="144" rx="2" fill="#8790af"/>' +
+      '<path d="M58 30v140M30 58h140M86 30v140M30 86h140M114 30v140M30 114h140M142 30v140M30 142h140" stroke="#6d7594" stroke-width="1.5"/>' +
+      '<rect x="31" y="15" width="54" height="12" rx="3" fill="#8a36cf"/>' +
+      '<rect x="115" y="15" width="26" height="12" rx="3" fill="#f9bd3a"/>' +
+      '<rect x="173" y="87" width="12" height="54" rx="3" fill="#14606f"/>' +
+      '<rect x="31" y="173" width="54" height="12" rx="3" fill="#d8393c"/>' +
+      '<rect x="15" y="31" width="12" height="54" rx="3" fill="#2fba43"/>' +
+      '<rect x="115" y="173" width="54" height="12" rx="3" fill="#fb8636"/>' +
+      '<path d="M34 34h20v20h-20zM34 34h48v20h-48zM34 34h20v48h-20zM62 34h20v20h-20zM34 62h20v20h-20z" transform="translate(0 3)" fill="#b87f12" stroke="#b87f12" stroke-width="6" stroke-linejoin="round"/><path d="M34 34h20v20h-20zM34 34h48v20h-48zM34 34h20v48h-20zM62 34h20v20h-20zM34 62h20v20h-20z" fill="#f9bd3a" stroke="#f9bd3a" stroke-width="6" stroke-linejoin="round"/><path d="M58 32v23M32 58h23" stroke="#b87f12" opacity=".6"/>' +
+      '<path d="M118 34h20v20h-20zM118 34h48v20h-48zM146 34h20v20h-20zM146 34h20v48h-20zM146 62h20v20h-20z" transform="translate(0 3)" fill="#8f1d20" stroke="#8f1d20" stroke-width="6" stroke-linejoin="round"/><path d="M118 34h20v20h-20zM118 34h48v20h-48zM146 34h20v20h-20zM146 34h20v48h-20zM146 62h20v20h-20z" fill="#d8393c" stroke="#d8393c" stroke-width="6" stroke-linejoin="round"/><path d="M142 32v23M144 58h23" stroke="#8f1d20" opacity=".6"/>' +
+      '<path d="M62 62h20v20h-20zM62 62h48v20h-48zM62 62h20v48h-20zM90 62h20v20h-20zM90 62h20v48h-20zM62 90h20v20h-20zM62 90h48v20h-48zM90 90h20v20h-20z" transform="translate(0 3)" fill="#083843" stroke="#083843" stroke-width="6" stroke-linejoin="round"/><path d="M62 62h20v20h-20zM62 62h48v20h-48zM62 62h20v48h-20zM90 62h20v20h-20zM90 62h20v48h-20zM62 90h20v20h-20zM62 90h48v20h-48zM90 90h20v20h-20z" fill="#14606f" stroke="#14606f" stroke-width="6" stroke-linejoin="round"/><path d="M86 60v23M60 86h23M88 86h23M86 88v23" stroke="#083843" opacity=".6"/>' +
+      '<path d="M34 118h20v20h-20zM34 118h20v48h-20zM34 146h20v20h-20zM34 146h48v20h-48zM62 146h20v20h-20z" transform="translate(0 3)" fill="#157a26" stroke="#157a26" stroke-width="6" stroke-linejoin="round"/><path d="M34 118h20v20h-20zM34 118h20v48h-20zM34 146h20v20h-20zM34 146h48v20h-48zM62 146h20v20h-20z" fill="#2fba43" stroke="#2fba43" stroke-width="6" stroke-linejoin="round"/><path d="M32 142h23M58 144v23" stroke="#157a26" opacity=".6"/>' +
+      '<path d="M118 90h20v20h-20zM118 90h48v20h-48zM118 90h20v48h-20zM146 90h20v20h-20zM118 118h20v20h-20z" transform="translate(0 3)" fill="#581b8d" stroke="#581b8d" stroke-width="6" stroke-linejoin="round"/><path d="M118 90h20v20h-20zM118 90h48v20h-48zM118 90h20v48h-20zM146 90h20v20h-20zM118 118h20v20h-20z" fill="#8a36cf" stroke="#8a36cf" stroke-width="6" stroke-linejoin="round"/><path d="M142 88v23M116 114h23" stroke="#581b8d" opacity=".6"/>' +
+      '<path d="M118 146h20v20h-20zM118 146h48v20h-48zM146 146h20v20h-20z" transform="translate(0 3)" fill="#b9540f" stroke="#b9540f" stroke-width="6" stroke-linejoin="round"/><path d="M118 146h20v20h-20zM118 146h48v20h-48zM146 146h20v20h-20z" fill="#fb8636" stroke="#fb8636" stroke-width="6" stroke-linejoin="round"/><path d="M142 144v23" stroke="#b9540f" opacity=".6"/>' +
+      '</svg>',
+    icon:
+      '<svg viewBox="0 0 48 48"><path d="M7 7H41V19H27V27H7Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M7 35H27V41H7Z" fill="#ffd23d" stroke="#ffd23d" stroke-width="4" stroke-linejoin="round"/><path d="M35 27H41V41H35Z" fill="#7a2f10" stroke="#7a2f10" stroke-width="4" stroke-linejoin="round"/></svg>'
+  },
+  {
     id: 'sudoku',
     name: '스도쿠',
     desc: '가로·세로·3×3 칸에 1부터 9까지 한 번씩, 쉬움부터 전문가까지 매주 새 퍼즐',
