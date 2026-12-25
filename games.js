@@ -77,6 +77,39 @@ window.PUZZLINN_GAMES = [
       '<polygon points="78,108 75,102 78,103.4 81,102" fill="#ffd84d"/></g></svg>'
   },
   {
+    id: 'color-block',
+    name: '컬러 블록',
+    desc: '블록을 끌어 같은 색 문으로, 시간 안에 모두 내보내요',
+    url: 'colorblock.html',
+    color: '#a07bff',
+    color2: '#35246e',
+    category: '색 퍼즐',
+    stages: 50,
+    freeStages: 1,
+    storageKey: 'puzzlinn_color_block_save_v1',
+    isNew: true,
+    doneLabel: '스테이지 다시 보기',
+    thumb:
+      '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tgcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b79bff"/><stop offset="1" stop-color="#5b3bb8"/></linearGradient></defs><rect width="200" height="200" fill="url(#tgcb)"/>' +
+      '<rect x="14" y="17" width="172" height="172" rx="16" fill="#1a1236" opacity=".4"/><rect x="14" y="14" width="172" height="172" rx="16" fill="#5a628a"/><rect x="28" y="28" width="144" height="144" rx="4" fill="#171a29"/>' +
+      '<path d="M31.5 31.5h25v25h-25zM59.5 31.5h25v25h-25zM87.5 31.5h25v25h-25zM115.5 31.5h25v25h-25zM143.5 31.5h25v25h-25zM31.5 59.5h25v25h-25zM59.5 59.5h25v25h-25zM87.5 59.5h25v25h-25zM115.5 59.5h25v25h-25zM143.5 59.5h25v25h-25zM31.5 87.5h25v25h-25zM59.5 87.5h25v25h-25zM87.5 87.5h25v25h-25zM115.5 87.5h25v25h-25zM143.5 87.5h25v25h-25zM31.5 115.5h25v25h-25zM59.5 115.5h25v25h-25zM87.5 115.5h25v25h-25zM115.5 115.5h25v25h-25zM143.5 115.5h25v25h-25zM31.5 143.5h25v25h-25zM59.5 143.5h25v25h-25zM87.5 143.5h25v25h-25zM115.5 143.5h25v25h-25zM143.5 143.5h25v25h-25z" fill="#262b41"/>' +
+      '<rect x="33" y="17.5" width="50" height="11" rx="4" fill="#a566ff"/>' +
+      '<rect x="117" y="17.5" width="22" height="11" rx="4" fill="#ffd23d"/>' +
+      '<rect x="171.5" y="89" width="11" height="50" rx="4" fill="#4b82ff"/>' +
+      '<rect x="33" y="171.5" width="50" height="11" rx="4" fill="#ff5a67"/>' +
+      '<rect x="17.5" y="33" width="11" height="50" rx="4" fill="#3ecb70"/>' +
+      '<rect x="117" y="171.5" width="50" height="11" rx="4" fill="#ff9433"/>' +
+      '<g fill="none" stroke-linecap="square" stroke-linejoin="round" stroke-width="13"><path d="M44 44h.01M44 44h28M44 44v28M72 44h.01M44 72h.01" stroke="#2549ae" stroke-width="25" stroke-linecap="round" transform="translate(0 2.500)"/><path d="M44 44h.01M44 44h28M44 44v28M72 44h.01M44 72h.01" stroke="#8fb2ff" stroke-width="25" stroke-linecap="round" transform="translate(0 -1)"/><path d="M44 44h.01M44 44h28M44 44v28M72 44h.01M44 72h.01" stroke="#4b82ff" stroke-width="21" stroke-linecap="round" transform="translate(0 -.5)"/></g><g fill="#8fb2ff"><circle cx="44" cy="42.5" r="5"/><circle cx="72" cy="42.5" r="5"/><circle cx="44" cy="70.5" r="5"/></g>' +
+      '<g fill="none" stroke-linecap="square" stroke-linejoin="round" stroke-width="13"><path d="M128 44h.01M128 44h28M156 44h.01M156 44v28M156 72h.01" stroke="#b22b3b" stroke-width="25" stroke-linecap="round" transform="translate(0 2.500)"/><path d="M128 44h.01M128 44h28M156 44h.01M156 44v28M156 72h.01" stroke="#ff8c93" stroke-width="25" stroke-linecap="round" transform="translate(0 -1)"/><path d="M128 44h.01M128 44h28M156 44h.01M156 44v28M156 72h.01" stroke="#ff5a67" stroke-width="21" stroke-linecap="round" transform="translate(0 -.5)"/></g><g fill="#ff8c93"><circle cx="128" cy="42.5" r="5"/><circle cx="156" cy="42.5" r="5"/><circle cx="156" cy="70.5" r="5"/></g>' +
+      '<g fill="none" stroke-linecap="square" stroke-linejoin="round" stroke-width="13"><path d="M100 72h.01M100 72v28M100 100h.01" stroke="#b98a07" stroke-width="25" stroke-linecap="round" transform="translate(0 2.500)"/><path d="M100 72h.01M100 72v28M100 100h.01" stroke="#ffe88a" stroke-width="25" stroke-linecap="round" transform="translate(0 -1)"/><path d="M100 72h.01M100 72v28M100 100h.01" stroke="#ffd23d" stroke-width="21" stroke-linecap="round" transform="translate(0 -.5)"/></g><g fill="#ffe88a"><circle cx="100" cy="70.5" r="5"/><circle cx="100" cy="98.5" r="5"/></g>' +
+      '<g fill="none" stroke-linecap="square" stroke-linejoin="round" stroke-width="13"><path d="M44 128h.01M44 128v28M44 156h.01M44 156h28M72 156h.01" stroke="#1b8141" stroke-width="25" stroke-linecap="round" transform="translate(0 2.500)"/><path d="M44 128h.01M44 128v28M44 156h.01M44 156h28M72 156h.01" stroke="#83e6a3" stroke-width="25" stroke-linecap="round" transform="translate(0 -1)"/><path d="M44 128h.01M44 128v28M44 156h.01M44 156h28M72 156h.01" stroke="#3ecb70" stroke-width="21" stroke-linecap="round" transform="translate(0 -.5)"/></g><g fill="#83e6a3"><circle cx="44" cy="126.5" r="5"/><circle cx="44" cy="154.5" r="5"/><circle cx="72" cy="154.5" r="5"/></g>' +
+      '<g fill="none" stroke-linecap="square" stroke-linejoin="round" stroke-width="13"><path d="M128 100h.01M128 100h28M128 100v28M156 100h.01M128 128h.01" stroke="#6430b4" stroke-width="25" stroke-linecap="round" transform="translate(0 2.500)"/><path d="M128 100h.01M128 100h28M128 100v28M156 100h.01M128 128h.01" stroke="#cba5ff" stroke-width="25" stroke-linecap="round" transform="translate(0 -1)"/><path d="M128 100h.01M128 100h28M128 100v28M156 100h.01M128 128h.01" stroke="#a566ff" stroke-width="21" stroke-linecap="round" transform="translate(0 -.5)"/></g><g fill="#cba5ff"><circle cx="128" cy="98.5" r="5"/><circle cx="156" cy="98.5" r="5"/><circle cx="128" cy="126.5" r="5"/></g>' +
+      '<g fill="none" stroke-linecap="square" stroke-linejoin="round" stroke-width="13"><path d="M128 156h.01M128 156h28M156 156h.01" stroke="#b85a0c" stroke-width="25" stroke-linecap="round" transform="translate(0 2.500)"/><path d="M128 156h.01M128 156h28M156 156h.01" stroke="#ffbb73" stroke-width="25" stroke-linecap="round" transform="translate(0 -1)"/><path d="M128 156h.01M128 156h28M156 156h.01" stroke="#ff9433" stroke-width="21" stroke-linecap="round" transform="translate(0 -.5)"/></g><g fill="#ffbb73"><circle cx="128" cy="154.5" r="5"/><circle cx="156" cy="154.5" r="5"/></g>' +
+      '</svg>',
+    icon:
+      '<svg viewBox="0 0 48 48"><path d="M7 7H41V19H27V27H7Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M7 35H27V41H7Z" fill="#ffd23d" stroke="#ffd23d" stroke-width="4" stroke-linejoin="round"/><path d="M35 27H41V41H35Z" fill="#ff8c93" stroke="#ff8c93" stroke-width="4" stroke-linejoin="round"/></svg>'
+  },
+  {
     id: 'sudoku',
     name: '스도쿠',
     desc: '가로·세로·3×3 칸에 1부터 9까지 한 번씩, 쉬움부터 전문가까지 매주 새 퍼즐',

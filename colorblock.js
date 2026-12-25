@@ -1,0 +1,1233 @@
+/* =========================================================
+   컬러 블록 — 게임 화면과 조작 (colorblock.js)
+   - 규칙: colorblock-engine.js / 스테이지: colorblock-stages.js (tools/gen_colorblock.js 가 생성)
+   - 진행 저장: localStorage + 로그인하면 Firestore users/{uid}/games/color-block
+       { stages: { 스테이지id: { cleared, bestStars, bestTime } },
+         items: { freeze, hammer, magnet }, daily: 'YYYY-MM-DD', seen: { 안내id: true }, sound }
+   - 로그인 기능이 켜져 있으면 게스트는 1스테이지만 할 수 있어요.
+========================================================= */
+(function () {
+  'use strict';
+
+  const E = window.ColorBlockEngine;
+  const STAGES = window.COLORBLOCK_STAGES || [];
+  const DIFFS = window.COLORBLOCK_DIFFICULTIES || ['쉬움', '보통', '어려움', '전문가'];
+  const GAME_ID = 'color-block'; // games.js 의 id 와 같게
+  const STORAGE_KEY = 'puzzlinn_color_block_save_v1'; // games.js 의 storageKey 와 같게
+  const GUEST_STAGE_LIMIT = 1;
+  const ADMIN_UNLOCK_KEY = 'puzzlinn_admin_unlock_all';
+  const Auth = window.PuzzlinnAuth || null;
+  const CALM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ---------- 움직임·난이도 조절값 (여기만 바꾸면 돼요) ---------- */
+  const FOLLOW = 0.34; // 블록이 손가락을 따라오는 정도 (1에 가까울수록 바로 붙음)
+  const MAX_SPEED = 0.55; // 한 프레임(1/60초)에 움직일 수 있는 최대 칸 수
+  const EXIT_MS = 720; // 블록이 문으로 빠져나가는 시간
+  const FREEZE_SEC = 15; // 얼음 시계가 시간을 멈추는 길이
+  const STAR3 = 0.4; // 남은 시간이 이 비율 이상이면 별 3개
+  const STAR2 = 0.15;
+  const START_ITEMS = { freeze: 2, hammer: 2, magnet: 1 };
+  const REWARD_EVERY = 10; // 이 번호의 배수 스테이지를 처음 깨면 아이템 1개씩
+
+  // 색마다 무늬도 달라서 색을 구분하기 어려워도 짝을 찾을 수 있어요
+  const COLORS = [
+    { name: '빨강', top: '#ff5a67', hi: '#ff8c93', side: '#b22b3b', mark: 'heart' },
+    { name: '주황', top: '#ff9433', hi: '#ffbb73', side: '#b85a0c', mark: 'tri' },
+    { name: '노랑', top: '#ffd23d', hi: '#ffe88a', side: '#b98a07', mark: 'star' },
+    { name: '초록', top: '#3ecb70', hi: '#83e6a3', side: '#1b8141', mark: 'clover' },
+    { name: '하늘', top: '#42d0ee', hi: '#97e9fa', side: '#1484a0', mark: 'drop' },
+    { name: '파랑', top: '#4b82ff', hi: '#8fb2ff', side: '#2549ae', mark: 'square' },
+    { name: '보라', top: '#a566ff', hi: '#cba5ff', side: '#6430b4', mark: 'moon' },
+    { name: '분홍', top: '#ff86cf', hi: '#ffb9e4', side: '#b8468c', mark: 'ring' }
+  ];
+  // 40×40, 가운데가 (0, 0)
+  const MARKS = {
+    heart: '<path d="M0 15C-18 3-17-13-7-13-3-13 0-10 0-7 0-10 3-13 7-13 17-13 18 3 0 15Z"/>',
+    tri: '<path d="M0-14L15 12H-15Z" stroke-linejoin="round"/>',
+    star: '<path d="M0-16L4.7-5.6 16-4.6 7.5 3 10 14 0 8.2-10 14-7.5 3-16-4.6-4.7-5.6Z"/>',
+    clover: '<circle cx="0" cy="-7" r="7"/><circle cx="-7.5" cy="4" r="7"/><circle cx="7.5" cy="4" r="7"/><path d="M-3 3H3L4 15H-4Z"/>',
+    drop: '<path d="M0-16C7-6 11-1 11 5A11 10.5 0 0 1-11 5C-11-1-7-6 0-16Z"/>',
+    square: '<rect x="-12" y="-12" width="24" height="24" rx="5"/>',
+    moon: '<path d="M6-14A14.500 14.500 0 1 0 13 8 12 12 0 0 1 6-14Z"/>',
+    ring: '<path fill-rule="evenodd" d="M0-14A14 14 0 1 0 0 14 14 14 0 1 0 0-14ZM0-6A6 6 0 1 1 0 6 6 6 0 1 1 0-6Z"/>'
+  };
+
+  const $ = id => document.getElementById(id);
+
+  /* =========================================================
+     1. 저장
+  ========================================================= */
+  function normalizeSave(raw) {
+    const out = { stages: {}, items: Object.assign({}, START_ITEMS), daily: '', seen: {}, sound: true };
+    if (raw && typeof raw === 'object') {
+      if (raw.stages && typeof raw.stages === 'object') out.stages = raw.stages;
+      if (raw.items && typeof raw.items === 'object') {
+        Object.keys(START_ITEMS).forEach(k => {
+          const n = Math.floor(Number(raw.items[k]));
+          if (n >= 0) out.items[k] = n;
+        });
+      }
+      if (typeof raw.daily === 'string') out.daily = raw.daily;
+      if (raw.seen && typeof raw.seen === 'object') out.seen = raw.seen;
+      if (typeof raw.sound === 'boolean') out.sound = raw.sound;
+    }
+    return out;
+  }
+
+  let currentUid = null;
+  let cloudOk = false; // 계정 기록을 제대로 불러온 뒤에만 계정에 덮어써요
+  const localKey = () => (currentUid ? `${STORAGE_KEY}__${currentUid}` : STORAGE_KEY);
+  function readLocal(key) {
+    try {
+      return JSON.parse(localStorage.getItem(key));
+    } catch (_) {
+      return null;
+    }
+  }
+  let save = normalizeSave(readLocal(localKey()));
+
+  function persist() {
+    try {
+      localStorage.setItem(localKey(), JSON.stringify(save));
+    } catch (_) {}
+    if (currentUid && cloudOk && Auth) Auth.saveGame(GAME_ID, save);
+  }
+
+  /* 스테이지 기록만 합칩니다 (더 좋은 기록을 남김). 아이템·선물 날짜는 base 것을 써요. */
+  function mergeStages(base, extra) {
+    const out = normalizeSave(base);
+    const add = normalizeSave(extra).stages;
+    Object.keys(add).forEach(k => {
+      const a = out.stages[k];
+      const b = add[k];
+      if (!b || !b.cleared) return;
+      out.stages[k] = !a || !a.cleared ? b : {
+        cleared: true,
+        bestStars: Math.max(a.bestStars || 0, b.bestStars || 0),
+        bestTime: a.bestTime && b.bestTime ? Math.min(a.bestTime, b.bestTime) : a.bestTime || b.bestTime || null
+      };
+    });
+    return out;
+  }
+
+  const record = id => save.stages[id] || null;
+  const isCleared = id => !!(record(id) && record(id).cleared);
+  function totals() {
+    let cleared = 0;
+    let stars = 0;
+    STAGES.forEach(s => {
+      if (!isCleared(s.id)) return;
+      cleared++;
+      stars += record(s.id).bestStars || 0;
+    });
+    return { cleared, stars, total: STAGES.length, maxStars: STAGES.length * 3 };
+  }
+
+  /* =========================================================
+     2. 잠금 규칙: 앞 판을 깨면 다음 판이 열림
+  ========================================================= */
+  const authActive = () => !!(Auth && Auth.isConfigured());
+  const loggedIn = () => !!currentUid;
+  function adminUnlockAll() {
+    if (!Auth || !Auth.isAdmin()) return false;
+    try {
+      return localStorage.getItem(ADMIN_UNLOCK_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+  const needsLogin = idx => authActive() && !loggedIn() && idx >= GUEST_STAGE_LIMIT;
+  function isUnlocked(idx) {
+    if (needsLogin(idx)) return false;
+    return idx === 0 || adminUnlockAll() || isCleared(STAGES[idx - 1].id);
+  }
+  function firstOpenIdx() {
+    return STAGES.findIndex((s, i) => isUnlocked(i) && !isCleared(s.id));
+  }
+
+  /* =========================================================
+     3. 화면 전환 / 토스트 / 소리
+  ========================================================= */
+  const screens = { start: $('cb-start'), levels: $('cb-levels'), game: $('cb-game') };
+  const onScreen = name => screens[name].classList.contains('active');
+  function showScreen(name) {
+    Object.keys(screens).forEach(k => screens[k].classList.toggle('active', k === name));
+    if (name === 'start') renderStart();
+    if (name === 'levels') renderLevels();
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+  const openModal = id => $(id).classList.add('open');
+  const closeModal = id => $(id).classList.remove('open');
+  const modalOpen = () => !!document.querySelector('.modal-backdrop.open');
+
+  let audio = null;
+  function tone(freq, at, len, vol, type, to) {
+    const t = audio.currentTime + at;
+    const o = audio.createOscillator();
+    const g = audio.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(audio.destination);
+    o.start(t);
+    o.stop(t + len + 0.02);
+  }
+  function play(name) {
+    if (!save.sound) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audio = audio || new AC();
+      if (audio.state === 'suspended') audio.resume();
+      if (name === 'snap') tone(210, 0, 0.07, 0.09, 'triangle', 150);
+      if (name === 'exit') {
+        tone(320, 0, 0.32, 0.1, 'triangle', 760);
+        tone(990, 0.26, 0.2, 0.07);
+      }
+      if (name === 'ice') [1500, 2100, 1800].forEach((f, i) => tone(f, i * 0.05, 0.12, 0.04));
+      if (name === 'no') tone(170, 0, 0.13, 0.08, 'square', 120);
+      if (name === 'hit') tone(190, 0, 0.2, 0.16, 'sawtooth', 55);
+      if (name === 'tick') tone(880, 0, 0.05, 0.05, 'square');
+      if (name === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.3, 0.09, 'triangle'));
+      if (name === 'lose') [392, 330, 262].forEach((f, i) => tone(f, i * 0.16, 0.3, 0.09, 'triangle'));
+    } catch (_) {}
+  }
+  function renderSound() {
+    $('btn-sound').setAttribute('aria-pressed', String(save.sound));
+    $('btn-sound').classList.toggle('muted', !save.sound);
+    $('btn-sound').querySelector('use').setAttribute('href', save.sound ? '#ico-sound' : '#ico-sound-off');
+  }
+  $('btn-sound').addEventListener('click', () => {
+    save.sound = !save.sound;
+    persist();
+    renderSound();
+    play('snap');
+  });
+
+  /* =========================================================
+     4. 시작 화면 · 스테이지 목록
+  ========================================================= */
+  function renderStart() {
+    const t = totals();
+    $('start-cleared').textContent = `${t.cleared} / ${t.total}`;
+    $('start-stars').textContent = `★ ${t.stars} / ${t.maxStars}`;
+    const n = firstOpenIdx();
+    $('btn-start-play').textContent = t.cleared && n >= 0 ? `스테이지 ${STAGES[n].id} 시작하기` : t.cleared ? '스테이지 고르기' : '시작하기';
+    renderAccountUi();
+  }
+
+  function renderLevels() {
+    const t = totals();
+    $('levels-stars').textContent = `${t.stars} / ${t.maxStars}`;
+    $('levels-progress').textContent = `${t.cleared} / ${t.total}`;
+    const next = firstOpenIdx();
+    $('levels-scroll').innerHTML = DIFFS.map((label, d) => {
+      const list = STAGES.map((s, i) => [s, i]).filter(([s]) => s.diff === d);
+      const done = list.filter(([s]) => isCleared(s.id)).length;
+      const cells = list.map(([s, i]) => {
+        const open = isUnlocked(i);
+        const cls = !open ? ' locked' : isCleared(s.id) ? ' cleared' : i === next ? ' next' : '';
+        const stars = isCleared(s.id) ? record(s.id).bestStars || 0 : 0;
+        const inner = open
+          ? `<b>${s.id}</b><span class="mini-stars">${[1, 2, 3].map(n => `<svg fill="${n <= stars ? '#f4c430' : '#343952'}"><use href="#ico-star" /></svg>`).join('')}</span>`
+          : `<svg><use href="#ico-lock" /></svg><b>${s.id}</b>`;
+        return `<button type="button" class="cb-level${cls}" data-idx="${i}" aria-label="스테이지 ${s.id} ${label}${open ? '' : ' 잠김'}">${inner}</button>`;
+      }).join('');
+      return `<div class="cb-level-section"><div class="section-header"><span class="section-title"><span class="diff-badge diff-${d}">${label}</span></span>` +
+        `<span class="section-sub">${done} / ${list.length}</span></div><div class="cb-level-grid">${cells}</div></div>`;
+    }).join('');
+  }
+  $('levels-scroll').addEventListener('click', e => {
+    const b = e.target.closest('[data-idx]');
+    if (b) tryOpenStage(Number(b.dataset.idx));
+  });
+
+  function tryOpenStage(idx) {
+    if (needsLogin(idx)) return openAccountModal('locked');
+    if (!isUnlocked(idx)) return toast('앞 스테이지를 먼저 깨 주세요');
+    startStage(idx);
+  }
+
+  /* =========================================================
+     5. 판 그리기 (SVG, 한 칸 = 100)
+  ========================================================= */
+  const U = 100;
+  const FRAME = 46;
+  const svg = $('board');
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs, html) => {
+    const el = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(k => el.setAttribute(k, attrs[k]));
+    if (html) el.innerHTML = html;
+    return el;
+  };
+
+  /* 칸 묶음의 테두리를 따라가는 둥근 모서리 path. inset 만큼 안쪽으로 줄여요. */
+  function outline(cells, inset, radius) {
+    const has = new Set(cells.map(c => c.join()));
+    const edges = new Map(); // 시작점 → 끝점들 (시계 방향)
+    const add = (a, b) => {
+      const k = a.join();
+      if (!edges.has(k)) edges.set(k, []);
+      edges.get(k).push(b);
+    };
+    cells.forEach(([x, y]) => {
+      if (!has.has([x, y - 1].join())) add([x, y], [x + 1, y]);
+      if (!has.has([x + 1, y].join())) add([x + 1, y], [x + 1, y + 1]);
+      if (!has.has([x, y + 1].join())) add([x + 1, y + 1], [x, y + 1]);
+      if (!has.has([x - 1, y].join())) add([x, y + 1], [x, y]);
+    });
+    let d = '';
+    while (edges.size) {
+      const first = edges.keys().next().value;
+      const loop = [];
+      let at = first.split(',').map(Number);
+      let dir = null;
+      do {
+        const k = at.join();
+        const outs = edges.get(k);
+        // 대각선으로만 닿은 곳에서는 오른쪽으로 꺾어 덩어리를 나눔
+        let pickAt = 0;
+        if (outs.length > 1 && dir) pickAt = Math.max(0, outs.findIndex(b => b[0] - at[0] === -dir[1] && b[1] - at[1] === dir[0]));
+        const to = outs.splice(pickAt, 1)[0];
+        if (!outs.length) edges.delete(k);
+        dir = [to[0] - at[0], to[1] - at[1]];
+        loop.push({ p: at, d: dir });
+        at = to;
+      } while (at.join() !== first);
+      const pts = loop
+        .map((e, i) => ({ p: e.p, a: loop[(i + loop.length - 1) % loop.length].d, b: e.d }))
+        .filter(v => v.a[0] !== v.b[0] || v.a[1] !== v.b[1]);
+      pts.forEach((v, i) => {
+        const x = v.p[0] * U + (-v.a[1] - v.b[1]) * inset;
+        const y = v.p[1] * U + (v.a[0] + v.b[0]) * inset;
+        d += `${i ? 'L' : 'M'}${x - v.a[0] * radius} ${y - v.a[1] * radius}Q${x} ${y} ${x + v.b[0] * radius} ${y + v.b[1] * radius}`;
+      });
+      d += 'Z';
+    }
+    return d;
+  }
+
+  function markAt(c, x, y, scale, fill, extra) {
+    return `<g transform="translate(${x} ${y}) scale(${scale})" fill="${fill}" ${extra || ''}>${MARKS[COLORS[c].mark]}</g>`;
+  }
+
+  /* 블록 하나의 그림 (왼쪽 위 칸이 0,0) */
+  function blockArt(b) {
+    const sh = E.SHAPES[b.s];
+    const col = COLORS[b.c];
+    const body = outline(sh.cells, 5, 20);
+    const face = outline(sh.cells, 12, 15);
+    let h =
+      `<path class="cb-shadow" d="${body}" transform="translate(0 13)"/>` +
+      `<path d="${body}" transform="translate(0 5)" fill="${col.side}"/>` +
+      `<path d="${body}" transform="translate(0 -4)" fill="${col.hi}"/>` +
+      `<path d="${face}" transform="translate(0 -3)" fill="${col.top}"/>`;
+    if (b.c2 != null) {
+      const inn = COLORS[b.c2];
+      h += `<path d="${outline(sh.cells, 29, 10)}" transform="translate(0 -3)" fill="${inn.top}" stroke="${col.side}" stroke-width="5"/>`;
+      sh.cells.forEach(([x, y]) => (h += markAt(b.c2, x * U + 50, y * U + 47, 0.85, '#fff', 'opacity=".7"')));
+    } else {
+      sh.cells.forEach(([x, y]) => {
+        h += markAt(b.c, x * U + 50, y * U + 50, 1.15, col.side, 'opacity=".5"');
+        h += markAt(b.c, x * U + 50, y * U + 47, 1.15, col.hi);
+      });
+    }
+    if (b.ax) h += arrowArt(b, sh, col);
+    if (b.ice > 0) {
+      const [cx, cy] = centerCell(sh);
+      h +=
+        `<path class="cb-ice" d="${body}" transform="translate(0 -4)"/>` +
+        sh.cells.map(([x, y]) => `<path d="M${x * U + 22} ${y * U + 40}L${x * U + 44} ${y * U + 18}M${x * U + 26} ${y * U + 58}L${x * U + 60} ${y * U + 24}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>`).join('') +
+        `<circle cx="${cx}" cy="${cy}" r="29" fill="#0d3a5c" stroke="#fff" stroke-width="5"/>` +
+        `<text class="cb-ice-n" x="${cx}" y="${cy + 14}">${b.ice}</text>`;
+    }
+    return h;
+  }
+
+  // 모양의 가운데에 가장 가까운 칸의 중심
+  function centerCell(sh) {
+    const c = sh.cells.slice().sort((p, q) => dist(p) - dist(q))[0];
+    function dist(p) {
+      return Math.abs(p[0] + 0.5 - sh.w / 2) + Math.abs(p[1] + 0.5 - sh.h / 2);
+    }
+    return [c[0] * U + 50, c[1] * U + 47];
+  }
+
+  /* 한 방향으로만 움직이는 블록: 가운데 칸에 양쪽 화살표 */
+  function arrowArt(b, sh, col) {
+    const [cx, cy] = centerCell(sh);
+    const rot = b.ax === 'v' ? 90 : 0;
+    return `<g transform="translate(${cx} ${cy}) rotate(${rot})"><rect x="-41" y="-24" width="82" height="48" rx="24" fill="#fff"/>` +
+      `<path d="M-17-12L-29 0-17 12M17-12L29 0 17 12M-26 0H26" fill="none" stroke="${col.side}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  }
+
+  function doorRect(d) {
+    const W = level.w * U;
+    const H = level.h * U;
+    const len = d.len * U;
+    if (d.side === 'T') return { x: d.at * U, y: -FRAME, w: len, h: FRAME, r: -90 };
+    if (d.side === 'B') return { x: d.at * U, y: H, w: len, h: FRAME, r: 90 };
+    if (d.side === 'L') return { x: -FRAME, y: d.at * U, w: FRAME, h: len, r: 180 };
+    return { x: W, y: d.at * U, w: FRAME, h: len, r: 0 };
+  }
+
+  let level = null;
+  let state = [];
+  let layerBlocks = null;
+  let layerFx = null;
+  let doorEls = [];
+  let views = []; // 블록마다 { el, x, y } (화면 위치, 칸 단위 소수)
+
+  function buildBoard() {
+    const W = level.w * U;
+    const H = level.h * U;
+    const M = FRAME + 16;
+    svg.setAttribute('viewBox', `${-M} ${-M} ${W + M * 2} ${H + M * 2 + 8}`);
+    // 작은 판이 PC에서 너무 커지지 않게 한 칸을 최대 104px 로
+    svg.style.maxWidth = `${((W + M * 2) / U) * 104}px`;
+    svg.style.maxHeight = `${((H + M * 2) / U) * 104}px`;
+    svg.innerHTML = '';
+    svg.appendChild(mk('defs', {}, `<clipPath id="cb-clip"><rect x="${-FRAME + 8}" y="${-FRAME + 8}" width="${W + FRAME * 2 - 16}" height="${H + FRAME * 2 - 16}" rx="30"/></clipPath>`));
+
+    const outer = `M${-FRAME + 34} ${-FRAME}H${W + FRAME - 34}Q${W + FRAME} ${-FRAME} ${W + FRAME} ${-FRAME + 34}V${H + FRAME - 34}Q${W + FRAME} ${H + FRAME} ${W + FRAME - 34} ${H + FRAME}H${-FRAME + 34}Q${-FRAME} ${H + FRAME} ${-FRAME} ${H + FRAME - 34}V${-FRAME + 34}Q${-FRAME} ${-FRAME} ${-FRAME + 34} ${-FRAME}Z`;
+    let floor = `<path d="${outer}" transform="translate(0 12)" fill="#07080d" opacity=".55"/><rect x="-6" y="-6" width="${W + 12}" height="${H + 12}" fill="#171a29"/>`;
+    for (let y = 0; y < level.h; y++) {
+      for (let x = 0; x < level.w; x++) floor += `<rect x="${x * U + 4}" y="${y * U + 4}" width="92" height="92" rx="17" fill="${(x + y) % 2 ? '#22263a' : '#262b41'}"/>`;
+    }
+    svg.appendChild(mk('g', {}, floor));
+
+    layerBlocks = mk('g', { 'clip-path': 'url(#cb-clip)' });
+    svg.appendChild(layerBlocks);
+
+    let frame = `<path fill-rule="evenodd" d="${outer}M0 0V${H}H${W}V0Z" fill="#5a628a"/>` +
+      `<path fill-rule="evenodd" d="M-3-3V${H + 3}H${W + 3}V-3ZM4 4V${H - 4}H${W - 4}V4Z" fill="#3b4164"/>`;
+    if (level.walls.length) {
+      const wall = outline(level.walls, 3, 16);
+      frame += `<path d="${wall}" transform="translate(0 6)" fill="#3b4164"/><path d="${wall}" transform="translate(0 -3)" fill="#5a628a"/>` +
+        `<path d="${outline(level.walls, 15, 10)}" transform="translate(0 -3)" fill="#666f9b"/>`;
+    }
+    svg.appendChild(mk('g', { class: 'cb-frame' }, frame));
+
+    doorEls = level.doors.map(d => {
+      const r = doorRect(d);
+      const col = COLORS[d.c];
+      const cx = r.x + r.w / 2;
+      const cy = r.y + r.h / 2;
+      const vert = d.side === 'T' || d.side === 'B';
+      let h = `<rect x="${r.x + 3}" y="${r.y + 3}" width="${r.w - 6}" height="${r.h - 6}" rx="13" fill="${col.side}"/>` +
+        `<rect x="${r.x + 3}" y="${r.y + 1}" width="${r.w - 6}" height="${r.h - 9}" rx="13" fill="${col.top}"/>`;
+      // 무늬는 문 가운데, 화살표는 양옆
+      h += markAt(d.c, cx, cy - 2, 0.86, '#fff');
+      const chev = (x, y) => `<path transform="translate(${x} ${y - 2}) rotate(${r.r})" d="M-5-9L5 0-5 9" fill="none" stroke="${col.side}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const gap = d.len === 1 ? 31 : 44;
+      [-1, 1].forEach(s => (h += vert ? chev(cx + s * gap, cy) : chev(cx, cy + s * gap)));
+      const g = mk('g', { class: 'cb-door' }, h);
+      svg.appendChild(g);
+      return g;
+    });
+
+    layerFx = mk('g', { 'pointer-events': 'none' });
+    svg.appendChild(layerFx);
+
+    views = state.map((b, i) => {
+      const el = mk('g', { class: 'cb-block', 'data-i': i }, `<g class="cb-in">${blockArt(b)}</g>`);
+      layerBlocks.appendChild(el);
+      const v = { el, x: b.x, y: b.y };
+      place(v);
+      return v;
+    });
+  }
+  const place = v => v.el.setAttribute('transform', `translate(${v.x * U} ${v.y * U})`);
+  const redraw = i => (views[i].el.firstChild.innerHTML = blockArt(state[i]));
+  function pulse(i, cls) {
+    const el = views[i].el.firstChild;
+    el.classList.remove(cls);
+    void el.getBoundingClientRect();
+    el.classList.add(cls);
+  }
+
+  /* =========================================================
+     6. 움직임 (한 개의 애니메이션 루프)
+  ========================================================= */
+  const anims = new Set();
+  let raf = 0;
+  let lastT = 0;
+  function loop(t) {
+    const dt = Math.min(50, t - lastT || 16);
+    lastT = t;
+    if (drag) stepDrag(dt / 16.67);
+    anims.forEach(a => {
+      a.t += dt;
+      const k = Math.min(1, a.t / a.ms);
+      a.fn(k);
+      if (k >= 1) {
+        anims.delete(a);
+        if (a.done) a.done();
+      }
+    });
+    raf = drag || anims.size ? requestAnimationFrame(loop) : 0;
+  }
+  function wake() {
+    if (raf) return;
+    lastT = performance.now();
+    raf = requestAnimationFrame(loop);
+  }
+  function animate(ms, fn, done) {
+    anims.add({ t: 0, ms: CALM ? Math.min(ms, 160) : ms, fn, done });
+    wake();
+  }
+  const easeOut = k => 1 - Math.pow(1 - k, 3);
+  const easeInOut = k => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+
+  /* ---------- 끌기 ----------
+     블록이 갈 수 있는 칸(free)을 잡는 순간 한 번만 계산해 두고,
+     소수 위치가 걸치는 칸이 모두 free 일 때만 움직입니다. */
+  let drag = null;
+  const TOL = 0.1;
+
+  function pointAt(e) {
+    const m = svg.getScreenCTM();
+    return { x: (e.clientX - m.e) / m.a / U, y: (e.clientY - m.f) / m.d / U };
+  }
+
+  function valid(d, x, y) {
+    for (let gy = Math.floor(y + TOL); gy <= Math.ceil(y - TOL); gy++) {
+      for (let gx = Math.floor(x + TOL); gx <= Math.ceil(x - TOL); gx++) {
+        if (!d.free.has(gy * 32 + gx)) return false;
+      }
+    }
+    return true;
+  }
+
+  // 한 축으로 조금 움직여 보고, 모서리에 살짝 걸리면 칸에 맞춰 미끄러지게
+  function nudge(d, axis, step) {
+    const v = d.view;
+    const other = axis === 'x' ? 'y' : 'x';
+    const pos = { x: v.x, y: v.y };
+    pos[axis] += step;
+    if (valid(d, pos.x, pos.y)) {
+      v[axis] = pos[axis];
+      return 'moved';
+    }
+    const near = Math.round(v[other]);
+    const off = near - v[other];
+    if (Math.abs(off) > 0.02) {
+      pos[other] = near;
+      if (valid(d, pos.x, pos.y)) {
+        const s = { x: v.x, y: v.y };
+        s[other] += Math.sign(off) * Math.min(Math.abs(off), Math.abs(step));
+        if (valid(d, s.x, s.y)) {
+          v[other] = s[other];
+          return 'slid';
+        }
+      }
+    }
+    return 'stuck';
+  }
+
+  function stepDrag(frames) {
+    const d = drag;
+    const v = d.view;
+    const k = 1 - Math.pow(1 - FOLLOW, frames);
+    let rx = (d.tx - v.x) * k;
+    let ry = (d.ty - v.y) * k;
+    const cap = MAX_SPEED * frames;
+    const mag = Math.hypot(rx, ry);
+    if (mag > cap) {
+      rx *= cap / mag;
+      ry *= cap / mag;
+    }
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(rx), Math.abs(ry)) / 0.05));
+    for (let i = 0; i < n; i++) {
+      const order = Math.abs(d.tx - v.x) >= Math.abs(d.ty - v.y) ? ['x', 'y'] : ['y', 'x'];
+      for (const axis of order) {
+        const step = (axis === 'x' ? rx : ry) / n;
+        if (Math.abs(step) < 0.0005) continue;
+        if (nudge(d, axis, step) === 'slid') break;
+      }
+    }
+    place(v);
+    const door = doorAhead(d);
+    if (door) leave(d, door);
+  }
+
+  /* 맞는 문 앞에서 문 쪽으로 밀고 있으면 그 문 */
+  function doorAhead(d, released) {
+    const v = d.view;
+    const x = Math.round(v.x);
+    const y = Math.round(v.y);
+    if (Math.abs(v.x - x) > 0.34 || Math.abs(v.y - y) > 0.34) return null;
+    const grid = E.occupancy(level, state);
+    return E.exitsAt(level, state, grid, d.i, x, y).find(o => {
+      if (released) return true;
+      const push = o.side === 'T' ? y - d.ty : o.side === 'B' ? d.ty - y : o.side === 'L' ? x - d.tx : d.tx - x;
+      return push > 0.18;
+    }) || null;
+  }
+
+  function leave(d, door) {
+    state[d.i].x = Math.round(d.view.x);
+    state[d.i].y = Math.round(d.view.y);
+    d.view.el.classList.remove('held');
+    drag = null;
+    exitBlock(d.i, door);
+  }
+
+  svg.addEventListener('pointerdown', e => {
+    if (!level || finished || paused() || drag || !e.isPrimary || e.button > 0) return;
+    const el = e.target.closest('.cb-block');
+    if (!el) return;
+    e.preventDefault();
+    const i = Number(el.dataset.i);
+    if (state[i].out || views[i].busy) return;
+    if (mode) return useOn(i);
+    startClock();
+    hideHand();
+    if (state[i].ice > 0) {
+      pulse(i, 'shake');
+      play('no');
+      toast(`블록이 ${state[i].ice}개 더 나가면 얼음이 녹아요`);
+      return;
+    }
+    const grid = E.occupancy(level, state);
+    const p = pointAt(e);
+    const view = views[i];
+    drag = {
+      i, view, id: e.pointerId,
+      free: new Set(E.reachable(level, state, grid, i).map(([x, y]) => y * 32 + x)),
+      ox: p.x - state[i].x, oy: p.y - state[i].y,
+      tx: view.x, ty: view.y
+    };
+    view.x = state[i].x;
+    view.y = state[i].y;
+    view.settling = 0;
+    layerBlocks.appendChild(el);
+    el.classList.add('held');
+    try {
+      svg.setPointerCapture(e.pointerId);
+    } catch (_) {}
+    wake();
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const p = pointAt(e);
+    const ax = state[drag.i].ax;
+    drag.tx = ax === 'v' ? state[drag.i].x : p.x - drag.ox;
+    drag.ty = ax === 'h' ? state[drag.i].y : p.y - drag.oy;
+  });
+  function drop(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const d = drag;
+    // 빠르게 휙 끌고 놓아도 손가락 위치까지는 따라가게
+    if (e && e.type === 'pointerup') {
+      for (let k = 0; k < 24 && drag; k++) stepDrag(1);
+      if (!drag) return;
+    }
+    const door = doorAhead(d, true);
+    if (door) return leave(d, door);
+    drag = null;
+    d.view.el.classList.remove('held');
+    settle(d.i, Math.round(d.view.x), Math.round(d.view.y));
+  }
+  svg.addEventListener('pointerup', drop);
+  svg.addEventListener('pointercancel', drop);
+
+  function settle(i, x, y) {
+    const v = views[i];
+    const moved = x !== state[i].x || y !== state[i].y;
+    state[i].x = x;
+    state[i].y = y;
+    const fx = v.x;
+    const fy = v.y;
+    const token = (v.settling = (v.settling || 0) + 1);
+    if (moved) play('snap');
+    animate(130, k => {
+      if (v.settling !== token || (drag && drag.i === i) || state[i].out) return;
+      const q = easeOut(k);
+      v.x = fx + (x - fx) * q;
+      v.y = fy + (y - fy) * q;
+      place(v);
+    });
+  }
+
+  /* ---------- 문으로 나가기 ---------- */
+  function exitBlock(i, door) {
+    const v = views[i];
+    const b = state[i];
+    const from = { x: v.x, y: v.y };
+    const sh = E.SHAPES[b.s];
+    const dist = (door.side === 'T' || door.side === 'B' ? sh.h : sh.w) + 0.55;
+    const dx = door.side === 'L' ? -1 : door.side === 'R' ? 1 : 0;
+    const dy = door.side === 'T' ? -1 : door.side === 'B' ? 1 : 0;
+    const color = b.c;
+    v.settling = (v.settling || 0) + 1;
+
+    // 나가는 모습은 따로 띄우고, 두 겹 블록이면 속 블록은 제자리에 남김
+    const ghost = mk('g', { class: 'cb-ghost' }, blockArt(Object.assign({}, b, { c2: null })));
+    layerBlocks.appendChild(ghost);
+    afterRemove(i, E.takeOut(state, i));
+
+    const el = doorEls[level.doors.indexOf(door)];
+    el.classList.add('open');
+    play('exit');
+    let puffed = 0;
+    animate(EXIT_MS, k => {
+      const q = easeInOut(k);
+      const gx = from.x + (b.x - from.x) * Math.min(1, k * 5) + dx * dist * q;
+      const gy = from.y + (b.y - from.y) * Math.min(1, k * 5) + dy * dist * q;
+      ghost.setAttribute('transform', `translate(${gx * U} ${gy * U})`);
+      if (k > 0.2 && k < 0.92 && k - puffed > 0.09) {
+        puffed = k;
+        puff(door, color, 3);
+      }
+    }, () => {
+      ghost.remove();
+      el.classList.remove('open');
+      checkClear();
+    });
+  }
+
+  /* 블록(또는 겉껍질) 하나가 빠진 뒤 화면 정리 */
+  function afterRemove(i, melted) {
+    const v = views[i];
+    const b = state[i];
+    if (b.out) {
+      v.el.style.display = 'none';
+    } else {
+      v.x = b.x;
+      v.y = b.y;
+      place(v);
+      redraw(i);
+      pulse(i, 'pop');
+    }
+    state.forEach((o, k) => {
+      if (k === i || o.out) return;
+      if (o.ice > 0) {
+        redraw(k);
+        pulse(k, 'pop');
+      }
+    });
+    melted.forEach(k => {
+      redraw(k);
+      pulse(k, 'pop');
+      const c = centerCell(E.SHAPES[state[k].s]);
+      burst(state[k].x * U + c[0], state[k].y * U + c[1], ['#ffffff', '#bfeaff', '#7fd0f5'], 14);
+      play('ice');
+    });
+    renderHud();
+  }
+
+  /* ---------- 조각 효과 ---------- */
+  function bit(x, y, vx, vy, color, size, ms) {
+    const r = mk('rect', { x: -size / 2, y: -size / 2, width: size, height: size, rx: size / 4, fill: color });
+    layerFx.appendChild(r);
+    const spin = (Math.random() - 0.5) * 360;
+    animate(ms, k => {
+      r.setAttribute('transform', `translate(${x + vx * easeOut(k)} ${y + vy * easeOut(k) + 60 * k * k}) rotate(${spin * k})`);
+      r.setAttribute('opacity', String(1 - k * k));
+    }, () => r.remove());
+  }
+  function puff(door, c, n) {
+    if (CALM) return;
+    const r = doorRect(door);
+    for (let k = 0; k < n; k++) {
+      const x = r.x + Math.random() * r.w;
+      const y = r.y + Math.random() * r.h;
+      const a = ((r.r + (Math.random() - 0.5) * 110) * Math.PI) / 180;
+      const s = 40 + Math.random() * 70;
+      bit(x, y, Math.cos(a) * s, Math.sin(a) * s, Math.random() < 0.5 ? COLORS[c].top : COLORS[c].hi, 10 + Math.random() * 12, 620);
+    }
+  }
+  function burst(x, y, colors, n) {
+    if (CALM) return;
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + Math.random() * 0.4;
+      const s = 70 + Math.random() * 90;
+      bit(x, y, Math.cos(a) * s, Math.sin(a) * s, colors[k % colors.length], 12 + Math.random() * 14, 700);
+    }
+  }
+
+  /* =========================================================
+     7. 스테이지 진행 · 시간
+  ========================================================= */
+  let stageIdx = 0;
+  let finished = true;
+  let clockOn = false;
+  let left = 0; // 남은 시간(초)
+  let frozen = 0; // 얼음 시계가 남은 시간(초)
+  let itemsUsed = 0;
+  let mode = null; // 'hammer' | 'magnet'
+  const paused = () => modalOpen() || document.hidden || !onScreen('game');
+
+  function startStage(idx) {
+    stageIdx = idx;
+    level = STAGES[idx];
+    state = E.newState(level);
+    drag = null;
+    anims.clear();
+    finished = false;
+    clockOn = false;
+    left = level.time;
+    frozen = 0;
+    itemsUsed = 0;
+    setMode(null);
+    ['modal-clear', 'modal-fail', 'modal-restart', 'modal-intro'].forEach(closeModal);
+    $('game-title').textContent = String(level.id).padStart(2, '0');
+    const badge = $('game-diff');
+    badge.textContent = DIFFS[level.diff];
+    badge.className = `diff-badge diff-${level.diff}`;
+    showScreen('game');
+    buildBoard();
+    renderHud();
+    renderItems();
+    showIntro();
+  }
+
+  function startClock() {
+    clockOn = true;
+  }
+  let tickAt = performance.now();
+  setInterval(() => {
+    const now = performance.now();
+    const dt = Math.min(1, (now - tickAt) / 1000);
+    tickAt = now;
+    if (!level || finished || !clockOn || paused()) return;
+    const before = Math.ceil(left);
+    if (frozen > 0) {
+      frozen = Math.max(0, frozen - dt);
+    } else {
+      left = Math.max(0, left - dt);
+      if (left <= 10 && Math.ceil(left) < before && left > 0) play('tick');
+    }
+    renderTime();
+    if (left <= 0) fail();
+  }, 100);
+
+  const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.ceil(s) % 60).padStart(2, '0')}`;
+  function renderTime() {
+    const s = Math.ceil(left);
+    const box = $('hud-timebox');
+    const text = fmtTime(s);
+    if ($('hud-time').textContent !== text) $('hud-time').textContent = text;
+    $('hud-bar').style.width = `${(left / level.time) * 100}%`;
+    box.classList.toggle('low', left <= 10 && frozen <= 0 && !finished);
+    box.classList.toggle('frozen', frozen > 0);
+    $('hud-timek').textContent = frozen > 0 ? `멈춤 ${Math.ceil(frozen)}초` : '남은 시간';
+    $('board-wrap').classList.toggle('frozen', frozen > 0);
+  }
+  function renderHud() {
+    $('hud-left').textContent = `${E.layersLeft(state)}개`;
+    renderTime();
+  }
+
+  function starsFor() {
+    const r = left / level.time;
+    const s = r >= STAR3 ? 3 : r >= STAR2 ? 2 : 1;
+    return itemsUsed ? Math.min(2, s) : s;
+  }
+
+  function checkClear() {
+    if (finished || E.layersLeft(state) > 0) return;
+    finished = true;
+    const stars = starsFor();
+    const used = Math.max(1, Math.round(level.time - left));
+    const first = !isCleared(level.id);
+    const prev = record(level.id) || {};
+    save.stages[level.id] = {
+      cleared: true,
+      bestStars: Math.max(stars, prev.bestStars || 0),
+      bestTime: prev.bestTime ? Math.min(prev.bestTime, used) : used
+    };
+    const reward = first && level.id % REWARD_EVERY === 0;
+    if (reward) Object.keys(START_ITEMS).forEach(k => save.items[k]++);
+    persist();
+    play('win');
+    for (let k = 0; k < 5; k++) {
+      const c = COLORS[level.doors[k % level.doors.length].c];
+      burst(Math.random() * level.w * U, Math.random() * level.h * U, [c.top, c.hi, '#fff'], 12);
+    }
+    $('clear-stars').innerHTML = [1, 2, 3].map(n => {
+      const sz = n === 2 ? 42 : 34;
+      return `<svg width="${sz}" height="${sz}"${n === 2 ? ' class="mid"' : ''} fill="${n <= stars ? '#f4c430' : '#343952'}"><use href="#ico-star" /></svg>`;
+    }).join('');
+    $('clear-time').textContent = fmtTime(used);
+    $('clear-left').textContent = fmtTime(Math.floor(left));
+    $('clear-desc').textContent = stars === 3 ? '여유 있게 모두 내보냈어요'
+      : itemsUsed ? '아이템을 쓰지 않으면 별 3개까지 받을 수 있어요' : '시간을 더 남기면 별이 늘어나요';
+    $('clear-reward').style.display = reward ? '' : 'none';
+    $('btn-clear-next').style.display = stageIdx + 1 < STAGES.length ? '' : 'none';
+    setTimeout(() => finished && onScreen('game') && openModal('modal-clear'), 650);
+  }
+
+  function fail() {
+    finished = true;
+    if (drag) {
+      const d = drag;
+      drag = null;
+      d.view.el.classList.remove('held');
+      settle(d.i, Math.round(d.view.x), Math.round(d.view.y));
+    }
+    setMode(null);
+    play('lose');
+    $('fail-desc').textContent = `블록 ${E.layersLeft(state)}개가 남았어요. 문 앞을 막은 블록부터 비켜 보세요.`;
+    setTimeout(() => finished && onScreen('game') && openModal('modal-fail'), 350);
+  }
+
+  /* =========================================================
+     8. 아이템
+  ========================================================= */
+  const MODE_TEXT = { hammer: '부술 블록을 누르세요', magnet: '블록을 누르면 같은 색이 모두 빠져나가요' };
+  function renderItems() {
+    Object.keys(START_ITEMS).forEach(k => {
+      const btn = $(`item-${k}`);
+      btn.querySelector('.cb-count').textContent = save.items[k];
+      btn.classList.toggle('empty', save.items[k] <= 0);
+      btn.setAttribute('aria-pressed', String(mode === k));
+    });
+  }
+  function setMode(m) {
+    mode = m;
+    $('mode-banner').style.display = m ? '' : 'none';
+    if (m) $('mode-text').textContent = MODE_TEXT[m];
+    $('board-wrap').classList.toggle('picking', !!m);
+    renderItems();
+  }
+  function spend(k) {
+    save.items[k]--;
+    itemsUsed++;
+    persist();
+    renderItems();
+  }
+  Object.keys(START_ITEMS).forEach(k => {
+    $(`item-${k}`).addEventListener('click', () => {
+      if (finished || paused()) return;
+      if (mode === k) return setMode(null);
+      if (save.items[k] <= 0) return toast(`${REWARD_EVERY}판마다, 그리고 매일 첫 접속 때 아이템을 받아요`);
+      if (k !== 'freeze') return setMode(k);
+      if (frozen > 0) return toast('이미 시간이 멈춰 있어요');
+      setMode(null);
+      spend(k);
+      startClock();
+      frozen = FREEZE_SEC;
+      play('ice');
+      renderTime();
+    });
+  });
+  $('btn-mode-cancel').addEventListener('click', () => setMode(null));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mode) setMode(null);
+  });
+
+  function smash(i) {
+    const b = state[i];
+    const sh = E.SHAPES[b.s];
+    const col = COLORS[b.c];
+    sh.cells.forEach(([x, y]) => burst((b.x + x) * U + 50, (b.y + y) * U + 50, [col.top, col.hi, col.side], 6));
+  }
+  function useOn(i) {
+    const k = mode;
+    startClock();
+    hideHand();
+    spend(k);
+    setMode(null);
+    play('hit');
+    if (k === 'hammer') {
+      smash(i);
+      state[i].c2 = null; // 두 겹이어도 한 번에
+      state[i].ice = 0;
+      afterRemove(i, E.takeOut(state, i));
+    } else {
+      const c = state[i].c;
+      state.map((b, n) => n).filter(n => !state[n].out && state[n].c === c).forEach(n => {
+        smash(n);
+        state[n].ice = 0;
+        afterRemove(n, E.takeOut(state, n));
+      });
+    }
+    setTimeout(checkClear, 450);
+  }
+
+  /* =========================================================
+     9. 안내 (처음 나올 때 한 번)
+  ========================================================= */
+  const demo = (blocks, extra) => `<svg viewBox="-20 ${extra ? '20 340 200' : '35 340 140'}">${blocks.map(b => `<g transform="translate(${b.x * U} ${b.y * U})">${blockArt(b)}</g>`).join('')}${extra || ''}</svg>`;
+  const INTROS = {
+    1: { pill: '놀이 방법', title: '같은 색 문으로 내보내요', text: '블록을 끌어서 같은 색, 같은 무늬의 문으로 밀면 빠져나가요. 시간 안에 모두 내보내면 클리어! 시간은 첫 블록을 만질 때부터 흘러요.', art: () => demo([{ s: 'h2', x: 0, y: 0.5, c: 5 }], `<g transform="translate(228 50)"><rect width="50" height="100" rx="13" fill="${COLORS[5].top}"/>${markAt(5, 25, 50, 0.9, '#fff')}</g><path d="M60 185H215M195 168L215 185 195 202" fill="none" stroke="#eceaf4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`) },
+    4: { pill: '아이템', title: '막히면 아이템을 써 보세요', text: '얼음 시계는 시간을 15초 멈추고, 망치는 블록 하나를 부수고, 자석은 같은 색 블록을 한꺼번에 빼내요. 아이템을 쓰면 별은 2개까지예요.', art: () => '' },
+    8: { pill: '새 블록', title: '화살표 블록', text: '화살표가 그려진 블록은 그 방향으로만 움직여요. 다른 블록을 비켜 길을 내 주세요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 3, ax: 'h' }]) },
+    16: { pill: '새 블록', title: '얼음 블록', text: '얼어 있는 블록은 움직일 수 없어요. 적힌 숫자만큼 다른 블록이 나가면 얼음이 녹아요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 1, ice: 2 }]) },
+    26: { pill: '새 블록', title: '두 겹 블록', text: '겉 색의 문으로 먼저 보내면 겉이 벗겨지고 속 색 블록이 남아요. 속 색의 문으로 한 번 더 보내 주세요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 7, c2: 2 }]) }
+  };
+  function showIntro(force) {
+    const it = INTROS[level.id];
+    if (!it || (save.seen[level.id] && !force)) return showHand();
+    $('intro-pill').textContent = it.pill;
+    $('intro-title').textContent = it.title;
+    $('intro-text').textContent = it.text;
+    $('intro-art').innerHTML = it.art();
+    $('intro-art').style.display = it.art() ? '' : 'none';
+    openModal('modal-intro');
+  }
+  $('btn-intro-ok').addEventListener('click', () => {
+    save.seen[level.id] = true;
+    persist();
+    closeModal('modal-intro');
+    showHand();
+  });
+
+  /* 1스테이지: 어떤 블록을 어디로 끌지 손가락으로 보여 줌 */
+  let hand = null;
+  function hideHand() {
+    if (hand) hand.remove();
+    hand = null;
+  }
+  function showHand() {
+    hideHand();
+    if (level.id !== 1 || isCleared(1)) return;
+    const grid = E.occupancy(level, state);
+    for (let i = 0; i < state.length; i++) {
+      for (const [x, y] of E.reachable(level, state, grid, i)) {
+        const door = E.exitsAt(level, state, grid, i, x, y)[0];
+        if (!door) continue;
+        const c = centerCell(E.SHAPES[state[i].s]);
+        const r = doorRect(door);
+        const from = [state[i].x * U + c[0], state[i].y * U + c[1]];
+        const to = [r.x + r.w / 2, r.y + r.h / 2];
+        const vert = door.side === 'T' || door.side === 'B';
+        const mid = vert ? [to[0], from[1]] : [from[0], to[1]];
+        hand = mk('g', { class: 'cb-hand' },
+          '<g><circle r="30" fill="#fff" opacity=".3"/><path d="M-4 2V-22a9 9 0 0 1 18 0V-2L36 4q8 3 6 12L36 42q-2 8-10 8H4q-6 0-9-5L-20 20q-4-7 3-11 5-3 9 2Z" fill="#fff" stroke="#14161f" stroke-width="5" stroke-linejoin="round" transform="translate(-4 20)"/>' +
+          `<animateMotion dur="2.6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;.15;.8;1" path="M${from}L${mid}L${to}"/></g>`);
+        layerFx.appendChild(hand);
+        return;
+      }
+    }
+  }
+
+  /* 하루 첫 접속 선물: 아이템 하나 (돌아가며) */
+  function checkDaily() {
+    if (authActive() && !loggedIn()) return; // 1스테이지 체험 중에는 필요 없어요
+    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜
+    if (save.daily === today) return;
+    const firstVisit = !save.daily;
+    save.daily = today;
+    if (!firstVisit) {
+      const keys = Object.keys(START_ITEMS);
+      const k = keys[Math.floor(Date.now() / 864e5) % keys.length];
+      save.items[k]++;
+      toast(`오늘의 선물: ${{ freeze: '얼음 시계', hammer: '망치', magnet: '자석' }[k]} 1개`);
+      renderItems();
+    }
+    persist();
+  }
+
+  /* =========================================================
+     10. 버튼
+  ========================================================= */
+  $('btn-start-play').addEventListener('click', () => {
+    const n = firstOpenIdx();
+    if (n >= 0) return startStage(n);
+    if (authActive() && !loggedIn()) return openAccountModal('locked');
+    showScreen('levels');
+  });
+  $('btn-start-levels').addEventListener('click', () => showScreen('levels'));
+  $('btn-levels-back').addEventListener('click', () => showScreen('start'));
+  $('btn-game-levels').addEventListener('click', () => {
+    drag = null;
+    finished = true;
+    showScreen('levels');
+  });
+  $('btn-restart').addEventListener('click', () => (clockOn && !finished ? openModal('modal-restart') : startStage(stageIdx)));
+  $('btn-restart-ok').addEventListener('click', () => startStage(stageIdx));
+  $('btn-restart-cancel').addEventListener('click', () => closeModal('modal-restart'));
+  $('btn-clear-next').addEventListener('click', () => {
+    closeModal('modal-clear');
+    if (needsLogin(stageIdx + 1)) showScreen('levels');
+    tryOpenStage(stageIdx + 1);
+  });
+  ['clear', 'fail'].forEach(k => {
+    $(`btn-${k}-retry`).addEventListener('click', () => startStage(stageIdx));
+    $(`btn-${k}-list`).addEventListener('click', () => {
+      closeModal(`modal-${k}`);
+      showScreen('levels');
+    });
+  });
+
+  /* =========================================================
+     11. 로그인 / 회원가입 / 계정
+  ========================================================= */
+  const modalAccount = $('modal-account');
+  const modalSignup = $('modal-signup');
+
+  function renderAccountUi() {
+    const st = Auth ? Auth.getState() : null;
+    const loginBtn = $('btn-start-login');
+    const note = $('start-note');
+    const accBtn = $('btn-account');
+    if (!authActive()) {
+      loginBtn.style.display = 'none';
+      note.style.display = 'none';
+      accBtn.style.display = 'none';
+      return;
+    }
+    accBtn.style.display = '';
+    if (loggedIn() && st && st.user) {
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      loginBtn.style.display = 'none';
+      note.style.display = 'block';
+      note.textContent = `${name}님 · 진행 상황이 계정에 저장되고 있어요`;
+      accBtn.classList.add('signed-in');
+      accBtn.textContent = name.slice(0, 1).toUpperCase();
+    } else {
+      loginBtn.style.display = 'inline-flex';
+      note.style.display = 'block';
+      note.textContent = `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지를 체험할 수 있어요`;
+      accBtn.classList.remove('signed-in');
+      accBtn.innerHTML = '<svg width="20" height="20"><use href="#ico-user" /></svg>';
+    }
+  }
+
+  function openAccountModal(reason) {
+    const st = Auth ? Auth.getState() : null;
+    if (loggedIn() && st && st.user) {
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      const t = totals();
+      $('account-pill').textContent = st.isAdmin ? 'ADMIN' : 'MY ACCOUNT';
+      $('account-title').textContent = '내 계정';
+      $('account-desc').textContent = `컬러 블록 클리어 ${t.cleared} / ${t.total} · ★ ${t.stars}`;
+      $('account-profile').style.display = 'flex';
+      $('account-avatar').textContent = name.slice(0, 1).toUpperCase();
+      $('account-name').textContent = name;
+      $('account-email').textContent = st.user.email;
+      $('btn-account-google').style.display = 'none';
+      $('btn-account-logout').style.display = 'inline-flex';
+    } else {
+      $('account-pill').textContent = 'LOGIN';
+      $('account-title').textContent = reason === 'locked' ? '로그인이 필요해요' : '로그인 / 회원가입';
+      $('account-desc').innerHTML =
+        (reason === 'locked' ? `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지까지 체험할 수 있어요.<br />` : '') +
+        '구글 계정으로 로그인하면 모든 스테이지가 열리고<br />푼 곳까지 저장돼서 다음에 이어서 할 수 있어요.';
+      $('account-profile').style.display = 'none';
+      $('btn-account-google').style.display = 'inline-flex';
+      $('btn-account-logout').style.display = 'none';
+    }
+    modalAccount.classList.add('open');
+  }
+
+  async function startGoogleLogin() {
+    if (!authActive()) {
+      toast('로그인 준비 중이에요');
+      return;
+    }
+    try {
+      await Auth.signIn();
+      modalAccount.classList.remove('open');
+    } catch (err) {
+      const code = err && err.code;
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+      toast(code === 'auth/unauthorized-domain' ? '이 주소가 Firebase 승인 도메인에 없어요' : '로그인에 실패했어요. 잠시 후 다시 시도해 주세요');
+      console.error('[login]', err);
+    }
+  }
+
+  $('btn-account').addEventListener('click', () => openAccountModal());
+  $('btn-start-login').addEventListener('click', startGoogleLogin);
+  $('btn-account-google').addEventListener('click', startGoogleLogin);
+  $('btn-account-close').addEventListener('click', () => modalAccount.classList.remove('open'));
+  $('btn-account-logout').addEventListener('click', async () => {
+    modalAccount.classList.remove('open');
+    await Auth.signOut();
+    toast('로그아웃했어요');
+  });
+  $('signup-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('btn-signup-submit');
+    btn.disabled = true;
+    try {
+      await Auth.completeSignup($('signup-nickname').value);
+      modalSignup.classList.remove('open');
+      toast('가입 완료! 진행 상황이 계정에 저장돼요');
+    } catch (err) {
+      console.error('[signup]', err);
+      toast('가입에 실패했어요. 다시 시도해 주세요');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  $('btn-signup-cancel').addEventListener('click', () => {
+    modalSignup.classList.remove('open');
+    Auth.signOut();
+  });
+
+  let authSeq = 0;
+  async function onAuthState(st) {
+    const seq = ++authSeq;
+    const uid = st.user ? st.user.uid : null;
+    if (uid && st.needsSignup) {
+      const input = $('signup-nickname');
+      if (!input.value) input.value = (st.user.displayName || '').slice(0, 12);
+      modalSignup.classList.add('open');
+    } else {
+      modalSignup.classList.remove('open');
+    }
+
+    if (uid !== currentUid) {
+      if (uid) {
+        const guest = readLocal(STORAGE_KEY);
+        let cloud = null;
+        let ok = true;
+        try {
+          cloud = await Auth.loadGame(GAME_ID);
+        } catch (err) {
+          ok = false;
+          console.error('[load]', err);
+          toast('계정 기록을 불러오지 못했어요. 새로고침해 주세요');
+        }
+        if (seq !== authSeq) return;
+        currentUid = uid;
+        cloudOk = ok;
+        const cached = readLocal(localKey());
+        save = mergeStages(mergeStages(cloud || cached || guest || {}, cached), guest);
+        persist();
+      } else {
+        currentUid = null;
+        cloudOk = false;
+        save = normalizeSave(readLocal(localKey()));
+      }
+      if (onScreen('game') && needsLogin(stageIdx)) showScreen('levels');
+      renderSound();
+      renderItems();
+    }
+    if (st.ready && !(uid && st.needsSignup)) checkDaily();
+    if (onScreen('start')) renderStart();
+    if (onScreen('levels')) renderLevels();
+    renderAccountUi();
+    if (modalAccount.classList.contains('open') && uid) openAccountModal();
+  }
+
+  /* =========================================================
+     12. 시작 — 주소에 ?stage=번호 가 있으면 그 스테이지로 바로
+  ========================================================= */
+  renderStart();
+  renderSound();
+  renderItems();
+  if (Auth) Auth.onChange(onAuthState);
+  else checkDaily();
+  const q = new URLSearchParams(location.search).get('stage');
+  if (q) {
+    const idx = STAGES.findIndex(s => String(s.id) === q);
+    if (idx >= 0 && isUnlocked(idx)) startStage(idx);
+  }
+})();
