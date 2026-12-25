@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<!-- tools/build_i18n.py 가 만든 파일입니다. 직접 고치지 마세요 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <!-- 휴대폰에서는 브라우저 기본 두 손가락 확대를 그대로 씁니다 (user-scalable=no 쓰지 않음) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/zh-cn/manifest.webmanifest" />
+  <meta name="theme-color" content="#14161f" />
+  <meta name="apple-mobile-web-app-title" content="Puzzlinn" />
+  <title>蘑菇森林 — Puzzlinn</title>
+  <meta name="description" content="蘑菇森林：在每行、每列、每个色区各种一朵互不相邻的蘑菇的逻辑推理谜题。从5×5到10×10，50关免费畅玩。" />
+  <link rel="canonical" href="https://www.puzzlinn.com/zh-cn/mushroom.html" />
+  <!-- i18n -->
+  <link rel="alternate" hreflang="ko" href="https://www.puzzlinn.com/mushroom.html" />
+  <link rel="alternate" hreflang="en" href="https://www.puzzlinn.com/en/mushroom.html" />
+  <link rel="alternate" hreflang="ja" href="https://www.puzzlinn.com/ja/mushroom.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://www.puzzlinn.com/zh-cn/mushroom.html" />
+  <link rel="alternate" hreflang="zh-TW" href="https://www.puzzlinn.com/zh-tw/mushroom.html" />
+  <link rel="alternate" hreflang="es" href="https://www.puzzlinn.com/es/mushroom.html" />
+  <link rel="alternate" hreflang="x-default" href="https://www.puzzlinn.com/mushroom.html" />
+  <link rel="stylesheet" href="/i18n.css" />
+  <script src="/i18n/zh-cn.js"></script>
+  <script src="/i18n.js"></script>
+  <!-- /i18n -->
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/mushroom.css" />
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2199437791118691"
+       crossorigin="anonymous"></script>
+</head>
+<body class="mushroom-page">
+  <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+    <defs>
+      <symbol id="ico-back" viewBox="0 0 24 24">
+        <path d="M15 5L8 12L15 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="ico-grid" viewBox="0 0 24 24">
+        <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.1" />
+        <path d="M9.2 3.5V20.5M14.8 3.5V20.5M3.5 9.2H20.5M3.5 14.8H20.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+      </symbol>
+      <symbol id="ico-restart" viewBox="0 0 24 24">
+        <path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" />
+        <path d="M19 4.5v3.8h-3.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="ico-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="2.1" />
+        <path d="M4.5 20c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+      </symbol>
+      <symbol id="ico-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2" />
+        <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+      </symbol>
+      <symbol id="ico-star" viewBox="0 0 24 24">
+        <path d="M12 2.2l2.9 6.1 6.7.8-4.9 4.6 1.3 6.6L12 17.1 6 20.3l1.3-6.6L2.4 9.1l6.7-.8z" />
+      </symbol>
+      <symbol id="ico-google" viewBox="0 0 24 24">
+        <path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4" />
+        <path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853" />
+        <path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z" fill="#FBBC05" />
+        <path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z" fill="#EA4335" />
+      </symbol>
+      <symbol id="ico-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.1" />
+        <path d="M9.4 9.4a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.2-2.6 4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+        <circle cx="12" cy="17.4" r="1.25" fill="currentColor" />
+      </symbol>
+      <symbol id="ico-book" viewBox="0 0 24 24">
+        <path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+        <path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+      </symbol>
+      <!-- 기회: 황금 나뭇잎 (동화 숲 테마) -->
+      <symbol id="ico-heart" viewBox="0 0 24 24">
+        <path d="M19.8 4.2c-5.4-.2-10.6 1.8-13.2 5.4-2.1 2.9-2.2 6.5-.5 8.8l-.9 1.6a1 1 0 0 0 1.7 1l1.1-1.6c2.5 1.1 5.9.5 8.4-2 3.3-3.2 4.3-8.1 3.4-13.2z" />
+        <path d="M7.2 18.2c2.8-3.2 6.3-6.4 10.2-9.6" fill="none" stroke="#8a5216" stroke-width="1.5" stroke-linecap="round" opacity=".55" />
+      </symbol>
+
+      <!-- 버섯 · 아이템 일러스트용 그라데이션 (바깥 defs에 선언해 모든 브라우저에서 안정적으로 렌더링) -->
+      <radialGradient id="mush-cap-g" cx="38%" cy="28%" r="68%">
+        <stop offset="0%" stop-color="#e87950" />
+        <stop offset="48%" stop-color="#cb4d34" />
+        <stop offset="85%" stop-color="#a53322" />
+        <stop offset="100%" stop-color="#872619" />
+      </radialGradient>
+      <linearGradient id="mush-gill-g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#c9ad85" />
+        <stop offset="45%" stop-color="#ebdac0" />
+        <stop offset="100%" stop-color="#d7bc94" />
+      </linearGradient>
+      <radialGradient id="mush-stem-g" cx="44%" cy="55%" r="60%">
+        <stop offset="0%" stop-color="#fbf3e1" />
+        <stop offset="68%" stop-color="#ead7b6" />
+        <stop offset="100%" stop-color="#cdb187" />
+      </radialGradient>
+      <radialGradient id="ig-lens" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#f2fbff" />
+        <stop offset="55%" stop-color="#bfe2f5" />
+        <stop offset="100%" stop-color="#7db7d9" />
+      </radialGradient>
+      <linearGradient id="ig-rim" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f2cb6d" />
+        <stop offset="55%" stop-color="#d59c39" />
+        <stop offset="100%" stop-color="#a56c1f" />
+      </linearGradient>
+      <linearGradient id="ig-wood" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#c9935b" />
+        <stop offset="100%" stop-color="#87552b" />
+      </linearGradient>
+      <radialGradient id="if-halo" cx="50%" cy="55%" r="50%">
+        <stop offset="0%" stop-color="#fff48c" stop-opacity=".9" />
+        <stop offset="55%" stop-color="#ffd84a" stop-opacity=".35" />
+        <stop offset="100%" stop-color="#ffd84a" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="if-lamp" cx="42%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#fffce0" />
+        <stop offset="48%" stop-color="#ffe159" />
+        <stop offset="100%" stop-color="#e39d24" />
+      </radialGradient>
+      <linearGradient id="if-wing" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fffdf4" />
+        <stop offset="100%" stop-color="#cbe7dc" />
+      </linearGradient>
+      <linearGradient id="is-blade" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#e3eaee" />
+        <stop offset="50%" stop-color="#b4c2cb" />
+        <stop offset="100%" stop-color="#7c8e9b" />
+      </linearGradient>
+      <linearGradient id="is-wood" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#d49f64" />
+        <stop offset="100%" stop-color="#8f5b2d" />
+      </linearGradient>
+
+      <!-- 버섯 (시안 B 실루엣·질감: 종 모양 붉은 갓 + 방사형 주름 밑면 + 아래가 통통한 서양배형 기둥) -->
+      <symbol id="mush" viewBox="0 0 64 64">
+        <!-- 부드러운 바닥 그림자 -->
+        <ellipse cx="32" cy="56.5" rx="14" ry="3.6" fill="#3a200d" opacity=".26" />
+        <!-- 갓 아랫면 (넓게 보이는 주름 밑면) -->
+        <path d="M10.5 34.5C12.5 41.5 21.5 44.8 32 44.8s19.5-3.3 21.5-10.3C48 30 39.5 28.2 32 28.2S16 30 10.5 34.5z" fill="url(#mush-gill-g)" stroke="#4d2c15" stroke-width="2.4" stroke-linejoin="round" />
+        <!-- 방사형 버섯 주름선 -->
+        <g stroke="#a88860" stroke-width="1.25" stroke-linecap="round" opacity=".78">
+          <line x1="25" y1="36" x2="14" y2="34.5" />
+          <line x1="26" y1="35" x2="18.5" y2="31" />
+          <line x1="28.5" y1="34.5" x2="25" y2="29.5" />
+          <line x1="35.5" y1="34.5" x2="39" y2="29.5" />
+          <line x1="38" y1="35" x2="45.5" y2="31" />
+          <line x1="39" y1="36" x2="50" y2="34.5" />
+          <line x1="25" y1="38.5" x2="17" y2="39.5" />
+          <line x1="39" y1="38.5" x2="47" y2="39.5" />
+        </g>
+        <!-- 서양배 모양 통통한 기둥 (위가 좁고 아래가 둥글게 넓어짐) -->
+        <path d="M26 35.5c1.8-.8 10.2-.8 12 0 1.4 5.2 3.4 11 3.4 14.4 0 4.4-4 7.3-9.4 7.3s-9.4-2.9-9.4-7.3c0-3.4 2-9.2 3.4-14.4z" fill="url(#mush-stem-g)" stroke="#4d2c15" stroke-width="2.4" stroke-linejoin="round" />
+        <!-- 기둥 상단 갓 그림자 -->
+        <path d="M26.2 36.2c3.2 1.2 8.4 1.2 11.6 0l.7 3.2c-3.8 1.1-9.2 1.1-13 0z" fill="#b49266" opacity=".48" />
+        <!-- 종 모양 붉은 갓 (위가 둥글게 모이고 양옆으로 부드럽게 퍼지며 아래 테두리가 위로 아치형) -->
+        <path d="M8.2 33.4C7.8 29.4 12 22.8 17.4 16.4 22 11 26.8 8.2 32 8.2s10 2.8 14.6 8.2c5.4 6.4 9.6 13 9.2 17-.3 3.2-2.6 5.2-5.4 5.6-1.4-4.2-8.2-7.6-18.4-7.6s-17 3.4-18.4 7.6c-2.8-.4-5.1-2.4-5.4-5.6z" fill="url(#mush-cap-g)" stroke="#4d2c15" stroke-width="2.5" stroke-linejoin="round" />
+        <!-- 갓 아치 테두리 안쪽 은은한 음영 -->
+        <path d="M13.6 38.4c2.4-4.2 9.4-7 18.4-7s16 2.8 18.4 7" fill="none" stroke="#6b1d12" stroke-width="1.8" stroke-linecap="round" opacity=".55" />
+        <!-- 입체 곡면을 따라 배치된 복숭아-크림 물방울 무늬 5개 -->
+        <ellipse cx="25.2" cy="15.8" rx="4.4" ry="2.9" transform="rotate(-34 25.2 15.8)" fill="#f8d8be" />
+        <ellipse cx="42.2" cy="16.4" rx="3.4" ry="2.2" transform="rotate(42 42.2 16.4)" fill="#f5cfb0" />
+        <ellipse cx="16.6" cy="24.8" rx="3.5" ry="2.3" transform="rotate(-24 16.6 24.8)" fill="#f7d5b8" />
+        <ellipse cx="34.8" cy="23.2" rx="3.2" ry="2.8" fill="#f7d5b8" />
+        <ellipse cx="49.4" cy="26.2" rx="3.1" ry="2.1" transform="rotate(28 49.4 26.2)" fill="#f2c4a3" />
+      </symbol>
+
+      <!-- 시안 B 동화풍 크림 ✕ (갈색 외곽선 포함) -->
+      <symbol id="mark-x" viewBox="0 0 40 40">
+        <path d="M11.5 11.5L28.5 28.5M28.5 11.5L11.5 28.5" fill="none" stroke="#59381d" stroke-width="9.6" stroke-linecap="round" />
+        <path d="M11.5 11.5L28.5 28.5M28.5 11.5L11.5 28.5" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" />
+      </symbol>
+
+      <!-- 이끼 낀 숲 바위 -->
+      <symbol id="rock" viewBox="0 0 40 40">
+        <ellipse cx="20" cy="33.8" rx="14" ry="3" fill="#2e1a0c" opacity=".28" />
+        <path d="M6.2 29.4 9 17.6 15.8 10.2 25.4 9.8 32.2 16 34.4 28.2 27.8 33 12.2 33.2z" fill="#9a9588" stroke="#463b30" stroke-width="1.8" stroke-linejoin="round" />
+        <path d="M9 17.6 15.8 10.2 25.4 9.8 32.2 16 24.8 17.8 14.6 19.6z" fill="#bab5a7" />
+        <path d="M14.6 19.6 24.8 17.8 34.4 28.2 27.8 33 12.2 33.2 6.2 29.4z" fill="#777265" opacity=".5" />
+        <path d="M12.2 13.8c1.6-2.8 5.2-4.6 9.6-4.4 3.4.1 6.2 1.6 7.6 3.8-2.2 1.2-4.8 1.5-7.4.9-2.8-.6-6.2.8-9.8-.3z" fill="#6ca352" stroke="#3c662c" stroke-width="1.2" stroke-linejoin="round" />
+        <path d="M9.4 28.4c2-1.4 4.2-1.8 6.2-1" fill="none" stroke="#6ca352" stroke-width="2.2" stroke-linecap="round" />
+      </symbol>
+
+      <!-- 숲이 자랄 때 돋아나는 풀·나무·꽃 -->
+      <symbol id="sp-grass" viewBox="0 0 40 40">
+        <path d="M12 34c0-7 1-12 4-17M18 34c0-8 1-14 2-21M23 34c1-6 3-11 7-15M27 34c0-4 1-7 3-9" fill="none" stroke="#6fdc6a" stroke-width="2.6" stroke-linecap="round" />
+      </symbol>
+      <symbol id="sp-tree" viewBox="0 0 40 40">
+        <path d="M18 27h4v8h-4z" fill="#7b5233" />
+        <path d="M20 4 31 18h-5l7 9H7l7-9H9z" fill="#2f9d4f" stroke="#1d5f31" stroke-width="1.4" stroke-linejoin="round" />
+        <path d="M20 8l-5 7" stroke="#7fe08f" stroke-width="1.8" stroke-linecap="round" />
+      </symbol>
+      <symbol id="sp-flower" viewBox="0 0 40 40">
+        <path d="M20 34V19" stroke="#4dbb57" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M20 28c-4-1-6-4-6-6 3 0 5 2 6 6z" fill="#4dbb57" />
+        <g fill="#ffd34d"><circle cx="20" cy="11" r="4" /><circle cx="25.5" cy="15" r="4" /><circle cx="23.4" cy="21" r="4" /><circle cx="16.6" cy="21" r="4" /><circle cx="14.5" cy="15" r="4" /></g>
+        <circle cx="20" cy="16.4" r="3.2" fill="#e8743d" />
+      </symbol>
+      <symbol id="sp-fern" viewBox="0 0 40 40">
+        <path d="M20 35C20 24 22 14 28 6" fill="none" stroke="#3fae5a" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M21 28l-7-3M21.6 22l-7-4M23 16.5l-6-5M24.8 11.5l-4-5M21.4 26l6-4M22.6 20l6-5M24.5 14.5l5-5" stroke="#5fd36f" stroke-width="2" stroke-linecap="round" />
+      </symbol>
+
+      <!-- 아이템 일러스트 아이콘 (버섯과 어울리는 동화풍 풀컬러 일러스트) -->
+      <symbol id="item-glass" viewBox="0 0 48 48">
+        <!-- 나무 손잡이 -->
+        <path d="M29 29l11.5 11.5c1.6 1.6 1.6 4.1 0 5.6-1.5 1.5-4 1.5-5.6 0L23.4 34.6z" fill="url(#ig-wood)" stroke="#4c2c15" stroke-width="2.2" stroke-linejoin="round" />
+        <!-- 황동 연결 고리 -->
+        <path d="M27.4 31.8l4.4-4.4 2.8 2.8-4.4 4.4z" fill="url(#ig-rim)" stroke="#4c2c15" stroke-width="1.8" stroke-linejoin="round" />
+        <!-- 황동 테두리 -->
+        <circle cx="20" cy="20" r="14.2" fill="url(#ig-rim)" stroke="#4c2c15" stroke-width="2.3" />
+        <!-- 유리 렌즈 -->
+        <circle cx="20" cy="20" r="10.4" fill="url(#ig-lens)" stroke="#4c2c15" stroke-width="1.8" />
+        <!-- 유리 반사광 -->
+        <path d="M13.8 16.8a7.4 7.4 0 0 1 6.4-4.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".92" />
+        <circle cx="14.6" cy="22.4" r="1.4" fill="#ffffff" opacity=".8" />
+      </symbol>
+
+      <symbol id="item-firefly" viewBox="0 0 48 48">
+        <!-- 따뜻한 빛무리 -->
+        <circle cx="24" cy="31" r="16" fill="url(#if-halo)" />
+        <!-- 더듬이 -->
+        <path d="M21 12.5C19.5 8.5 17 6.5 14.5 6.5M27 12.5C28.5 8.5 31 6.5 33.5 6.5" fill="none" stroke="#4d2d16" stroke-width="2" stroke-linecap="round" />
+        <circle cx="14.2" cy="6.6" r="1.6" fill="#4d2d16" />
+        <circle cx="33.8" cy="6.6" r="1.6" fill="#4d2d16" />
+        <!-- 반투명 날개 양쪽 -->
+        <path d="M21 21C12.5 15 5.5 17.5 6 23.2c.5 5.2 8.2 5.4 15.2.8z" fill="url(#if-wing)" stroke="#4d2d16" stroke-width="2.1" stroke-linejoin="round" />
+        <path d="M27 21c8.5-6 15.5-3.5 15 2.2-.5 5.2-8.2 5.4-15.2.8z" fill="url(#if-wing)" stroke="#4d2d16" stroke-width="2.1" stroke-linejoin="round" />
+        <!-- 빛나는 노란 배(랜턴) -->
+        <ellipse cx="24" cy="31.5" rx="7.2" ry="9" fill="url(#if-lamp)" stroke="#4d2d16" stroke-width="2.2" />
+        <path d="M18.2 29.8c3.6 1.4 8 1.4 11.6 0M18.8 34.4c3.2 1.2 7.2 1.2 10.4 0" fill="none" stroke="#b87618" stroke-width="1.3" stroke-linecap="round" opacity=".6" />
+        <!-- 갈색 몸통과 머리 -->
+        <ellipse cx="24" cy="21" rx="5.5" ry="4.4" fill="#7c5230" stroke="#4d2d16" stroke-width="2.1" />
+        <circle cx="24" cy="14.5" r="4.8" fill="#5e3a1e" stroke="#4d2d16" stroke-width="2.1" />
+        <circle cx="22.3" cy="14" r="1.1" fill="#fff7df" />
+        <circle cx="25.7" cy="14" r="1.1" fill="#fff7df" />
+      </symbol>
+
+      <symbol id="item-shovel" viewBox="0 0 48 48">
+        <!-- 나무 손잡이 -->
+        <path d="M27.8 20.2l11-11c1.8-1.8 4.4-1.8 6 0 1.6 1.6 1.6 4.2 0 6l-11 11z" fill="url(#is-wood)" stroke="#4c2c15" stroke-width="2.2" stroke-linejoin="round" />
+        <path d="M37 11l3 3" stroke="#f0cca0" stroke-width="1.8" stroke-linecap="round" opacity=".7" />
+        <!-- 황동 이음쇠 -->
+        <path d="M24.2 19.6l4.2 4.2-3 3-4.2-4.2z" fill="#dba23f" stroke="#4c2c15" stroke-width="1.9" stroke-linejoin="round" />
+        <!-- 둥근 원예용 삽날 -->
+        <path d="M21 20.4l6.6 6.6-7.8 8.4c-3.8 4-9.8 5.6-14.2 4.6-1-4.4.6-10.4 4.6-14.2z" fill="url(#is-blade)" stroke="#4c2c15" stroke-width="2.3" stroke-linejoin="round" />
+        <!-- 삽날 입체 하이라이트 -->
+        <path d="M11.6 34.8c2.6-3.4 6.2-6.8 10.6-10.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".75" />
+        <!-- 작은 흙 점 포인트 -->
+        <circle cx="11.5" cy="36.2" r="2.1" fill="#7c5634" opacity=".65" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="app-shell">
+    <!-- 동화 속 숲 배경 장식 (햇살 + 고사리 + 나무 실루엣) -->
+    <div class="mf-bg-forest" aria-hidden="true">
+      <svg class="mf-bg-canopy" viewBox="0 0 480 260" preserveAspectRatio="xMidYMin slice">
+        <defs>
+          <linearGradient id="sunbeam" x1="0" y1="0" x2="0.65" y2="1">
+            <stop offset="0%" stop-color="#fff8dc" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#fff8dc" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <polygon points="40,0 145,0 260,260 120,260" fill="url(#sunbeam)" />
+        <polygon points="180,0 260,0 385,260 280,260" fill="url(#sunbeam)" opacity="0.7" />
+        <g fill="#7fa374" opacity="0.22">
+          <rect x="28" y="0" width="22" height="260" rx="8" />
+          <rect x="78" y="0" width="14" height="260" rx="6" />
+          <rect x="392" y="0" width="24" height="260" rx="8" />
+          <rect x="442" y="0" width="16" height="260" rx="6" />
+        </g>
+        <g fill="#6d9462" opacity="0.32">
+          <path d="M0 0h118c-16 26-38 42-68 48-18 4-36 16-50 30z" />
+          <path d="M480 0H362c16 24 38 42 70 48 18 4 34 15 48 28z" />
+        </g>
+        <!-- 좌상단·우상단 고사리 잎 -->
+        <g fill="none" stroke="#5d8453" stroke-width="2.2" stroke-linecap="round" opacity="0.45">
+          <path d="M-4 92c20-16 42-22 64-18M12 81l-8-14M26 76l-6-16M40 74l-4-15M18 82l8 12M34 78l8 11" />
+          <path d="M484 96c-20-16-42-22-66-18M468 85l8-14M454 80l6-16M440 78l4-15M462 86l-8 12M446 82l-8 11" />
+        </g>
+      </svg>
+      <svg class="mf-bg-ferns" viewBox="0 0 480 180" preserveAspectRatio="xMidYMax slice">
+        <g fill="#698f5e" opacity="0.26">
+          <ellipse cx="42" cy="175" rx="90" ry="42" />
+          <ellipse cx="440" cy="175" rx="95" ry="44" />
+        </g>
+        <g fill="none" stroke="#53784a" stroke-width="2.4" stroke-linecap="round" opacity="0.45">
+          <path d="M18 180c6-38 24-70 52-92M32 146l-18-10M42 128l-18-10M54 112l-14-10M36 144l18-2M48 126l16-3M60 110l12-4" />
+          <path d="M462 180c-6-38-24-70-52-92M448 146l18-10M438 128l18-10M426 112l14-10M444 144l-18-2M432 126l-16-3M420 110l-12-4" />
+        </g>
+        <g fill="#fff6cf" opacity="0.7">
+          <circle cx="96" cy="112" r="2.6" />
+          <circle cx="384" cy="96" r="2.2" />
+          <circle cx="242" cy="138" r="1.8" />
+          <circle cx="144" cy="74" r="1.9" />
+          <circle cx="340" cy="144" r="2.5" />
+        </g>
+      </svg>
+    </div>
+    <!-- ==================== ① 시작 화면 ==================== -->
+    <section id="mf-start" class="screen active" aria-label="蘑菇森林开始画面">
+      <div class="start-top">
+        <div class="top-left-group">
+          <a href="/zh-cn/" class="icon-btn" aria-label="返回 Puzzlinn 首页" title="Puzzlinn 首页">
+            <svg width="20" height="20"><use href="#ico-back" /></svg>
+          </a>
+          <span class="tag-chip">50个寻找蘑菇的谜题</span>
+        </div>
+        <div class="top-right-group">
+          <button id="btn-account" class="icon-btn account-btn" aria-label="我的账号 / 登录" title="我的账号 / 登录">
+            <svg width="20" height="20"><use href="#ico-user" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mf-start-center">
+        <div id="mf-emblem" class="mf-emblem" aria-hidden="true"></div>
+        <div>
+          <h1 class="title-text">蘑菇<span>森林</span></h1>
+          <p class="title-sub">每个色区、每行、每列各有一朵蘑菇<br />蘑菇之间连对角也不相邻</p>
+        </div>
+        <div class="summary-pill">
+          <span>完成 <strong id="start-cleared">0 / 50</strong></span>
+          <span class="pill-sep"></span>
+          <span>星星总数 <strong id="start-stars">★ 0 / 150</strong></span>
+          <span class="pill-sep"></span>
+          <span>图鉴 <strong id="start-cards">0 / 5</strong></span>
+        </div>
+      </div>
+
+      <div class="start-actions">
+        <button id="btn-start-play" class="btn btn-ink">开始游戏</button>
+        <div class="mf-start-row">
+          <button id="btn-start-levels" class="btn btn-paper">选择关卡</button>
+          <button id="btn-start-book" class="btn btn-paper">
+            <svg width="17" height="17"><use href="#ico-book" /></svg>蘑菇图鉴
+          </button>
+        </div>
+        <button id="btn-start-login" class="btn btn-google" style="display:none;">
+          <svg width="18" height="18"><use href="#ico-google" /></svg>
+          使用 Google 登录，解锁所有关卡
+        </button>
+        <p id="start-note" class="account-note" style="display:none;"></p>
+      </div>
+    </section>
+
+    <!-- ==================== ② 스테이지 고르기 ==================== -->
+    <section id="mf-levels" class="screen" aria-label="选择关卡">
+      <div class="top-bar">
+        <button id="btn-levels-back" class="icon-btn" aria-label="返回开始画面">
+          <svg width="20" height="20"><use href="#ico-back" /></svg>
+        </button>
+        <div class="top-center">
+          <h2 class="top-title">关卡</h2>
+        </div>
+        <div class="star-pill">
+          <svg width="14" height="14" fill="#f4c430"><use href="#ico-star" /></svg>
+          <span id="levels-stars">0 / 150</span>
+        </div>
+      </div>
+      <div class="gallery-note">
+        <span>通过一关解锁下一关 · 每10关得一张图鉴卡</span>
+        <span id="levels-progress">0 / 50</span>
+      </div>
+      <div id="levels-tabs" class="gallery-tabs"></div>
+      <div id="levels-scroll" class="mf-levels-scroll"></div>
+    </section>
+
+    <!-- ==================== ③ 게임 화면 ==================== -->
+    <section id="mf-game" class="screen" aria-label="蘑菇森林游戏画面">
+      <div class="top-bar game-top-bar">
+        <button id="btn-game-levels" class="icon-btn" aria-label="返回关卡列表" title="关卡列表">
+          <svg width="19" height="19"><use href="#ico-grid" /></svg>
+        </button>
+        <div class="top-center">
+          <div class="game-title-row">
+            <h2 id="game-title" class="top-title">01</h2>
+            <span id="game-diff" class="diff-badge diff-0">简单</span>
+            <span id="game-boss" class="boss-badge" style="display:none;">BOSS</span>
+          </div>
+          <div id="game-sub" class="top-sub">点一次是✕，点两次是蘑菇</div>
+        </div>
+        <div class="top-right-group">
+          <button id="btn-help" class="icon-btn" aria-label="查看规则" title="查看规则">
+            <svg width="19" height="19"><use href="#ico-help" /></svg>
+          </button>
+          <button id="btn-restart" class="icon-btn" aria-label="从头开始" title="从头开始">
+            <svg width="18" height="18"><use href="#ico-restart" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mf-play">
+        <div id="board-wrap" class="mf-board-wrap">
+          <div id="board-frame" class="mf-board-frame">
+            <!-- 시안 B: 45도 사선 이음매와 나뭇결이 그려진 오크 원목 프레임 -->
+            <svg class="mf-wood-svg" viewBox="0 0 400 400" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="wd-top" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#d8ab79" />
+                  <stop offset="55%" stop-color="#bd8d5d" />
+                  <stop offset="100%" stop-color="#9e6f43" />
+                </linearGradient>
+                <linearGradient id="wd-bot" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#c99968" />
+                  <stop offset="60%" stop-color="#ae7e4f" />
+                  <stop offset="100%" stop-color="#8b5e35" />
+                </linearGradient>
+                <linearGradient id="wd-left" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#d4a674" />
+                  <stop offset="55%" stop-color="#b88858" />
+                  <stop offset="100%" stop-color="#96683d" />
+                </linearGradient>
+                <linearGradient id="wd-right" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#c79665" />
+                  <stop offset="55%" stop-color="#aa7a4b" />
+                  <stop offset="100%" stop-color="#8a5d34" />
+                </linearGradient>
+                <clipPath id="wd-clip">
+                  <rect x="2" y="2" width="396" height="396" rx="22" />
+                </clipPath>
+              </defs>
+              <g clip-path="url(#wd-clip)">
+                <!-- 4면 원목 판자 (45도 사선 이음) -->
+                <polygon points="0,0 400,0 378,22 22,22" fill="url(#wd-top)" />
+                <polygon points="0,400 400,400 378,378 22,378" fill="url(#wd-bot)" />
+                <polygon points="0,0 22,22 22,378 0,400" fill="url(#wd-left)" />
+                <polygon points="400,0 378,22 378,378 400,400" fill="url(#wd-right)" />
+                <!-- 손그림 나뭇결 (가로/세로 방향에 맞춰 자연스럽게) -->
+                <g fill="none" stroke="#7d522c" stroke-width="1.2" stroke-linecap="round" opacity=".48">
+                  <path d="M24 8c55-2 110 3 175 1s115-3 176 0" />
+                  <path d="M40 15c70 2 145-3 220 0s80 2 110-1" />
+                  <path d="M26 385c65 2 130-2 200 1s105-2 148 0" />
+                  <path d="M36 393c75-2 150 2 225-1s75 1 105 0" />
+                  <path d="M8 28c2 65-2 135 1 200s-2 95 0 144" />
+                  <path d="M15 44c-2 70 2 140-1 215s2 70 0 105" />
+                  <path d="M386 30c-2 68 2 138-1 205s2 92 0 135" />
+                  <path d="M393 48c2 72-2 142 1 210s-2 72 0 100" />
+                </g>
+                <!-- 따뜻한 하이라이트 결 -->
+                <g fill="none" stroke="#f2d6ab" stroke-width="1.1" stroke-linecap="round" opacity=".42">
+                  <path d="M18 5h364" />
+                  <path d="M5 22v356" />
+                  <path d="M26 381h348" />
+                </g>
+                <!-- 45도 모서리 이음선 -->
+                <g stroke="#643e1e" stroke-width="1.6" stroke-linecap="round" opacity=".82">
+                  <line x1="6" y1="6" x2="22" y2="22" />
+                  <line x1="394" y1="6" x2="378" y2="22" />
+                  <line x1="6" y1="394" x2="22" y2="378" />
+                  <line x1="394" y1="394" x2="378" y2="378" />
+                </g>
+              </g>
+              <!-- 바깥쪽·안쪽 손그림 진한 갈색 테두리 -->
+              <rect x="2" y="2" width="396" height="396" rx="22" fill="none" stroke="#5b381b" stroke-width="3.2" />
+              <rect x="21.5" y="21.5" width="357" height="357" rx="11" fill="none" stroke="#4f3016" stroke-width="2.4" />
+            </svg>
+
+            <!-- 시안 B: 풍성한 이끼 덩어리와 잎맥이 살아있는 나뭇잎 장식 -->
+            <svg class="mf-deco mf-deco-tl" viewBox="0 0 92 32" aria-hidden="true">
+              <path d="M6 25c1-7 6-11 12-10 3-6 10-9 17-6 5-6 15-7 21-1 6-4 14-3 18 3 6-1 11 2 12 9 0 3-4 5-10 5H14c-5 0-8-2-8-5z" fill="#7da44c" stroke="#465e26" stroke-width="1.9" stroke-linejoin="round" />
+              <path d="M14 23c2-5 6-7 11-6 3-4 8-5 13-3 4-4 11-4 15 0 4-2 9-1 11 3 3 0 6 1 7 4H14z" fill="#9bc25e" />
+              <g fill="#c2df7e" opacity=".85">
+                <circle cx="24" cy="18" r="2.1" /><circle cx="38" cy="14" r="2.4" /><circle cx="52" cy="16" r="2" /><circle cx="64" cy="19" r="1.7" />
+              </g>
+              <path d="M10 24c16 3 48 3 72 0" fill="none" stroke="#516c2b" stroke-width="1.6" stroke-linecap="round" opacity=".6" />
+            </svg>
+            <svg class="mf-deco mf-deco-tr" viewBox="0 0 64 38" aria-hidden="true">
+              <path d="M29 29C23 18 14 11 4 11c2 11 10 19 23 20z" fill="#dca340" stroke="#5d3b18" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M26 27c-6-6-12-10-18-13" fill="none" stroke="#99641c" stroke-width="1.3" stroke-linecap="round" />
+              <path d="M26 30C33 15 45 7 59 7c-2 13-13 23-30 24z" fill="#82ad52" stroke="#425d24" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M29 28c7-8 15-13 24-16M38 20l-4-6M45 16l-3-5M41 21l6 1" fill="none" stroke="#4f6e2c" stroke-width="1.25" stroke-linecap="round" />
+            </svg>
+            <svg class="mf-deco mf-deco-ml" viewBox="0 0 32 30" aria-hidden="true">
+              <path d="M27 7C17 8 8 14 4 24c11-1 20-7 23-17z" fill="#dca443" stroke="#5c3a17" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M24 10c-6 4-11 7-16 11" fill="none" stroke="#8f5d1a" stroke-width="1.3" stroke-linecap="round" />
+            </svg>
+            <svg class="mf-deco mf-deco-mr" viewBox="0 0 28 76" aria-hidden="true">
+              <path d="M7 6c8 2 12 7 11 14 6 4 8 12 4 19 5 5 5 14-1 19 1 6-2 11-9 12H7z" fill="#7da44c" stroke="#465e26" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M9 14c5 2 7 6 6 11 4 3 5 9 2 14 3 4 3 10-1 13" fill="none" stroke="#b5d674" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <svg class="mf-deco mf-deco-ll" viewBox="0 0 26 70" aria-hidden="true">
+              <path d="M20 6c-7 2-11 7-10 13-5 4-7 11-3 18-4 5-4 13 1 18-1 5 2 9 8 10h4z" fill="#7da44c" stroke="#465e26" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M17 15c-4 2-6 6-5 10-3 3-4 8-1 12" fill="none" stroke="#b5d674" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <svg class="mf-deco mf-deco-bl" viewBox="0 0 78 28" aria-hidden="true">
+              <path d="M6 6c2 8 7 12 14 11 4 6 12 8 19 4 5 5 14 5 19-1 6 2 11-1 13-7V6z" fill="#7ca34b" stroke="#465e26" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M16 12c4 3 9 4 14 2 4 3 10 3 14 0" fill="none" stroke="#b2d470" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <svg class="mf-deco mf-deco-br" viewBox="0 0 34 38" aria-hidden="true">
+              <path d="M8 31C11 19 18 9 29 5c-1 13-9 23-21 26z" fill="#82ad52" stroke="#425d24" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M11 28c5-7 10-13 15-18" fill="none" stroke="#4f6e2c" stroke-width="1.3" stroke-linecap="round" />
+            </svg>
+
+            <div id="board" class="mf-board" role="grid" aria-label="蘑菇森林盘面"></div>
+          </div>
+        </div>
+
+        <div class="mf-side">
+          <div id="coach" class="mf-coach" hidden>
+            <span class="mf-coach-mush" aria-hidden="true"><svg><use href="#mush" /></svg></span>
+            <div class="mf-coach-body">
+              <b id="coach-title">教程</b>
+              <p id="coach-text"></p>
+              <button id="coach-btn" type="button" class="mf-coach-btn" hidden>知道了</button>
+            </div>
+          </div>
+
+          <div class="hud-strip mf-hud">
+            <div class="hud-box">
+              <span class="hud-k">已找到的蘑菇</span>
+              <span class="hud-v"><b id="hud-found">0</b> / <span id="hud-total">5</span></span>
+            </div>
+            <div class="hud-box">
+              <span class="hud-k">机会</span>
+              <span id="hud-hearts" class="mf-hearts"></span>
+            </div>
+            <div class="hud-box mf-time-box">
+              <span class="hud-k">时间</span>
+              <span id="hud-time" class="hud-v">0:00</span>
+            </div>
+          </div>
+
+          <div id="rules" class="mf-rules"></div>
+
+          <div class="mf-items">
+            <button id="btn-item-glass" type="button" class="mf-item" aria-pressed="false">
+              <svg width="32" height="32"><use href="#item-glass" /></svg><span>放大镜</span>
+              <i class="mf-count" data-count="glass">0</i>
+            </button>
+            <button id="btn-item-firefly" type="button" class="mf-item" aria-pressed="false">
+              <svg width="32" height="32"><use href="#item-firefly" /></svg><span>萤火虫</span>
+              <i class="mf-count" data-count="firefly">0</i>
+            </button>
+            <button id="btn-item-shovel" type="button" class="mf-item">
+              <svg width="32" height="32"><use href="#item-shovel" /></svg><span>铲子</span>
+              <i class="mf-count" data-count="shovel">0</i>
+            </button>
+          </div>
+          <div class="mf-tools-row">
+            <p id="item-note" class="mf-item-note">不用道具、零失误通关得三星</p>
+          </div>
+          <p class="mf-keys-help">点一次 = ✕，点两次 = 蘑菇 · 拖动可标记多个✕ · 方向键移动，Space = ✕，Enter = 蘑菇</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 규칙 모달 ==================== -->
+    <div id="modal-rules" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <div class="modal-card mf-rules-card">
+        <span id="rules-pill" class="modal-pill reward">HOW TO PLAY</span>
+        <h3 id="rules-title" class="modal-title">蘑菇森林规则</h3>
+        <div id="rules-list" class="mf-rule-list"></div>
+        <div class="modal-btns">
+          <button id="btn-rules-ok" class="btn btn-ink">知道了</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 클리어 모달 ==================== -->
+    <div id="modal-clear" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="clear-title">
+      <div class="modal-card">
+        <span id="clear-pill" class="modal-pill clear">STAGE CLEAR!</span>
+        <h3 id="clear-title" class="modal-title">森林长大了！</h3>
+        <p id="clear-desc" class="modal-desc">蘑菇全部找到了</p>
+        <div id="clear-stars" class="stars-row"></div>
+        <div class="stats-row">
+          <div class="stat-box"><div class="k">失误</div><div id="clear-mistakes" class="v">0次</div></div>
+          <div class="stat-box"><div class="k">道具</div><div id="clear-items" class="v">0次</div></div>
+          <div class="stat-box"><div class="k">用时</div><div id="clear-time" class="v">0秒</div></div>
+        </div>
+        <div id="clear-card" class="mf-clear-card" style="display:none;"></div>
+        <div id="clear-reward" class="reward-showcase" style="display:none;"></div>
+        <div class="modal-btns">
+          <button id="btn-clear-next" class="btn btn-berry">下一关 →</button>
+          <div class="modal-btn-row">
+            <button id="btn-clear-retry" class="btn btn-paper">重新开始</button>
+            <button id="btn-clear-list" class="btn btn-paper">关卡列表</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 기회를 다 썼을 때 ==================== -->
+    <div id="modal-fail" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fail-title">
+      <div class="modal-card">
+        <span class="modal-pill fail">GAME OVER</span>
+        <h3 id="fail-title" class="modal-title">机会用完了</h3>
+        <p class="modal-desc">在没有蘑菇的格子里种了五次<br />要从头再找一遍吗？</p>
+        <div class="modal-btns">
+          <button id="btn-fail-retry" class="btn btn-berry">从头开始</button>
+          <button id="btn-fail-list" class="btn btn-paper">关卡列表</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 다시 시작 확인 ==================== -->
+    <div id="modal-restart" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="restart-title">
+      <div class="modal-card">
+        <span class="modal-pill reward">RESTART</span>
+        <h3 id="restart-title" class="modal-title">要从头再来吗？</h3>
+        <p class="modal-desc">种下的蘑菇和✕标记都会清除<br />用掉的道具不会返还</p>
+        <div class="modal-btns">
+          <button id="btn-restart-ok" class="btn btn-ink">从头开始</button>
+          <button id="btn-restart-cancel" class="btn btn-paper">继续游戏</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 아이템 선물 ==================== -->
+    <div id="modal-reward" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reward-title">
+      <div class="modal-card reward-card">
+        <span id="reward-pill" class="modal-pill reward">DAILY BONUS</span>
+        <h3 id="reward-title" class="modal-title">送你道具！</h3>
+        <p id="reward-desc" class="modal-desc"></p>
+        <div id="reward-items" class="reward-showcase"></div>
+        <div class="modal-btns">
+          <button id="btn-reward-ok" class="btn btn-ink">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 버섯 도감 ==================== -->
+    <div id="modal-book" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="book-title">
+      <div class="modal-card mf-book-card">
+        <span class="modal-pill reward">COLLECTION</span>
+        <h3 id="book-title" class="modal-title">蘑菇图鉴</h3>
+        <p id="book-desc" class="modal-desc">每通过10关就会收集到新的蘑菇卡</p>
+        <div id="book-grid" class="mf-book-grid"></div>
+        <div class="modal-btns">
+          <button id="btn-book-close" class="btn btn-ink">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 로그인 / 내 계정 모달 ==================== -->
+    <div id="modal-account" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-title">
+      <div class="modal-card account-card">
+        <span id="account-pill" class="modal-pill reward">LOGIN</span>
+        <h3 id="account-title" class="modal-title">登录</h3>
+        <p id="account-desc" class="modal-desc"></p>
+        <div id="account-profile" class="account-profile" style="display:none;">
+          <div id="account-avatar" class="account-avatar"></div>
+          <div class="account-meta">
+            <strong id="account-name"></strong>
+            <span id="account-email"></span>
+          </div>
+        </div>
+        <div class="modal-btns">
+          <button id="btn-account-google" class="btn btn-google">
+            <svg width="18" height="18"><use href="#ico-google" /></svg>
+            使用 Google 账号继续
+          </button>
+          <button id="btn-account-logout" class="btn btn-paper" style="display:none;">退出登录</button>
+          <button id="btn-account-close" class="btn btn-paper">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 회원가입 (첫 로그인 시 닉네임) 모달 ==================== -->
+    <div id="modal-signup" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="signup-title">
+      <div class="modal-card account-card">
+        <span class="modal-pill clear">WELCOME</span>
+        <h3 id="signup-title" class="modal-title">注册</h3>
+        <p class="modal-desc">初次见面！请设置游戏中使用的昵称。<br />注册后，所有游戏的进度都会保存到你的账号。</p>
+        <form id="signup-form" class="signup-form">
+          <label for="signup-nickname" class="signup-label">昵称（最多12个字）</label>
+          <input id="signup-nickname" class="signup-input" type="text" maxlength="12" autocomplete="nickname" required />
+          <div class="modal-btns">
+            <button type="submit" id="btn-signup-submit" class="btn btn-ink">完成注册</button>
+            <button type="button" id="btn-signup-cancel" class="btn btn-paper">取消（退出登录）</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <footer class="ad-slot site-links">
+      <a href="/zh-cn/">Puzzlinn 首页</a>
+      <a href="/zh-cn/about.html">关于</a>
+      <a href="/zh-cn/privacy.html">隐私政策</a>
+      <a href="/zh-cn/terms.html">服务条款</a>
+    </footer>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="/firebase-config.js"></script>
+  <script src="/auth.js"></script>
+  <script src="/stats.js"></script>
+  <script src="/mushroom-stages.js"></script>
+  <script src="/mushroom.js"></script>
+</body>
+</html>

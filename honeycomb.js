@@ -14,7 +14,7 @@
 
   const E = window.HoneycombEngine;
   const STAGES = window.HONEYCOMB_STAGES || [];
-  const DIFFS = window.HONEYCOMB_DIFFICULTIES || ['쉬움', '보통', '어려움', '전문가', '마스터'];
+  const DIFFS = (window.HONEYCOMB_DIFFICULTIES || ['쉬움', '보통', '어려움', '전문가', '마스터']).map(d => T(d));
   const GAME_ID = 'honeycomb'; // games.js 의 id 와 같게
   const STORAGE_KEY = 'puzzlinn_honeycomb_save_v1'; // games.js 의 storageKey 와 같게
   const GUEST_STAGE_LIMIT = 1;
@@ -22,9 +22,9 @@
   const HARD_DIFF = 2; // 이 난이도(어려움)부터는 '실수 없이 클리어' 보상
   const START_ITEMS = { hammer: 2, shuffle: 2, move: 1 };
   const ITEM_META = {
-    hammer: { name: '망치', icon: '#item-hammer' },
-    shuffle: { name: '새로 뽑기', icon: '#item-shuffle' },
-    move: { name: '옮기기', icon: '#item-move' }
+    hammer: { name: T('망치'), icon: '#item-hammer' },
+    shuffle: { name: T('새로 뽑기'), icon: '#item-shuffle' },
+    move: { name: T('옮기기'), icon: '#item-move' }
   };
   const ITEM_KEYS = Object.keys(ITEM_META);
   const Auth = window.PuzzlinnAuth || null;
@@ -255,7 +255,7 @@
     $('start-stars').textContent = `★ ${t.stars} / ${t.maxStars}`;
     const cur = save.current ? STAGES.findIndex(s => s.id === save.current.id) : -1;
     $('btn-start-play').textContent =
-      cur >= 0 && isUnlocked(cur) ? `스테이지 ${STAGES[cur].id} 이어하기` : t.cleared ? '다음 스테이지 하기' : '시작하기';
+      cur >= 0 && isUnlocked(cur) ? T`스테이지 ${STAGES[cur].id} 이어하기` : t.cleared ? T('다음 스테이지 하기') : T('시작하기');
     renderAccountUi();
     drawEmblem();
   }
@@ -266,7 +266,7 @@
     $('levels-stars').textContent = `${t.stars} / ${t.maxStars}`;
     $('levels-progress').textContent = `${t.cleared} / ${t.total}`;
 
-    const tabs = [['all', '전체']].concat(DIFFS.map((d, i) => [String(i), d]));
+    const tabs = [['all', T('전체')]].concat(DIFFS.map((d, i) => [String(i), d]));
     $('levels-tabs').innerHTML = tabs
       .map(([k, label]) => `<button type="button" class="tab-chip${k === levelFilter ? ' active' : ''}" data-filter="${k}">${label}</button>`)
       .join('');
@@ -300,8 +300,8 @@
             [1, 2, 3].map(n => `<svg fill="${n <= stars ? '#f4c430' : '#343952'}"><use href="#ico-star" /></svg>`).join('') +
             '</span>';
         }
-        if (curId === s.id && open) inner += '<span class="resume">이어하기</span>';
-        html += `<button type="button" class="${cls}" data-idx="${i}" aria-label="스테이지 ${s.id} ${DIFFS[s.diff]}${s.boss ? ' 보스' : ''}${open ? '' : ' 잠김'}">${inner}</button>`;
+        if (curId === s.id && open) inner += `<span class="resume">${T('이어하기')}</span>`;
+        html += `<button type="button" class="${cls}" data-idx="${i}" aria-label="${T`스테이지 ${s.id}`} ${DIFFS[s.diff]}${s.boss ? ' ' + T('보스') : ''}${open ? '' : ' ' + T('잠김')}">${inner}</button>`;
       });
       html += '</div></div>';
     });
@@ -335,7 +335,7 @@
       return;
     }
     if (!isUnlocked(idx)) {
-      toast('앞 스테이지를 먼저 깨 주세요');
+      toast(T('앞 스테이지를 먼저 깨 주세요'));
       return;
     }
     startStage(idx, !!(save.current && save.current.id === STAGES[idx].id));
@@ -428,7 +428,7 @@
   /* =========================================================
      6. HUD · 아이템 버튼
   ========================================================= */
-  const DEFAULT_SUB = '아래 더미를 끌어다 빈 칸에 놓으세요';
+  const DEFAULT_SUB = T('아래 더미를 끌어다 빈 칸에 놓으세요');
   function renderHud() {
     if (!stage) return;
     $('hud-cleared').textContent = Math.min(cleared, stage.target);
@@ -442,19 +442,19 @@
       if (btn.hasAttribute('aria-pressed')) btn.setAttribute('aria-pressed', String(mode === k));
     });
     let sub = DEFAULT_SUB;
-    if (mode === 'hammer') sub = '없앨 더미를 누르세요 (망치를 다시 누르면 취소)';
-    else if (mode === 'move') sub = moveFrom < 0 ? '옮길 더미를 누르세요' : '옮겨 놓을 빈 칸을 누르세요';
-    else if (selectedTray >= 0) sub = '놓을 빈 칸을 누르세요';
+    if (mode === 'hammer') sub = T('없앨 더미를 누르세요 (망치를 다시 누르면 취소)');
+    else if (mode === 'move') sub = moveFrom < 0 ? T('옮길 더미를 누르세요') : T('옮겨 놓을 빈 칸을 누르세요');
+    else if (selectedTray >= 0) sub = T('놓을 빈 칸을 누르세요');
     const subEl = $('game-sub');
     if (subEl.textContent !== sub) subEl.textContent = sub;
     const note = $('item-note');
     note.classList.toggle('warn', used > 0);
     note.textContent =
       used > 0
-        ? `이번 판 아이템 ${used}회 사용 · 최대 ★${used >= 3 ? 1 : 2}`
+        ? T`이번 판 아이템 ${used}회 사용 · 최대 ★${used >= 3 ? 1 : 2}`
         : stage.diff < HARD_DIFF
-          ? '아이템을 쓰지 않고 깨면 별 3개 · 10판 깰 때마다 아이템 1개'
-          : '아이템을 쓰지 않고 처음 깨면 별 3개와 아이템 1개';
+          ? T('아이템을 쓰지 않고 깨면 별 3개 · 10판 깰 때마다 아이템 1개')
+          : T('아이템을 쓰지 않고 처음 깨면 별 3개와 아이템 1개');
   }
 
   function useItem(key) {
@@ -466,7 +466,7 @@
   $('btn-item-move').addEventListener('click', () => toggleMode('move'));
   $('btn-item-shuffle').addEventListener('click', () => {
     if (busy || finished) return;
-    if ((save.items.shuffle || 0) <= 0) return toast('새로 뽑기 아이템이 없어요');
+    if ((save.items.shuffle || 0) <= 0) return toast(T('새로 뽑기 아이템이 없어요'));
     useItem('shuffle');
     mode = null;
     moveFrom = -1;
@@ -476,7 +476,7 @@
     renderHud();
     saveCurrent();
     requestDraw();
-    toast('손패 3개를 새로 뽑았어요');
+    toast(T('손패 3개를 새로 뽑았어요'));
   });
 
   function toggleMode(key) {
@@ -485,9 +485,9 @@
       mode = null;
       moveFrom = -1;
     } else {
-      if ((save.items[key] || 0) <= 0) return toast(`${ITEM_META[key].name} 아이템이 없어요`);
-      if (!stacks.some(s => s.length)) return toast('판 위에 더미가 없어요');
-      if (key === 'move' && !E.emptyCount(stacks)) return toast('옮겨 놓을 빈 칸이 없어요 · 먼저 망치를 써 보세요');
+      if ((save.items[key] || 0) <= 0) return toast(T`${ITEM_META[key].name} 아이템이 없어요`);
+      if (!stacks.some(s => s.length)) return toast(T('판 위에 더미가 없어요'));
+      if (key === 'move' && !E.emptyCount(stacks)) return toast(T('옮겨 놓을 빈 칸이 없어요 · 먼저 망치를 써 보세요'));
       mode = key;
       moveFrom = -1;
       selectedTray = -1;
@@ -1309,11 +1309,11 @@
         const n = totals().cleared;
         if (n > 0 && n % 10 === 0) {
           gained.push(...grantRandomItems(1));
-          reasons.push(`${n}판 클리어 보상 +1`);
+          reasons.push(T`${n}판 클리어 보상 +1`);
         }
       } else if (used === 0) {
         gained.push(...grantRandomItems(1));
-        reasons.push('실수 없이 클리어 +1');
+        reasons.push(T('실수 없이 클리어 +1'));
       }
     }
     persist();
@@ -1327,11 +1327,11 @@
         return `<svg width="${sz}" height="${sz}"${n === 2 ? ' class="mid"' : ''} fill="${n <= stars ? '#f4c430' : '#343952'}"><use href="#ico-star" /></svg>`;
       })
       .join('');
-    $('clear-placed').textContent = `${placed}개`;
-    $('clear-items').textContent = `${used}회`;
+    $('clear-placed').textContent = T`${placed}개`;
+    $('clear-items').textContent = T`${used}회`;
     $('clear-time').textContent = fmtTime(elapsed);
     $('clear-desc').textContent =
-      stars === 3 ? `아이템 없이 타일 ${stage.target}장을 터뜨렸어요` : `목표 ${stage.target}장 달성 · 아이템을 안 쓰면 별 3개예요`;
+      stars === 3 ? T`아이템 없이 타일 ${stage.target}장을 터뜨렸어요` : T`목표 ${stage.target}장 달성 · 아이템을 안 쓰면 별 3개예요`;
     const rw = $('clear-reward');
     if (gained.length) {
       rw.style.display = '';
@@ -1353,10 +1353,10 @@
     if (finished || E.emptyCount(stacks)) return;
     const h = save.items.hammer || 0;
     $('full-desc').innerHTML =
-      `터뜨린 타일 ${cleared} / ${stage.target}장 · 더 놓을 빈 칸이 없어요<br />` +
-      (h > 0 ? `망치(${h}개)로 더미 하나를 없애면 이어서 할 수 있어요` : '망치 아이템이 없어서 이 판은 여기까지예요');
+      T`터뜨린 타일 ${cleared} / ${stage.target}장 · 더 놓을 빈 칸이 없어요<br />` +
+      (h > 0 ? T`망치(${h}개)로 더미 하나를 없애면 이어서 할 수 있어요` : T('망치 아이템이 없어서 이 판은 여기까지예요'));
     $('btn-full-hammer').style.display = h > 0 ? '' : 'none';
-    $('btn-full-hammer').textContent = `망치로 한 칸 비우기 (${h}개)`;
+    $('btn-full-hammer').textContent = T`망치로 한 칸 비우기 (${h}개)`;
     $('modal-full').classList.add('open');
   }
 
@@ -1404,8 +1404,8 @@
     const gained = grantRandomItems(1);
     persist();
     $('reward-pill').textContent = 'DAILY BONUS';
-    $('reward-title').textContent = '오늘 첫 방문 선물!';
-    $('reward-desc').textContent = '매일 처음 오면 아이템 1개를 드려요.';
+    $('reward-title').textContent = T('오늘 첫 방문 선물!');
+    $('reward-desc').textContent = T('매일 처음 오면 아이템 1개를 드려요.');
     $('reward-items').innerHTML = itemPillsHtml(gained);
     $('modal-reward').classList.add('open');
   }
@@ -1472,16 +1472,16 @@
     }
     accBtn.style.display = '';
     if (loggedIn() && st && st.user) {
-      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || T('플레이어');
       loginBtn.style.display = 'none';
       note.style.display = 'block';
-      note.textContent = `${name}님 · 진행 상황이 계정에 저장되고 있어요`;
+      note.textContent = T`${name}님 · 진행 상황이 계정에 저장되고 있어요`;
       accBtn.classList.add('signed-in');
       accBtn.textContent = name.slice(0, 1).toUpperCase();
     } else {
       loginBtn.style.display = 'inline-flex';
       note.style.display = 'block';
-      note.textContent = `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지를 체험할 수 있어요`;
+      note.textContent = T`로그인 없이 ${GUEST_STAGE_LIMIT}스테이지를 체험할 수 있어요`;
       accBtn.classList.remove('signed-in');
       accBtn.innerHTML = '<svg width="20" height="20"><use href="#ico-user" /></svg>';
     }
@@ -1490,11 +1490,11 @@
   function openAccountModal(reason) {
     const st = Auth ? Auth.getState() : null;
     if (loggedIn() && st && st.user) {
-      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || T('플레이어');
       const t = totals();
       $('account-pill').textContent = st.isAdmin ? 'ADMIN' : 'MY ACCOUNT';
-      $('account-title').textContent = '내 계정';
-      $('account-desc').textContent = `헥사 완료 ${t.cleared} / ${t.total} · ★ ${t.stars}`;
+      $('account-title').textContent = T('내 계정');
+      $('account-desc').textContent = T`헥사 완료 ${t.cleared} / ${t.total} · ★ ${t.stars}`;
       $('account-profile').style.display = 'flex';
       $('account-avatar').textContent = name.slice(0, 1).toUpperCase();
       $('account-name').textContent = name;
@@ -1503,10 +1503,10 @@
       $('btn-account-logout').style.display = 'inline-flex';
     } else {
       $('account-pill').textContent = 'LOGIN';
-      $('account-title').textContent = reason === 'locked' ? '로그인이 필요해요' : '로그인 / 회원가입';
+      $('account-title').textContent = reason === 'locked' ? T('로그인이 필요해요') : T('로그인 / 회원가입');
       $('account-desc').innerHTML =
-        (reason === 'locked' ? `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지까지 체험할 수 있어요.<br />` : '') +
-        '구글 계정으로 로그인하면 모든 스테이지가 열리고<br />깬 곳까지 저장돼서 다음에 이어서 할 수 있어요.';
+        (reason === 'locked' ? T`로그인 없이 ${GUEST_STAGE_LIMIT}스테이지까지 체험할 수 있어요.<br />` : '') +
+        T('구글 계정으로 로그인하면 모든 스테이지가 열리고<br />깬 곳까지 저장돼서 다음에 이어서 할 수 있어요.');
       $('account-profile').style.display = 'none';
       $('btn-account-google').style.display = 'inline-flex';
       $('btn-account-logout').style.display = 'none';
@@ -1516,7 +1516,7 @@
 
   async function startGoogleLogin() {
     if (!authActive()) {
-      toast('로그인 준비 중이에요');
+      toast(T('로그인 준비 중이에요'));
       return;
     }
     try {
@@ -1525,7 +1525,7 @@
     } catch (err) {
       const code = err && err.code;
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-      toast(code === 'auth/unauthorized-domain' ? '이 주소가 Firebase 승인 도메인에 없어요' : '로그인에 실패했어요. 잠시 후 다시 시도해 주세요');
+      toast(code === 'auth/unauthorized-domain' ? T('이 주소가 Firebase 승인 도메인에 없어요') : T('로그인에 실패했어요. 잠시 후 다시 시도해 주세요'));
       console.error('[login]', err);
     }
   }
@@ -1537,7 +1537,7 @@
   $('btn-account-logout').addEventListener('click', async () => {
     modalAccount.classList.remove('open');
     await Auth.signOut();
-    toast('로그아웃했어요');
+    toast(T('로그아웃했어요'));
   });
   $('signup-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1546,10 +1546,10 @@
     try {
       await Auth.completeSignup($('signup-nickname').value);
       modalSignup.classList.remove('open');
-      toast('가입 완료! 진행 상황이 계정에 저장돼요');
+      toast(T('가입 완료! 진행 상황이 계정에 저장돼요'));
     } catch (err) {
       console.error('[signup]', err);
-      toast('가입에 실패했어요. 다시 시도해 주세요');
+      toast(T('가입에 실패했어요. 다시 시도해 주세요'));
     } finally {
       btn.disabled = false;
     }

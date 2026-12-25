@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- tools/build_i18n.py 가 만든 파일입니다. 직접 고치지 마세요 -->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/ja/manifest.webmanifest" />
+  <meta name="theme-color" content="#14161f" />
+  <meta name="apple-mobile-web-app-title" content="Puzzlinn" />
+  <title>Puzzlinn — 無料パズルゲーム集</title>
+  <meta name="description" content="Puzzlinnは、いろいろなパズルゲームを一か所で楽しめるパズルゲームサイトです。ログインなしで各ゲームのステージ1を遊べて、ログインすると進行状況が保存されます。" />
+  <link rel="canonical" href="https://www.puzzlinn.com/ja/" />
+  <!-- i18n -->
+  <link rel="alternate" hreflang="ko" href="https://www.puzzlinn.com/" />
+  <link rel="alternate" hreflang="en" href="https://www.puzzlinn.com/en/" />
+  <link rel="alternate" hreflang="ja" href="https://www.puzzlinn.com/ja/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://www.puzzlinn.com/zh-cn/" />
+  <link rel="alternate" hreflang="zh-TW" href="https://www.puzzlinn.com/zh-tw/" />
+  <link rel="alternate" hreflang="es" href="https://www.puzzlinn.com/es/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.puzzlinn.com/" />
+  <link rel="stylesheet" href="/i18n.css" />
+  <script src="/i18n/ja.js"></script>
+  <script src="/i18n.js"></script>
+  <!-- /i18n -->
+  <link rel="stylesheet" href="/hub.css" />
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2199437791118691"
+       crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="logo" href="/ja/" aria-label="Puzzlinn ホーム">Puzzlin<i>n</i></a>
+      <nav id="nav-cats" class="nav-cats" aria-label="カテゴリー"></nav>
+      <div id="account" class="account"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="hero" class="intro" aria-label="Puzzlinnについて"></section>
+
+    <section id="howto" class="sec howto" aria-labelledby="howto-title">
+      <h2 id="howto-title">遊び方</h2>
+      <ol class="steps">
+        <li><b>ゲームを選ぶ</b><span>下の一覧から気に入ったパズルをタップ。ゲームはどんどん増えていきます。</span></li>
+        <li><b>ステージ1は無料</b><span>ログインなしですぐスタート。各ゲームの最初のステージは誰でも遊べます。</span></li>
+        <li><b>Googleでログイン</b><span>すべてのステージが開き、クリアしたステージがアカウントに保存されます。</span></li>
+        <li><b>いつでも続きから</b><span>次に来たときは、ホーム画面から前回のステージの続きをすぐに遊べます。</span></li>
+      </ol>
+    </section>
+
+    <section id="recent-sec" class="sec" hidden>
+      <h2>最近遊んだゲーム</h2>
+      <div id="recent" class="recent"></div>
+    </section>
+
+    <section class="sec" id="games">
+      <div class="sec-head">
+        <h2>ゲーム</h2>
+        <span id="game-count" class="muted"></span>
+      </div>
+      <div id="chips" class="chips" role="group" aria-label="カテゴリーで絞り込み"></div>
+      <div id="grid" class="grid"></div>
+      <p id="guest-note" class="guest-note" hidden></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span>© 2026 Puzzlinn</span>
+      <nav class="foot-links" aria-label="サイト案内">
+        <a href="/ja/about.html">Puzzlinnについて</a>
+        <a href="/ja/about.html#contact">お問い合わせ</a>
+        <a href="/ja/privacy.html"><b>プライバシーポリシー</b></a>
+        <a href="/ja/terms.html">利用規約</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- 회원가입 (첫 로그인 시 닉네임) -->
+  <div id="modal-signup" class="modal" role="dialog" aria-modal="true" aria-labelledby="signup-title" hidden>
+    <form id="signup-form" class="modal-card">
+      <h3 id="signup-title">会員登録</h3>
+      <p class="muted">はじめまして！ゲームで使うニックネームを決めてください。<br />登録すると、すべてのゲームの進行状況がアカウントに保存されます。</p>
+      <label for="signup-nickname">ニックネーム（最大12文字）</label>
+      <input id="signup-nickname" type="text" maxlength="12" autocomplete="nickname" required />
+      <div class="modal-btns">
+        <button type="submit" class="btn btn-ink">登録を完了</button>
+        <button type="button" id="btn-signup-cancel" class="btn btn-ghost">キャンセル（ログアウト）</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Firebase (구글 로그인 + 진행 저장) -->
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="/firebase-config.js"></script>
+  <script src="/auth.js"></script>
+  <script src="/stats.js"></script>
+  <script src="/games.js"></script>
+  <script src="/hub.js"></script>
+</body>
+</html>

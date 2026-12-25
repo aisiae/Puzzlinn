@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- tools/build_i18n.py 가 만든 파일입니다. 직접 고치지 마세요 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/zh-cn/manifest.webmanifest" />
+  <meta name="theme-color" content="#14161f" />
+  <meta name="apple-mobile-web-app-title" content="Puzzlinn" />
+  <title>Puzzlinn — 免费在线益智游戏合集</title>
+  <meta name="description" content="Puzzlinn 是一个汇集多种益智游戏的网站。无需登录即可试玩每个游戏的第1关，登录后会保存进度。" />
+  <link rel="canonical" href="https://www.puzzlinn.com/zh-cn/" />
+  <!-- i18n -->
+  <link rel="alternate" hreflang="ko" href="https://www.puzzlinn.com/" />
+  <link rel="alternate" hreflang="en" href="https://www.puzzlinn.com/en/" />
+  <link rel="alternate" hreflang="ja" href="https://www.puzzlinn.com/ja/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://www.puzzlinn.com/zh-cn/" />
+  <link rel="alternate" hreflang="zh-TW" href="https://www.puzzlinn.com/zh-tw/" />
+  <link rel="alternate" hreflang="es" href="https://www.puzzlinn.com/es/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.puzzlinn.com/" />
+  <link rel="stylesheet" href="/i18n.css" />
+  <script src="/i18n/zh-cn.js"></script>
+  <script src="/i18n.js"></script>
+  <!-- /i18n -->
+  <link rel="stylesheet" href="/hub.css" />
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2199437791118691"
+       crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="logo" href="/zh-cn/" aria-label="Puzzlinn 首页">Puzzlin<i>n</i></a>
+      <nav id="nav-cats" class="nav-cats" aria-label="分类"></nav>
+      <div id="account" class="account"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="hero" class="intro" aria-label="关于 Puzzlinn"></section>
+
+    <section id="howto" class="sec howto" aria-labelledby="howto-title">
+      <h2 id="howto-title">玩法介绍</h2>
+      <ol class="steps">
+        <li><b>挑选游戏</b><span>在下方列表中点击喜欢的谜题。游戏会不断增加。</span></li>
+        <li><b>第1关免费</b><span>无需登录，马上开始。每个游戏的第1关人人都能玩。</span></li>
+        <li><b>使用 Google 登录</b><span>所有关卡都会解锁，通过的关卡会保存到账号。</span></li>
+        <li><b>随时接着玩</b><span>下次访问时，可以从首页直接继续上次的关卡。</span></li>
+      </ol>
+    </section>
+
+    <section id="recent-sec" class="sec" hidden>
+      <h2>最近玩过</h2>
+      <div id="recent" class="recent"></div>
+    </section>
+
+    <section class="sec" id="games">
+      <div class="sec-head">
+        <h2>游戏</h2>
+        <span id="game-count" class="muted"></span>
+      </div>
+      <div id="chips" class="chips" role="group" aria-label="分类筛选"></div>
+      <div id="grid" class="grid"></div>
+      <p id="guest-note" class="guest-note" hidden></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span>© 2026 Puzzlinn</span>
+      <nav class="foot-links" aria-label="网站信息">
+        <a href="/zh-cn/about.html">关于 Puzzlinn</a>
+        <a href="/zh-cn/about.html#contact">联系我们</a>
+        <a href="/zh-cn/privacy.html"><b>隐私政策</b></a>
+        <a href="/zh-cn/terms.html">服务条款</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- 회원가입 (첫 로그인 시 닉네임) -->
+  <div id="modal-signup" class="modal" role="dialog" aria-modal="true" aria-labelledby="signup-title" hidden>
+    <form id="signup-form" class="modal-card">
+      <h3 id="signup-title">注册</h3>
+      <p class="muted">初次见面！请设置游戏中使用的昵称。<br />注册后，所有游戏的进度都会保存到你的账号。</p>
+      <label for="signup-nickname">昵称（最多12个字）</label>
+      <input id="signup-nickname" type="text" maxlength="12" autocomplete="nickname" required />
+      <div class="modal-btns">
+        <button type="submit" class="btn btn-ink">完成注册</button>
+        <button type="button" id="btn-signup-cancel" class="btn btn-ghost">取消（退出登录）</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Firebase (구글 로그인 + 진행 저장) -->
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="/firebase-config.js"></script>
+  <script src="/auth.js"></script>
+  <script src="/stats.js"></script>
+  <script src="/games.js"></script>
+  <script src="/hub.js"></script>
+</body>
+</html>

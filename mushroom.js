@@ -20,7 +20,7 @@
   'use strict';
 
   const STAGES = window.MUSHROOM_STAGES || [];
-  const DIFFS = window.MUSHROOM_DIFFICULTIES || ['쉬움', '보통', '어려움', '전문가', '마스터'];
+  const DIFFS = (window.MUSHROOM_DIFFICULTIES || ['쉬움', '보통', '어려움', '전문가', '마스터']).map(d => T(d));
   const GAME_ID = 'mushroom'; // games.js 의 id 와 같게
   const STORAGE_KEY = 'puzzlinn_mushroom_save_v1'; // games.js 의 storageKey 와 같게
   const GUEST_STAGE_LIMIT = 1;
@@ -32,34 +32,34 @@
   // 바위 규칙 버전 (2 = 바위 숫자: 주변 8칸의 버섯 수)
   const ROCK_RULE_VER = 2;
   const ITEM_META = {
-    glass: { name: '돋보기', icon: '#item-glass' },
-    firefly: { name: '반딧불', icon: '#item-firefly' },
-    shovel: { name: '삽', icon: '#item-shovel' }
+    glass: { name: T('돋보기'), icon: '#item-glass' },
+    firefly: { name: T('반딧불'), icon: '#item-firefly' },
+    shovel: { name: T('삽'), icon: '#item-shovel' }
   };
   const ITEM_KEYS = Object.keys(ITEM_META);
   const Auth = window.PuzzlinnAuth || null;
 
   // 색 구역 팔레트 (시안 B 무광 채색 나무 블록 어스 톤)
   const REGION_COLORS = [
-    { bg: '#7ea463', name: '초록' },
-    { bg: '#d7a652', name: '황토' },
-    { bg: '#c9697b', name: '산딸기' },
-    { bg: '#d58756', name: '주황' },
-    { bg: '#6996b0', name: '하늘' },
-    { bg: '#a081b5', name: '보라' },
-    { bg: '#d4bc96', name: '모래' },
-    { bg: '#5ba08f', name: '청록' },
-    { bg: '#c6665c', name: '다홍' },
-    { bg: '#8b9659', name: '올리브' }
+    { bg: '#7ea463', name: T('초록') },
+    { bg: '#d7a652', name: T('황토') },
+    { bg: '#c9697b', name: T('산딸기') },
+    { bg: '#d58756', name: T('주황') },
+    { bg: '#6996b0', name: T('하늘') },
+    { bg: '#a081b5', name: T('보라') },
+    { bg: '#d4bc96', name: T('모래') },
+    { bg: '#5ba08f', name: T('청록') },
+    { bg: '#c6665c', name: T('다홍') },
+    { bg: '#8b9659', name: T('올리브') }
   ];
 
   // 난이도별 숲 챕터 이름 (스테이지 목록에 표시) · 판 크기는 섞여 나오므로 범위는 데이터에서 계산
   const CHAPTER_NAMES = [
-    '햇살 숲 입구',
-    '이끼 오솔길',
-    '고목의 그늘',
-    '안개 낀 계곡',
-    '전설의 버섯 숲'
+    T('햇살 숲 입구'),
+    T('이끼 오솔길'),
+    T('고목의 그늘'),
+    T('안개 낀 계곡'),
+    T('전설의 버섯 숲')
   ];
   function chapterSub(d) {
     const ns = STAGES.filter(s => s.diff === d).map(s => s.n);
@@ -71,11 +71,11 @@
 
   // 버섯 도감 카드 (10판마다 1장)
   const CARDS = [
-    { id: 'baby', need: 10, name: '아기 송이', desc: '숲에서 가장 먼저 만나는 수줍은 버섯. 비 온 다음 날 아침에 쏙 올라와요.', cap: '#c98b55', capHi: '#e6b07c', spot: '#f3dcc0', stem: '#f6ead3' },
-    { id: 'dot', need: 20, name: '점박이 빨강버섯', desc: '흰 점이 콕콕 박힌 숲의 마스코트. 예쁘지만 먹으면 안 돼요, 보기만 하세요!', cap: '#e8434f', capHi: '#ff8a8f', spot: '#fff7ec', stem: '#f6ead3' },
-    { id: 'gold', need: 30, name: '황금 나팔버섯', desc: '햇살이 드는 언덕에서 자라는 노란 버섯. 나팔처럼 생긴 갓에 이슬이 고여요.', cap: '#f2b630', capHi: '#ffe08a', spot: '#fff3c4', stem: '#ffe7a8' },
-    { id: 'moon', need: 40, name: '달빛 이끼버섯', desc: '깊은 밤 이끼 위에서 은은하게 파란빛을 내요. 반딧불이 길잡이로 삼는대요.', cap: '#4f8fe8', capHi: '#9cc6ff', spot: '#d8ecff', stem: '#e4f0ff', glow: '#6fb4ff' },
-    { id: 'rainbow', need: 50, name: '무지개 반딧불버섯', desc: '숲을 끝까지 지킨 사람만 만날 수 있는 전설의 버섯. 갓이 일곱 빛깔로 반짝여요.', cap: 'url(#rbw)', capHi: '#fff', spot: '#ffffff', stem: '#fff6e0', glow: '#ffd36b', rainbow: true }
+    { id: 'baby', need: 10, name: T('아기 송이'), desc: T('숲에서 가장 먼저 만나는 수줍은 버섯. 비 온 다음 날 아침에 쏙 올라와요.'), cap: '#c98b55', capHi: '#e6b07c', spot: '#f3dcc0', stem: '#f6ead3' },
+    { id: 'dot', need: 20, name: T('점박이 빨강버섯'), desc: T('흰 점이 콕콕 박힌 숲의 마스코트. 예쁘지만 먹으면 안 돼요, 보기만 하세요!'), cap: '#e8434f', capHi: '#ff8a8f', spot: '#fff7ec', stem: '#f6ead3' },
+    { id: 'gold', need: 30, name: T('황금 나팔버섯'), desc: T('햇살이 드는 언덕에서 자라는 노란 버섯. 나팔처럼 생긴 갓에 이슬이 고여요.'), cap: '#f2b630', capHi: '#ffe08a', spot: '#fff3c4', stem: '#ffe7a8' },
+    { id: 'moon', need: 40, name: T('달빛 이끼버섯'), desc: T('깊은 밤 이끼 위에서 은은하게 파란빛을 내요. 반딧불이 길잡이로 삼는대요.'), cap: '#4f8fe8', capHi: '#9cc6ff', spot: '#d8ecff', stem: '#e4f0ff', glow: '#6fb4ff' },
+    { id: 'rainbow', need: 50, name: T('무지개 반딧불버섯'), desc: T('숲을 끝까지 지킨 사람만 만날 수 있는 전설의 버섯. 갓이 일곱 빛깔로 반짝여요.'), cap: 'url(#rbw)', capHi: '#fff', spot: '#ffffff', stem: '#fff6e0', glow: '#ffd36b', rainbow: true }
   ];
 
   const $ = id => document.getElementById(id);
@@ -317,7 +317,7 @@
       `<div class="mf-card${owned ? '' : ' locked'}${fresh ? ' fresh' : ''}">` +
       `<div class="mf-card-pic">${cardArt(card, !owned)}</div>` +
       `<b>${owned ? card.name : '???'}</b>` +
-      `<span>${owned ? card.desc : `${card.need}판을 깨면 만날 수 있어요`}</span></div>`
+      `<span>${owned ? card.desc : T`${card.need}판을 깨면 만날 수 있어요`}</span></div>`
     );
   }
 
@@ -370,7 +370,7 @@
     $('start-cards').textContent = `${save.cards.length} / ${CARDS.length}`;
     const cur = save.current ? STAGES.findIndex(s => s.id === save.current.id) : -1;
     $('btn-start-play').textContent =
-      cur >= 0 && isUnlocked(cur) ? `스테이지 ${STAGES[cur].id} 이어하기` : t.cleared ? '다음 스테이지 하기' : '시작하기';
+      cur >= 0 && isUnlocked(cur) ? T`스테이지 ${STAGES[cur].id} 이어하기` : t.cleared ? T('다음 스테이지 하기') : T('시작하기');
     if (STAGES.length && !$('mf-emblem').firstChild) $('mf-emblem').innerHTML = boardSvg(STAGES[0]);
     renderAccountUi();
   }
@@ -381,7 +381,7 @@
     $('levels-stars').textContent = `${t.stars} / ${t.maxStars}`;
     $('levels-progress').textContent = `${t.cleared} / ${t.total}`;
 
-    const tabs = [['all', '전체']].concat(DIFFS.map((d, i) => [String(i), d]));
+    const tabs = [['all', T('전체')]].concat(DIFFS.map((d, i) => [String(i), d]));
     $('levels-tabs').innerHTML = tabs
       .map(([k, label]) => `<button type="button" class="tab-chip${k === levelFilter ? ' active' : ''}" data-filter="${k}">${label}</button>`)
       .join('');
@@ -403,7 +403,7 @@
         const open = isUnlocked(i);
         let cls = 'mf-level' + (s.boss ? ' boss' : '');
         let inner;
-        const size = `<small>${s.n}×${s.n}${s.rocks.length ? ' · 바위' : ''}</small>`;
+        const size = `<small>${s.n}×${s.n}${s.rocks.length ? ' · ' + T('바위') : ''}</small>`;
         if (!open) {
           cls += ' locked';
           inner = `<svg><use href="#ico-lock" /></svg><b>${s.id}</b>`;
@@ -416,9 +416,9 @@
             [1, 2, 3].map(n => `<svg fill="${n <= stars ? '#e6a82e' : '#d6c6a7'}"><use href="#ico-star" /></svg>`).join('') +
             '</span>';
         }
-        if (curId === s.id && open) inner += '<span class="resume">이어하기</span>';
-        if (s.id <= 2 && open && !(r && r.cleared)) inner += `<span class="tut">${s.id === 1 ? '규칙 배우기' : '아이템 배우기'}</span>`;
-        html += `<button type="button" class="${cls}" data-idx="${i}" aria-label="스테이지 ${s.id} ${DIFFS[s.diff]} ${s.n}칸${s.boss ? ' 보스' : ''}${open ? '' : ' 잠김'}">${inner}</button>`;
+        if (curId === s.id && open) inner += `<span class="resume">${T('이어하기')}</span>`;
+        if (s.id <= 2 && open && !(r && r.cleared)) inner += `<span class="tut">${s.id === 1 ? T('규칙 배우기') : T('아이템 배우기')}</span>`;
+        html += `<button type="button" class="${cls}" data-idx="${i}" aria-label="${T`스테이지 ${s.id}`} ${DIFFS[s.diff]} ${s.n}×${s.n}${s.boss ? ' ' + T('보스') : ''}${open ? '' : ' ' + T('잠김')}">${inner}</button>`;
       });
       html += '</div></div>';
     });
@@ -452,7 +452,7 @@
       return;
     }
     if (!isUnlocked(idx)) {
-      toast('앞 스테이지를 먼저 깨 주세요');
+      toast(T('앞 스테이지를 먼저 깨 주세요'));
       return;
     }
     startStage(idx, !!(save.current && save.current.id === STAGES[idx].id));
@@ -460,7 +460,7 @@
 
   function openBook(freshIds) {
     const t = totals();
-    $('book-desc').textContent = `10판을 깰 때마다 새 버섯 카드가 모여요 · 지금 ${t.cleared}판 · ${save.cards.length} / ${CARDS.length}장`;
+    $('book-desc').textContent = T`10판을 깰 때마다 새 버섯 카드가 모여요 · 지금 ${t.cleared}판 · ${save.cards.length} / ${CARDS.length}장`;
     $('book-grid').innerHTML = CARDS.map(c => cardHtml(c, save.cards.includes(c.id), freshIds && freshIds.includes(c.id))).join('');
     $('modal-book').classList.add('open');
   }
@@ -499,14 +499,14 @@
   }
 
   const RULES = {
-    region: ['색 구역마다 버섯 1개', '같은 색으로 묶인 구역에는 버섯이 꼭 하나 있어요.'],
-    line: ['가로·세로 줄마다 1개', '가로줄 하나, 세로줄 하나에도 버섯이 딱 하나씩 있어요.'],
-    touch: ['버섯끼리는 안 붙어요', '버섯 주변 8칸(대각선 포함)에는 다른 버섯이 없어요.'],
-    rock: ['바위 숫자 = 주변 버섯 수', '바위 칸에는 버섯이 없어요. 바위에 적힌 숫자는 바위를 둘러싼 8칸(대각선 포함)에 있는 버섯 수예요.']
+    region: [T('색 구역마다 버섯 1개'), T('같은 색으로 묶인 구역에는 버섯이 꼭 하나 있어요.')],
+    line: [T('가로·세로 줄마다 1개'), T('가로줄 하나, 세로줄 하나에도 버섯이 딱 하나씩 있어요.')],
+    touch: [T('버섯끼리는 안 붙어요'), T('버섯 주변 8칸(대각선 포함)에는 다른 버섯이 없어요.')],
+    rock: [T('바위 숫자 = 주변 버섯 수'), T('바위 칸에는 버섯이 없어요. 바위에 적힌 숫자는 바위를 둘러싼 8칸(대각선 포함)에 있는 버섯 수예요.')]
   };
 
   // 게임 화면 옆(아래) 작은 규칙 카드용 짧은 문구
-  const SHORT_RULES = { region: '구역마다 1개', line: '가로·세로 줄마다 1개', touch: '서로 안 붙어요', rock: '바위 숫자 = 주변 버섯' };
+  const SHORT_RULES = { region: T('구역마다 1개'), line: T('가로·세로 줄마다 1개'), touch: T('서로 안 붙어요'), rock: T('바위 숫자 = 주변 버섯') };
 
   function renderRulesPanel() {
     const keys = ['region', 'line', 'touch'].concat(stage && stage.rocks.length ? ['rock'] : []);
@@ -521,22 +521,22 @@
     opts = opts || {};
     const keys = ['region', 'line', 'touch'].concat(opts.rock || (stage && stage.rocks.length) ? ['rock'] : []);
     $('rules-pill').textContent = opts.rockIntro ? 'NEW RULE' : 'HOW TO PLAY';
-    $('rules-title').textContent = opts.rockIntro ? '새 규칙: 바위' : opts.tutorial ? '버섯 숲에 오신 걸 환영해요!' : '버섯 숲 규칙';
+    $('rules-title').textContent = opts.rockIntro ? T('새 규칙: 바위') : opts.tutorial ? T('버섯 숲에 오신 걸 환영해요!') : T('버섯 숲 규칙');
     let html = keys
       .filter(k => !opts.rockIntro || k === 'rock')
       .map(k => `<div class="mf-rule-row${opts.rockIntro && k === 'rock' ? ' hl' : ''}">${miniRule(k)}<div><b>${RULES[k][0]}</b><span>${RULES[k][1]}</span></div></div>`)
       .join('');
     if (opts.rockIntro) {
       html +=
-        '<p class="mf-rule-foot">이제부터 판에 숫자가 적힌 바위가 나와요. 지뢰찾기처럼 바위 주변 8칸에 버섯이 몇 개 있는지 알려 주는 단서예요.<br />' +
-        '<b>0</b>이면 주변 8칸이 모두 ✕, 숫자만큼 버섯을 찾았다면 나머지 주변 칸도 ✕예요. 숫자를 다 채우고 주변 칸 표시까지 끝낸 바위는 흐려져요.</p>';
+        '<p class="mf-rule-foot">' + T('이제부터 판에 숫자가 적힌 바위가 나와요. 지뢰찾기처럼 바위 주변 8칸에 버섯이 몇 개 있는지 알려 주는 단서예요.') + '<br />' +
+        T('<b>0</b>이면 주변 8칸이 모두 ✕, 숫자만큼 버섯을 찾았다면 나머지 주변 칸도 ✕예요. 숫자를 다 채우고 주변 칸 표시까지 끝낸 바위는 흐려져요.') + '</p>';
     } else {
       html +=
-        '<p class="mf-rule-foot">칸을 <b>한 번</b> 누르면 ✕(여기엔 없음 메모), <b>한 번 더</b> 누르면 버섯을 심어요. 끌면 ✕를 여러 칸에 한꺼번에 표시해요.<br />' +
-        `버섯이 없는 칸에 심으면 기회가 하나 줄어요 (${MAX_MISTAKES}번).</p>`;
+        '<p class="mf-rule-foot">' + T('칸을 <b>한 번</b> 누르면 ✕(여기엔 없음 메모), <b>한 번 더</b> 누르면 버섯을 심어요. 끌면 ✕를 여러 칸에 한꺼번에 표시해요.') + '<br />' +
+        T`버섯이 없는 칸에 심으면 기회가 하나 줄어요 (${MAX_MISTAKES}번).` + '</p>';
     }
     $('rules-list').innerHTML = html;
-    $('btn-rules-ok').textContent = opts.tutorial ? '튜토리얼 시작' : '알겠어요';
+    $('btn-rules-ok').textContent = opts.tutorial ? T('튜토리얼 시작') : T('알겠어요');
     rulesAfter = opts.after || null;
     $('modal-rules').classList.add('open');
   }
@@ -707,8 +707,8 @@
     for (let i = 0; i < N * N; i++) {
       const col = REGION_COLORS[reg[i] % REGION_COLORS.length].bg;
       const [r, c] = rc(i);
-      const rockLabel = rockSet.has(i) ? ` 바위 ${rockNum.get(i)}` : '';
-      html += `<div class="mf-cell${rockSet.has(i) ? ' rock' : ''}" role="gridcell" data-i="${i}" style="--rg:${col}" aria-label="${r + 1}줄 ${c + 1}칸${rockLabel}"></div>`;
+      const rockLabel = rockSet.has(i) ? ' ' + T`바위 ${rockNum.get(i)}` : '';
+      html += `<div class="mf-cell${rockSet.has(i) ? ' rock' : ''}" role="gridcell" data-i="${i}" style="--rg:${col}" aria-label="${T`${r + 1}줄 ${c + 1}칸`}${rockLabel}"></div>`;
     }
     boardEl.innerHTML = html;
     boardEl.classList.remove('grown');
@@ -758,7 +758,7 @@
     renderHighlights();
   }
 
-  const DEFAULT_SUB = '한 번 누르면 ✕, 두 번 누르면 버섯';
+  const DEFAULT_SUB = T('한 번 누르면 ✕, 두 번 누르면 버섯');
   function renderHud() {
     if (!stage) return;
     $('hud-found').textContent = found();
@@ -769,13 +769,13 @@
     ITEM_KEYS.forEach(k => {
       const btn = $(`btn-item-${k}`);
       const n = save.items[k] || 0;
-      btn.querySelector('.mf-count').textContent = free ? '무료' : n;
+      btn.querySelector('.mf-count').textContent = free ? T('무료') : n;
       btn.classList.toggle('empty', !free && n <= 0);
       if (btn.hasAttribute('aria-pressed')) btn.setAttribute('aria-pressed', String(mode === k));
     });
     let sub = DEFAULT_SUB;
-    if (mode === 'glass') sub = '살펴볼 칸을 누르세요 (돋보기를 다시 누르면 취소)';
-    else if (mode === 'firefly') sub = '밝힐 가로줄의 칸을 누르세요 (버섯을 찾은 줄이면 세로줄)';
+    if (mode === 'glass') sub = T('살펴볼 칸을 누르세요 (돋보기를 다시 누르면 취소)');
+    else if (mode === 'firefly') sub = T('밝힐 가로줄의 칸을 누르세요 (버섯을 찾은 줄이면 세로줄)');
     const subEl = $('game-sub');
     if (subEl.textContent !== sub) subEl.textContent = sub;
     const note = $('item-note');
@@ -783,10 +783,10 @@
     note.classList.toggle('warn', lost > 0);
     note.textContent =
       free
-        ? '튜토리얼에서는 아이템이 줄지 않아요'
+        ? T('튜토리얼에서는 아이템이 줄지 않아요')
         : lost > 0
-        ? `실수 ${mistakes} · 아이템 ${used} · 최대 ★${lost >= 3 ? 1 : 2}`
-        : '아이템 없이, 실수 없이 깨면 별 3개';
+        ? T`실수 ${mistakes} · 아이템 ${used} · 최대 ★${lost >= 3 ? 1 : 2}`
+        : T('아이템 없이, 실수 없이 깨면 별 3개');
     boardEl.classList.toggle('mode-glass', mode === 'glass');
     boardEl.classList.toggle('mode-firefly', mode === 'firefly');
   }
@@ -823,7 +823,7 @@
       return;
     }
     if (rockSet.has(i)) {
-      toast('바위에는 버섯이 자라지 않아요');
+      toast(T('바위에는 버섯이 자라지 않아요'));
       return;
     }
     press = { start: i, startMark: marks[i], dragging: false, last: i, paint: null };
@@ -885,9 +885,9 @@
     // 끌지 않고 뗐으면: 빈칸 → ✕ (누를 때 이미), ✕ → 버섯 심기
     const i = p.start;
     if (p.startMark === 'x') tryMushroom(i);
-    else if (p.startMark === 'm') toast('찾은 버섯이에요');
-    else if (p.startMark === 's') toast('여기에는 버섯이 없어요');
-    else if (p.startMark === 'w') toast('버섯이 없는 칸이에요');
+    else if (p.startMark === 'm') toast(T('찾은 버섯이에요'));
+    else if (p.startMark === 's') toast(T('여기에는 버섯이 없어요'));
+    else if (p.startMark === 'w') toast(T('버섯이 없는 칸이에요'));
     afterEdit();
   }
   boardEl.addEventListener('pointerup', e => endPress(e, false));
@@ -929,12 +929,12 @@
     el.classList.add('shake');
     if (tut && tut.kind === 'rules') {
       setMark(i, '.');
-      toast('여기에는 버섯이 없어요. 반짝이는 칸을 찾아보세요');
+      toast(T('여기에는 버섯이 없어요. 반짝이는 칸을 찾아보세요'));
       return;
     }
     mistakes++;
     setMark(i, 'w');
-    toast(mistakes >= MAX_MISTAKES ? '기회를 모두 썼어요' : `버섯이 없는 칸이에요 · 남은 기회 ${MAX_MISTAKES - mistakes}`);
+    toast(mistakes >= MAX_MISTAKES ? T('기회를 모두 썼어요') : T`버섯이 없는 칸이에요 · 남은 기회 ${MAX_MISTAKES - mistakes}`);
     if (mistakes >= MAX_MISTAKES) fail();
   }
 
@@ -995,13 +995,13 @@
     if (busyOrDone()) return false;
     if (tut && tut.kind === 'items' && tut.phase !== 'done' && tut.phase !== 'free') {
       if (tut.phase !== key) {
-        toast(`먼저 반짝이는 ${ITEM_META[tut.phase].name}을 써 보세요`);
+        toast(T`먼저 반짝이는 ${ITEM_META[tut.phase].name}을 써 보세요`);
         return false;
       }
       return true;
     }
     if (!tutFreeItems() && (save.items[key] || 0) <= 0) {
-      toast(`${ITEM_META[key].name} 아이템이 없어요`);
+      toast(T`${ITEM_META[key].name} 아이템이 없어요`);
       return false;
     }
     return true;
@@ -1037,7 +1037,7 @@
     el.classList.add('dig');
     setTimeout(() => el.classList.remove('dig'), 700);
     plant(i);
-    toast('삽으로 버섯 하나를 캤어요!');
+    toast(T('삽으로 버섯 하나를 캤어요!'));
     advanceItemTut('shovel');
     afterEdit();
   });
@@ -1046,7 +1046,7 @@
     const key = mode;
     if (key === 'glass') {
       if (rockSet.has(i) || marks[i] === 'm' || marks[i] === 's' || marks[i] === 'w') {
-        toast('이미 알고 있는 칸이에요. 다른 칸을 골라 주세요');
+        toast(T('이미 알고 있는 칸이에요. 다른 칸을 골라 주세요'));
         return;
       }
       spendItem('glass');
@@ -1057,10 +1057,10 @@
       el.classList.add('lens');
       if (solSet.has(i)) {
         plant(i);
-        toast('돋보기: 여기에 버섯이 있어요!');
+        toast(T('돋보기: 여기에 버섯이 있어요!'));
       } else {
         setMark(i, 's');
-        toast('돋보기: 여기에는 버섯이 없어요');
+        toast(T('돋보기: 여기에는 버섯이 없어요'));
       }
       advanceItemTut('glass');
       afterEdit();
@@ -1071,15 +1071,15 @@
       let label = '';
       if (!rowDone) {
         for (let k = 0; k < N; k++) cells.push(idx(r, k));
-        label = `${r + 1}번째 가로줄`;
+        label = T`${r + 1}번째 가로줄`;
       } else {
         const solRow = stage.sol.indexOf(c);
         if (marks[idx(solRow, c)] === 'm') {
-          toast('이 칸의 가로줄과 세로줄은 이미 버섯을 찾았어요');
+          toast(T('이 칸의 가로줄과 세로줄은 이미 버섯을 찾았어요'));
           return;
         }
         for (let k = 0; k < N; k++) cells.push(idx(k, c));
-        label = `${c + 1}번째 세로줄`;
+        label = T`${c + 1}번째 세로줄`;
       }
       spendItem('firefly');
       mode = null;
@@ -1096,7 +1096,7 @@
           n++;
         }
       });
-      toast(`반딧불: ${label}의 빈 칸 ${n}개를 ✕로 밝혔어요`);
+      toast(T`반딧불: ${label}의 빈 칸 ${n}개를 ✕로 밝혔어요`);
       advanceItemTut('firefly');
       afterEdit();
     }
@@ -1166,9 +1166,9 @@
         const m = marks.indexOf('m');
         if (m >= 0) coachTarget = { cells: [], unit: [...killsOf(m)].filter(k => !rockSet.has(k) && marks[k] !== 'm') };
         setCoach(
-          '잘했어요! 🎉',
-          '버섯을 심으면 <b>같은 가로줄·세로줄·색 구역</b>과 <b>바로 옆 8칸</b>에는 버섯이 올 수 없어요. 밝게 빛나는 칸들을 직접 ✕로 표시해 보세요. 칸을 누른 채 <b>줄을 따라 끌면</b> ✕가 연달아 표시돼요.',
-          '다음'
+          T('잘했어요! 🎉'),
+          T('버섯을 심으면 <b>같은 가로줄·세로줄·색 구역</b>과 <b>바로 옆 8칸</b>에는 버섯이 올 수 없어요. 밝게 빛나는 칸들을 직접 ✕로 표시해 보세요. 칸을 누른 채 <b>줄을 따라 끌면</b> ✕가 연달아 표시돼요.'),
+          T('다음')
         );
         return;
       }
@@ -1180,17 +1180,17 @@
       coachTarget = { cells: [s.cell], unit: s.cells };
       const [r, c] = rc(s.cell);
       const col = REGION_COLORS[reg[s.cell] % REGION_COLORS.length].name;
-      const tap = marks[s.cell] === 'x' ? '반짝이는 칸을 <b>한 번 더</b> 눌러 버섯을 심어 보세요.' : '반짝이는 칸을 <b>두 번</b> 눌러 버섯을 심어 보세요. (한 번 = ✕, 두 번 = 버섯)';
+      const tap = marks[s.cell] === 'x' ? T('반짝이는 칸을 <b>한 번 더</b> 눌러 버섯을 심어 보세요.') : T('반짝이는 칸을 <b>두 번</b> 눌러 버섯을 심어 보세요. (한 번 = ✕, 두 번 = 버섯)');
       const left = N - found();
       let msg;
       if (s.type === 'region' && s.size === 1)
-        msg = `<b>${col} 구역</b>은 칸이 하나뿐이에요. 구역마다 버섯이 꼭 하나 있으니 여기에 버섯이 있어요. ${tap}`;
+        msg = T`<b>${col} 구역</b>은 칸이 하나뿐이에요. 구역마다 버섯이 꼭 하나 있으니 여기에 버섯이 있어요. ${tap}`;
       else if (s.type === 'region')
-        msg = `<b>${col} 구역</b>에서 버섯이 들어갈 수 있는 칸은 이제 여기 하나뿐이에요. 그러니 버섯은 여기에 있어요. ${tap}`;
-      else if (s.type === 'row') msg = `<b>${r + 1}번째 가로줄</b>에 버섯이 들어갈 수 있는 칸은 여기 하나뿐이에요. ${tap}`;
-      else if (s.type === 'col') msg = `<b>${c + 1}번째 세로줄</b>에 버섯이 들어갈 수 있는 칸은 여기 하나뿐이에요. ${tap}`;
-      else msg = `반짝이는 칸에 버섯이 있어요. ${tap}`;
-      setCoach(left === 1 ? '마지막 버섯!' : `튜토리얼 · 버섯 ${found()} / ${N}`, msg, '');
+        msg = T`<b>${col} 구역</b>에서 버섯이 들어갈 수 있는 칸은 이제 여기 하나뿐이에요. 그러니 버섯은 여기에 있어요. ${tap}`;
+      else if (s.type === 'row') msg = T`<b>${r + 1}번째 가로줄</b>에 버섯이 들어갈 수 있는 칸은 여기 하나뿐이에요. ${tap}`;
+      else if (s.type === 'col') msg = T`<b>${c + 1}번째 세로줄</b>에 버섯이 들어갈 수 있는 칸은 여기 하나뿐이에요. ${tap}`;
+      else msg = T`반짝이는 칸에 버섯이 있어요. ${tap}`;
+      setCoach(left === 1 ? T('마지막 버섯!') : T`튜토리얼 · 버섯 ${found()} / ${N}`, msg, '');
       return;
     }
     // 아이템 튜토리얼
@@ -1199,10 +1199,10 @@
       const c = [...solSet].find(i => marks[i] !== 'm');
       coachTarget = { cells: mode === 'glass' && c !== undefined ? [c] : [], item: 'glass' };
       setCoach(
-        '아이템 써 보기 1 / 3 · 돋보기',
+        T('아이템 써 보기 1 / 3 · 돋보기'),
         mode === 'glass'
-          ? '이제 반짝이는 칸을 눌러 보세요. 버섯이 있으면 바로 심어 주고, 없으면 확실한 ✕를 놓아 줘요.'
-          : '<b>돋보기</b>는 칸 하나에 버섯이 있는지 알려 줘요. 아래 돋보기 버튼을 눌러 보세요.',
+          ? T('이제 반짝이는 칸을 눌러 보세요. 버섯이 있으면 바로 심어 주고, 없으면 확실한 ✕를 놓아 줘요.')
+          : T('<b>돋보기</b>는 칸 하나에 버섯이 있는지 알려 줘요. 아래 돋보기 버튼을 눌러 보세요.'),
         ''
       );
     } else if (ph === 'firefly') {
@@ -1220,21 +1220,21 @@
       const row = best >= 0 ? Array.from({ length: N }, (_, c) => idx(best, c)) : [];
       coachTarget = { cells: mode === 'firefly' ? row : [], unit: row, item: 'firefly' };
       setCoach(
-        '아이템 써 보기 2 / 3 · 반딧불',
+        T('아이템 써 보기 2 / 3 · 반딧불'),
         mode === 'firefly'
-          ? '반짝이는 가로줄의 칸을 아무거나 눌러 보세요. 버섯이 없는 칸이 모두 ✕로 밝혀져요.'
-          : '<b>반딧불</b>은 줄 하나를 밝혀서 버섯이 없는 칸을 모두 ✕로 표시해 줘요. 반딧불 버튼을 눌러 보세요.',
+          ? T('반짝이는 가로줄의 칸을 아무거나 눌러 보세요. 버섯이 없는 칸이 모두 ✕로 밝혀져요.')
+          : T('<b>반딧불</b>은 줄 하나를 밝혀서 버섯이 없는 칸을 모두 ✕로 표시해 줘요. 반딧불 버튼을 눌러 보세요.'),
         ''
       );
     } else if (ph === 'shovel') {
       coachTarget = { cells: [], item: 'shovel' };
-      setCoach('아이템 써 보기 3 / 3 · 삽', '<b>삽</b>은 숨어 있는 버섯 하나를 바로 캐 줘요. 삽 버튼을 눌러 보세요.', '');
+      setCoach(T('아이템 써 보기 3 / 3 · 삽'), T('<b>삽</b>은 숨어 있는 버섯 하나를 바로 캐 줘요. 삽 버튼을 눌러 보세요.'), '');
     } else if (ph === 'free') {
       setCoach(
-        '아이템 사용 끝!',
-        '아이템은 아껴 써야 해요. 처음에는 <b>10판</b>을 깰 때마다 1개, <b>어려움</b>부터는 <b>한 번도 틀리지 않고</b> 깨면 1개, <b>매일 첫 방문</b>에 1개씩 받아요. ' +
-          '아이템을 쓰면 별이 줄어드니 꼭 필요할 때 쓰세요. 이제 남은 버섯을 직접 찾아 보세요!',
-        '알겠어요'
+        T('아이템 사용 끝!'),
+        T('아이템은 아껴 써야 해요. 처음에는 <b>10판</b>을 깰 때마다 1개, <b>어려움</b>부터는 <b>한 번도 틀리지 않고</b> 깨면 1개, <b>매일 첫 방문</b>에 1개씩 받아요. ') +
+          T('아이템을 쓰면 별이 줄어드니 꼭 필요할 때 쓰세요. 이제 남은 버섯을 직접 찾아 보세요!'),
+        T('알겠어요')
       );
     } else {
       $('coach').hidden = true;
@@ -1346,11 +1346,11 @@
       if (stage.diff < HARD_REWARD_DIFF) {
         if (stage.id % 10 === 0) {
           gained.push(...grantRandomItems(1));
-          reasons.push('10판 클리어 보상 +1');
+          reasons.push(T('10판 클리어 보상 +1'));
         }
       } else if (mistakes === 0) {
         gained.push(...grantRandomItems(1));
-        reasons.push('실수 없이 클리어 +1');
+        reasons.push(T('실수 없이 클리어 +1'));
       }
     }
     const fresh = syncCards();
@@ -1365,21 +1365,21 @@
         return `<svg width="${sz}" height="${sz}"${n === 2 ? ' class="mid"' : ''} fill="${n <= stars ? '#e6a82e' : '#d6c6a7'}"><use href="#ico-star" /></svg>`;
       })
       .join('');
-    $('clear-mistakes').textContent = `${mistakes}회`;
-    $('clear-items').textContent = `${used}회`;
+    $('clear-mistakes').textContent = T`${mistakes}회`;
+    $('clear-items').textContent = T`${used}회`;
     $('clear-time').textContent = fmtTime(elapsed);
     $('clear-desc').textContent =
       stage.id === 1 && tutorialRun
-        ? '규칙을 다 익혔어요! 다음 판에서는 아이템 쓰는 법을 알려 드릴게요'
+        ? T('규칙을 다 익혔어요! 다음 판에서는 아이템 쓰는 법을 알려 드릴게요')
         : stage.id === 2 && tutorialRun
-        ? '아이템 쓰는 법까지 익혔어요! 이제 혼자서 숲을 키워 보세요'
+        ? T('아이템 쓰는 법까지 익혔어요! 이제 혼자서 숲을 키워 보세요')
         : stars === 3
-        ? `버섯 ${N}개를 실수 없이, 아이템 없이 찾았어요`
-        : `버섯 ${N}개를 모두 찾았어요 · 실수와 아이템이 없으면 별 3개예요`;
+        ? T`버섯 ${N}개를 실수 없이, 아이템 없이 찾았어요`
+        : T`버섯 ${N}개를 모두 찾았어요 · 실수와 아이템이 없으면 별 3개예요`;
     const cardBox = $('clear-card');
     if (fresh.length) {
       cardBox.style.display = '';
-      cardBox.innerHTML = '<div class="reward-banner">버섯 도감 카드 획득!</div>' + fresh.map(c => cardHtml(c, true, true)).join('');
+      cardBox.innerHTML = `<div class="reward-banner">${T('버섯 도감 카드 획득!')}</div>` + fresh.map(c => cardHtml(c, true, true)).join('');
     } else {
       cardBox.style.display = 'none';
       cardBox.innerHTML = '';
@@ -1450,8 +1450,8 @@
     persist();
     renderHud();
     $('reward-pill').textContent = 'DAILY BONUS';
-    $('reward-title').textContent = '오늘 첫 방문 선물!';
-    $('reward-desc').textContent = '매일 처음 오면 아이템 1개를 드려요.';
+    $('reward-title').textContent = T('오늘 첫 방문 선물!');
+    $('reward-desc').textContent = T('매일 처음 오면 아이템 1개를 드려요.');
     $('reward-items').innerHTML = itemPillsHtml(gained);
     $('modal-reward').classList.add('open');
   }
@@ -1494,16 +1494,16 @@
     }
     accBtn.style.display = '';
     if (loggedIn() && st && st.user) {
-      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || T('플레이어');
       loginBtn.style.display = 'none';
       note.style.display = 'block';
-      note.textContent = `${name}님 · 진행 상황이 계정에 저장되고 있어요`;
+      note.textContent = T`${name}님 · 진행 상황이 계정에 저장되고 있어요`;
       accBtn.classList.add('signed-in');
       accBtn.textContent = name.slice(0, 1).toUpperCase();
     } else {
       loginBtn.style.display = 'inline-flex';
       note.style.display = 'block';
-      note.textContent = `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지를 체험할 수 있어요`;
+      note.textContent = T`로그인 없이 ${GUEST_STAGE_LIMIT}스테이지를 체험할 수 있어요`;
       accBtn.classList.remove('signed-in');
       accBtn.innerHTML = '<svg width="20" height="20"><use href="#ico-user" /></svg>';
     }
@@ -1512,11 +1512,11 @@
   function openAccountModal(reason) {
     const st = Auth ? Auth.getState() : null;
     if (loggedIn() && st && st.user) {
-      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || T('플레이어');
       const t = totals();
       $('account-pill').textContent = st.isAdmin ? 'ADMIN' : 'MY ACCOUNT';
-      $('account-title').textContent = '내 계정';
-      $('account-desc').textContent = `버섯 숲 완료 ${t.cleared} / ${t.total} · ★ ${t.stars} · 도감 ${save.cards.length}장`;
+      $('account-title').textContent = T('내 계정');
+      $('account-desc').textContent = T`버섯 숲 완료 ${t.cleared} / ${t.total} · ★ ${t.stars} · 도감 ${save.cards.length}장`;
       $('account-profile').style.display = 'flex';
       $('account-avatar').textContent = name.slice(0, 1).toUpperCase();
       $('account-name').textContent = name;
@@ -1525,10 +1525,10 @@
       $('btn-account-logout').style.display = 'inline-flex';
     } else {
       $('account-pill').textContent = 'LOGIN';
-      $('account-title').textContent = reason === 'locked' ? '로그인이 필요해요' : '로그인 / 회원가입';
+      $('account-title').textContent = reason === 'locked' ? T('로그인이 필요해요') : T('로그인 / 회원가입');
       $('account-desc').innerHTML =
-        (reason === 'locked' ? `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지까지 체험할 수 있어요.<br />` : '') +
-        '구글 계정으로 로그인하면 모든 스테이지가 열리고<br />깬 곳까지 저장돼서 다음에 이어서 할 수 있어요.';
+        (reason === 'locked' ? T`로그인 없이 ${GUEST_STAGE_LIMIT}스테이지까지 체험할 수 있어요.<br />` : '') +
+        T('구글 계정으로 로그인하면 모든 스테이지가 열리고<br />깬 곳까지 저장돼서 다음에 이어서 할 수 있어요.');
       $('account-profile').style.display = 'none';
       $('btn-account-google').style.display = 'inline-flex';
       $('btn-account-logout').style.display = 'none';
@@ -1538,7 +1538,7 @@
 
   async function startGoogleLogin() {
     if (!authActive()) {
-      toast('로그인 준비 중이에요');
+      toast(T('로그인 준비 중이에요'));
       return;
     }
     try {
@@ -1547,7 +1547,7 @@
     } catch (err) {
       const code = err && err.code;
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-      toast(code === 'auth/unauthorized-domain' ? '이 주소가 Firebase 승인 도메인에 없어요' : '로그인에 실패했어요. 잠시 후 다시 시도해 주세요');
+      toast(code === 'auth/unauthorized-domain' ? T('이 주소가 Firebase 승인 도메인에 없어요') : T('로그인에 실패했어요. 잠시 후 다시 시도해 주세요'));
       console.error('[login]', err);
     }
   }
@@ -1559,7 +1559,7 @@
   $('btn-account-logout').addEventListener('click', async () => {
     modalAccount.classList.remove('open');
     await Auth.signOut();
-    toast('로그아웃했어요');
+    toast(T('로그아웃했어요'));
   });
   $('signup-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1568,10 +1568,10 @@
     try {
       await Auth.completeSignup($('signup-nickname').value);
       modalSignup.classList.remove('open');
-      toast('가입 완료! 진행 상황이 계정에 저장돼요');
+      toast(T('가입 완료! 진행 상황이 계정에 저장돼요'));
     } catch (err) {
       console.error('[signup]', err);
-      toast('가입에 실패했어요. 다시 시도해 주세요');
+      toast(T('가입에 실패했어요. 다시 시도해 주세요'));
     } finally {
       btn.disabled = false;
     }

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<!-- tools/build_i18n.py 가 만든 파일입니다. 직접 고치지 마세요 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <!-- 휴대폰에서는 브라우저 기본 두 손가락 확대를 그대로 씁니다 (user-scalable=no 쓰지 않음) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/zh-cn/manifest.webmanifest" />
+  <meta name="theme-color" content="#14161f" />
+  <meta name="apple-mobile-web-app-title" content="Puzzlinn" />
+  <title>六角消除 — Puzzlinn</title>
+  <meta name="description" content="六角消除：把六角瓷砖堆放到蜂巢盘面上，聚集相同颜色，集满10片即可消除的颜色整理益智游戏。50关免费畅玩。" />
+  <link rel="canonical" href="https://www.puzzlinn.com/zh-cn/honeycomb.html" />
+  <!-- i18n -->
+  <link rel="alternate" hreflang="ko" href="https://www.puzzlinn.com/honeycomb.html" />
+  <link rel="alternate" hreflang="en" href="https://www.puzzlinn.com/en/honeycomb.html" />
+  <link rel="alternate" hreflang="ja" href="https://www.puzzlinn.com/ja/honeycomb.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://www.puzzlinn.com/zh-cn/honeycomb.html" />
+  <link rel="alternate" hreflang="zh-TW" href="https://www.puzzlinn.com/zh-tw/honeycomb.html" />
+  <link rel="alternate" hreflang="es" href="https://www.puzzlinn.com/es/honeycomb.html" />
+  <link rel="alternate" hreflang="x-default" href="https://www.puzzlinn.com/honeycomb.html" />
+  <link rel="stylesheet" href="/i18n.css" />
+  <script src="/i18n/zh-cn.js"></script>
+  <script src="/i18n.js"></script>
+  <!-- /i18n -->
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/honeycomb.css" />
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2199437791118691"
+       crossorigin="anonymous"></script>
+</head>
+<body class="honeycomb-page">
+  <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+    <defs>
+      <symbol id="ico-back" viewBox="0 0 24 24">
+        <path d="M15 5L8 12L15 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="ico-grid" viewBox="0 0 24 24">
+        <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.1" />
+        <path d="M9.2 3.5V20.5M14.8 3.5V20.5M3.5 9.2H20.5M3.5 14.8H20.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+      </symbol>
+      <symbol id="ico-restart" viewBox="0 0 24 24">
+        <path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" />
+        <path d="M19 4.5v3.8h-3.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="ico-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="2.1" />
+        <path d="M4.5 20c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+      </symbol>
+      <symbol id="ico-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2" />
+        <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+      </symbol>
+      <symbol id="ico-star" viewBox="0 0 24 24">
+        <path d="M12 2.2l2.9 6.1 6.7.8-4.9 4.6 1.3 6.6L12 17.1 6 20.3l1.3-6.6L2.4 9.1l6.7-.8z" />
+      </symbol>
+      <symbol id="ico-google" viewBox="0 0 24 24">
+        <path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4" />
+        <path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853" />
+        <path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z" fill="#FBBC05" />
+        <path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z" fill="#EA4335" />
+      </symbol>
+      <!-- 아이템 아이콘 -->
+      <symbol id="item-hammer" viewBox="0 0 24 24">
+        <path d="M5 9.5L10.5 4l4 4-5.5 5.5z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
+        <path d="M12.5 11l7 7a1.6 1.6 0 0 1-2.3 2.3l-7-7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="item-shuffle" viewBox="0 0 24 24">
+        <path d="M4 7h3.5c4.5 0 5 10 9.5 10H20M4 17h3.5c1.6 0 2.6-1.3 3.4-3M13.2 10c.8-1.7 1.8-3 3.8-3H20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+        <path d="M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="item-move" viewBox="0 0 24 24">
+        <path d="M7.5 4.5l3 1.7v3.5l-3 1.7-3-1.7V6.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+        <path d="M16.5 12.6l3 1.7v3.5l-3 1.7-3-1.7v-3.5z" fill="currentColor" opacity=".9" />
+        <path d="M10.5 11.5c2 0 3.5 1 4.2 2.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="2 2.4" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="app-shell">
+    <!-- ==================== ① 시작 화면 ==================== -->
+    <section id="hc-start" class="screen active" aria-label="六角消除开始画面">
+      <div class="start-top">
+        <div class="top-left-group">
+          <a href="/zh-cn/" class="icon-btn" aria-label="返回 Puzzlinn 首页" title="Puzzlinn 首页">
+            <svg width="20" height="20"><use href="#ico-back" /></svg>
+          </a>
+          <span class="tag-chip">50个颜色收集谜题</span>
+        </div>
+        <div class="top-right-group">
+          <button id="btn-account" class="icon-btn account-btn" aria-label="我的账号 / 登录" title="我的账号 / 登录">
+            <svg width="20" height="20"><use href="#ico-user" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hc-start-center">
+        <div class="hc-emblem" aria-hidden="true">
+          <canvas id="emblem-canvas"></canvas>
+        </div>
+        <div>
+          <h1 class="title-text">六角<span>消除</span></h1>
+          <p class="title-sub">把六角瓷砖堆放到空格里<br />让相同颜色相邻聚集，集满10片就消除</p>
+        </div>
+        <div class="summary-pill">
+          <span>完成 <strong id="start-cleared">0 / 50</strong></span>
+          <span class="pill-sep"></span>
+          <span>星星总数 <strong id="start-stars">★ 0 / 150</strong></span>
+        </div>
+      </div>
+
+      <div class="start-actions">
+        <button id="btn-start-play" class="btn btn-ink">开始游戏</button>
+        <button id="btn-start-levels" class="btn btn-paper">选择关卡</button>
+        <button id="btn-start-login" class="btn btn-google" style="display:none;">
+          <svg width="18" height="18"><use href="#ico-google" /></svg>
+          使用 Google 登录，解锁所有关卡
+        </button>
+        <p id="start-note" class="account-note" style="display:none;"></p>
+      </div>
+    </section>
+
+    <!-- ==================== ② 스테이지 고르기 ==================== -->
+    <section id="hc-levels" class="screen" aria-label="选择关卡">
+      <div class="top-bar">
+        <button id="btn-levels-back" class="icon-btn" aria-label="返回开始画面">
+          <svg width="20" height="20"><use href="#ico-back" /></svg>
+        </button>
+        <div class="top-center">
+          <h2 class="top-title">关卡</h2>
+        </div>
+        <div class="star-pill">
+          <svg width="14" height="14" fill="#f4c430"><use href="#ico-star" /></svg>
+          <span id="levels-stars">0 / 150</span>
+        </div>
+      </div>
+      <div class="gallery-note">
+        <span>前期每10关得道具，从困难起零失误通关得道具</span>
+        <span id="levels-progress">0 / 50</span>
+      </div>
+      <div id="levels-tabs" class="gallery-tabs"></div>
+      <div id="levels-scroll" class="hc-levels-scroll"></div>
+    </section>
+
+    <!-- ==================== ③ 게임 화면 ==================== -->
+    <section id="hc-game" class="screen" aria-label="六角消除游戏画面">
+      <div class="top-bar game-top-bar">
+        <button id="btn-game-levels" class="icon-btn" aria-label="返回关卡列表" title="关卡列表">
+          <svg width="19" height="19"><use href="#ico-grid" /></svg>
+        </button>
+        <div class="top-center">
+          <div class="game-title-row">
+            <h2 id="game-title" class="top-title">01</h2>
+            <span id="game-diff" class="diff-badge diff-0">简单</span>
+            <span id="game-boss" class="boss-badge" style="display:none;">BOSS</span>
+          </div>
+          <div id="game-sub" class="top-sub">把下方的瓷砖堆拖到空格里</div>
+        </div>
+        <div class="top-right-group">
+          <button id="btn-restart" class="icon-btn" aria-label="从头开始" title="从头开始">
+            <svg width="18" height="18"><use href="#ico-restart" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hc-play">
+        <div id="board-wrap" class="hc-board-wrap">
+          <canvas id="board" class="hc-canvas" aria-label="六角盘面和下方3个瓷砖堆"></canvas>
+        </div>
+
+        <div class="hc-side">
+          <div class="hc-goal">
+            <div class="hc-goal-top">
+              <span class="hud-k">已消除瓷砖</span>
+              <span class="hc-goal-num"><b id="hud-cleared">0</b> / <span id="hud-target">0</span></span>
+            </div>
+            <div class="hc-bar"><i id="hud-bar"></i></div>
+          </div>
+          <div class="hud-strip">
+            <div class="hud-box">
+              <span class="hud-k">空格</span>
+              <span id="hud-empty" class="hud-v">0</span>
+            </div>
+            <div class="hud-box">
+              <span class="hud-k">时间</span>
+              <span id="hud-time" class="hud-v">0:00</span>
+            </div>
+          </div>
+
+          <div class="hc-items">
+            <button id="btn-item-hammer" type="button" class="hc-item" aria-pressed="false">
+              <svg width="22" height="22"><use href="#item-hammer" /></svg><span>锤子</span>
+              <i class="hc-count" data-count="hammer">0</i>
+            </button>
+            <button id="btn-item-shuffle" type="button" class="hc-item">
+              <svg width="22" height="22"><use href="#item-shuffle" /></svg><span>重新抽取</span>
+              <i class="hc-count" data-count="shuffle">0</i>
+            </button>
+            <button id="btn-item-move" type="button" class="hc-item" aria-pressed="false">
+              <svg width="22" height="22"><use href="#item-move" /></svg><span>移动</span>
+              <i class="hc-count" data-count="move">0</i>
+            </button>
+          </div>
+          <p id="item-note" class="hc-item-note">不用道具通关得三星 · 每通过10关得1个道具</p>
+          <p class="hc-keys-help">拖放，或先点瓷砖堆再点空格 · 键盘 1·2·3 选择堆 · Esc 取消</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 클리어 모달 ==================== -->
+    <div id="modal-clear" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="clear-title">
+      <div class="modal-card">
+        <span id="clear-pill" class="modal-pill clear">STAGE CLEAR!</span>
+        <h3 id="clear-title" class="modal-title">六角消除通关！</h3>
+        <p id="clear-desc" class="modal-desc">已消除目标数量的瓷砖</p>
+        <div id="clear-stars" class="stars-row"></div>
+        <div class="stats-row">
+          <div class="stat-box"><div class="k">已放置的堆</div><div id="clear-placed" class="v">0</div></div>
+          <div class="stat-box"><div class="k">道具</div><div id="clear-items" class="v">0次</div></div>
+          <div class="stat-box"><div class="k">用时</div><div id="clear-time" class="v">0秒</div></div>
+        </div>
+        <div id="clear-reward" class="reward-showcase" style="display:none;"></div>
+        <div class="modal-btns">
+          <button id="btn-clear-next" class="btn btn-berry">下一关 →</button>
+          <div class="modal-btn-row">
+            <button id="btn-clear-retry" class="btn btn-paper">重新开始</button>
+            <button id="btn-clear-list" class="btn btn-paper">关卡列表</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 판이 꽉 찼을 때 ==================== -->
+    <div id="modal-full" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="full-title">
+      <div class="modal-card">
+        <span class="modal-pill fail">没有空格</span>
+        <h3 id="full-title" class="modal-title">盘面已满</h3>
+        <p id="full-desc" class="modal-desc"></p>
+        <div class="modal-btns">
+          <button id="btn-full-hammer" class="btn btn-berry">用锤子清出一格</button>
+          <button id="btn-full-retry" class="btn btn-paper">从头开始</button>
+          <button id="btn-full-list" class="btn btn-paper">关卡列表</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 다시 시작 확인 ==================== -->
+    <div id="modal-restart" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="restart-title">
+      <div class="modal-card">
+        <span class="modal-pill reward">RESTART</span>
+        <h3 id="restart-title" class="modal-title">要从头再来吗？</h3>
+        <p class="modal-desc">已放置的堆和已消除的瓷砖都会重置<br />用掉的道具不会返还</p>
+        <div class="modal-btns">
+          <button id="btn-restart-ok" class="btn btn-ink">从头开始</button>
+          <button id="btn-restart-cancel" class="btn btn-paper">继续游戏</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 아이템 선물 ==================== -->
+    <div id="modal-reward" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reward-title">
+      <div class="modal-card reward-card">
+        <span id="reward-pill" class="modal-pill reward">DAILY BONUS</span>
+        <h3 id="reward-title" class="modal-title">送你道具！</h3>
+        <p id="reward-desc" class="modal-desc"></p>
+        <div id="reward-items" class="reward-showcase"></div>
+        <div class="modal-btns">
+          <button id="btn-reward-ok" class="btn btn-ink">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 로그인 / 내 계정 모달 ==================== -->
+    <div id="modal-account" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-title">
+      <div class="modal-card account-card">
+        <span id="account-pill" class="modal-pill reward">LOGIN</span>
+        <h3 id="account-title" class="modal-title">登录</h3>
+        <p id="account-desc" class="modal-desc"></p>
+        <div id="account-profile" class="account-profile" style="display:none;">
+          <div id="account-avatar" class="account-avatar"></div>
+          <div class="account-meta">
+            <strong id="account-name"></strong>
+            <span id="account-email"></span>
+          </div>
+        </div>
+        <div class="modal-btns">
+          <button id="btn-account-google" class="btn btn-google">
+            <svg width="18" height="18"><use href="#ico-google" /></svg>
+            使用 Google 账号继续
+          </button>
+          <button id="btn-account-logout" class="btn btn-paper" style="display:none;">退出登录</button>
+          <button id="btn-account-close" class="btn btn-paper">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 회원가입 (첫 로그인 시 닉네임) 모달 ==================== -->
+    <div id="modal-signup" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="signup-title">
+      <div class="modal-card account-card">
+        <span class="modal-pill clear">WELCOME</span>
+        <h3 id="signup-title" class="modal-title">注册</h3>
+        <p class="modal-desc">初次见面！请设置游戏中使用的昵称。<br />注册后，所有游戏的进度都会保存到你的账号。</p>
+        <form id="signup-form" class="signup-form">
+          <label for="signup-nickname" class="signup-label">昵称（最多12个字）</label>
+          <input id="signup-nickname" class="signup-input" type="text" maxlength="12" autocomplete="nickname" required />
+          <div class="modal-btns">
+            <button type="submit" id="btn-signup-submit" class="btn btn-ink">完成注册</button>
+            <button type="button" id="btn-signup-cancel" class="btn btn-paper">取消（退出登录）</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <footer class="ad-slot site-links">
+      <a href="/zh-cn/">Puzzlinn 首页</a>
+      <a href="/zh-cn/about.html">关于</a>
+      <a href="/zh-cn/privacy.html">隐私政策</a>
+      <a href="/zh-cn/terms.html">服务条款</a>
+    </footer>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="/firebase-config.js"></script>
+  <script src="/auth.js"></script>
+  <script src="/stats.js"></script>
+  <script src="/honeycomb-engine.js"></script>
+  <script src="/honeycomb-stages.js"></script>
+  <script src="/honeycomb.js"></script>
+</body>
+</html>

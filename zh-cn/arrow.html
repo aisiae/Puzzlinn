@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<!-- tools/build_i18n.py 가 만든 파일입니다. 직접 고치지 마세요 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/zh-cn/manifest.webmanifest" />
+  <meta name="theme-color" content="#14161f" />
+  <meta name="apple-mobile-web-app-title" content="Puzzlinn" />
+  <title>抽箭头 — Puzzlinn</title>
+  <meta name="description" content="抽箭头：箭头线条重叠组成图画，从没有被挡住的线开始一条条抽出的益智游戏。共50关，无需安装，浏览器免费畅玩。" />
+  <link rel="canonical" href="https://www.puzzlinn.com/zh-cn/arrow.html" />
+  <!-- i18n -->
+  <link rel="alternate" hreflang="ko" href="https://www.puzzlinn.com/arrow.html" />
+  <link rel="alternate" hreflang="en" href="https://www.puzzlinn.com/en/arrow.html" />
+  <link rel="alternate" hreflang="ja" href="https://www.puzzlinn.com/ja/arrow.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://www.puzzlinn.com/zh-cn/arrow.html" />
+  <link rel="alternate" hreflang="zh-TW" href="https://www.puzzlinn.com/zh-tw/arrow.html" />
+  <link rel="alternate" hreflang="es" href="https://www.puzzlinn.com/es/arrow.html" />
+  <link rel="alternate" hreflang="x-default" href="https://www.puzzlinn.com/arrow.html" />
+  <link rel="stylesheet" href="/i18n.css" />
+  <script src="/i18n/zh-cn.js"></script>
+  <script src="/i18n.js"></script>
+  <!-- /i18n -->
+  <link rel="stylesheet" href="/style.css" />
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2199437791118691"
+       crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- 공통 커스텀 SVG 아이콘 (외부 이미지 0개, 자체 디자인) -->
+  <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+    <defs>
+      <symbol id="icon-star" viewBox="0 0 24 24">
+        <path d="M12 2.2l2.9 6.1 6.7.8-4.9 4.6 1.3 6.6L12 17.1 6 20.3l1.3-6.6L2.4 9.1l6.7-.8z"
+              stroke="#0f1119" stroke-width="1.5" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="ico-back" viewBox="0 0 24 24">
+        <path d="M15 5L8 12L15 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="ico-gallery" viewBox="0 0 24 24">
+        <rect x="3.5" y="4" width="17" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.1" />
+        <path d="M6.5 16L10.5 11.5L13.8 14.8L16 12.5L17.8 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="9" cy="8.5" r="1.4" fill="currentColor" />
+      </symbol>
+      <symbol id="ico-sound" viewBox="0 0 24 24">
+        <path d="M5 9.5H9L14 5.5V18.5L9 14.5H5Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
+        <path d="M17.5 8.8C18.8 10 19.3 11.4 19.3 12C19.3 12.6 18.8 14 17.5 15.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+      </symbol>
+      <symbol id="ico-sound-off" viewBox="0 0 24 24">
+        <path d="M5 9.5H9L14 5.5V18.5L9 14.5H5Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" />
+        <path d="M16.5 9.5L21 14M21 9.5L16.5 14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+      </symbol>
+      <symbol id="ico-restart" viewBox="0 0 24 24">
+        <path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" />
+        <path d="M19 4.5v3.8h-3.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="ico-lock" viewBox="0 0 24 24">
+        <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2" />
+        <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+      </symbol>
+      <symbol id="ico-gift" viewBox="0 0 24 24">
+        <rect x="3.5" y="9" width="17" height="11.5" rx="2" fill="none" stroke="currentColor" stroke-width="2.1" />
+        <path d="M2.5 9H21.5M12 9V20.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+        <path d="M12 9C12 6 8.5 4.2 7.2 5.8C6 7.3 8.2 9 12 9ZM12 9C12 6 15.5 4.2 16.8 5.8C18 7.3 15.8 9 12 9Z"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="ico-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="2.1" />
+        <path d="M4.5 20c.8-3.8 3.9-6 7.5-6s6.7 2.2 7.5 6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+      </symbol>
+      <symbol id="ico-google" viewBox="0 0 24 24">
+        <path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4" />
+        <path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853" />
+        <path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z" fill="#FBBC05" />
+        <path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z" fill="#EA4335" />
+      </symbol>
+      <symbol id="ico-crown" viewBox="0 0 24 24">
+        <path d="M3.5 17.5L5 7.5L9.5 11.5L12 5.5L14.5 11.5L19 7.5L20.5 17.5Z"
+              fill="#f4c430" stroke="#242329" stroke-width="1.8" stroke-linejoin="round" />
+      </symbol>
+
+      <!-- 4가지 아이템 독창적 SVG 아이콘 (다크 테마 고대비) -->
+      <!-- 1. 돋보기: 반짝이는 렌즈 + 손잡이 -->
+      <symbol id="item-magnifier" viewBox="0 0 28 28">
+        <circle cx="12" cy="12" r="7.2" fill="#3a331d" stroke="#ffd86b" stroke-width="2.2" />
+        <path d="M9.5 10.2C10.3 9 11.8 8.4 13.2 8.7" fill="none" stroke="#fff3c4" stroke-width="2" stroke-linecap="round" />
+        <path d="M17.4 17.4L23.5 23.5" stroke="#f6c453" stroke-width="3.2" stroke-linecap="round" />
+        <path d="M17.4 17.4L23.5 23.5" stroke="#ffe599" stroke-width="1.3" stroke-linecap="round" />
+      </symbol>
+      <!-- 2. 가위: 양날 가위 -->
+      <symbol id="item-scissors" viewBox="0 0 28 28">
+        <circle cx="7.8" cy="8.8" r="3.4" fill="#3b1f27" stroke="#ff7a88" stroke-width="2.1" />
+        <circle cx="7.8" cy="19.2" r="3.4" fill="#3b1f27" stroke="#ff7a88" stroke-width="2.1" />
+        <path d="M10.7 10.8L22.8 18.6M10.7 17.2L22.8 9.4" stroke="#e8e9f5" stroke-width="2.3" stroke-linecap="round" />
+        <circle cx="15.2" cy="14" r="1.5" fill="#ff5b6c" />
+      </symbol>
+      <!-- 3. 되감기: 둥근 역회전 화살표 -->
+      <symbol id="item-rewind" viewBox="0 0 28 28">
+        <path d="M7.5 11.5A7.6 7.6 0 1 1 8.4 19.6" fill="none" stroke="#7fe39f" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M7.2 6.2V12.2H13.2" fill="none" stroke="#3be072" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <!-- 4. 투시경: 안경/스캔 빔 렌즈 -->
+      <symbol id="item-xray" viewBox="0 0 28 28">
+        <path d="M3 14C6 8.6 10 6.5 14 6.5C18 6.5 22 8.6 25 14C22 19.4 18 21.5 14 21.5C10 21.5 6 19.4 3 14Z"
+              fill="#1b2d4a" stroke="#7cc2ff" stroke-width="2.1" stroke-linejoin="round" />
+        <circle cx="14" cy="14" r="4.2" fill="#4da6ff" stroke="#d8eeff" stroke-width="1.6" />
+        <circle cx="15.4" cy="12.6" r="1.3" fill="#fff" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="app-shell">
+    <!-- ==================== ① 시작 화면 ==================== -->
+    <section id="screen-start" class="screen active" aria-label="开始画面">
+      <div class="start-top">
+        <div class="top-left-group">
+          <a href="/zh-cn/" class="icon-btn" aria-label="返回 Puzzlinn 首页" title="Puzzlinn 首页">
+            <svg width="20" height="20"><use href="#ico-back" /></svg>
+          </a>
+          <span id="start-stage-badge" class="tag-chip">50幅图画谜题</span>
+        </div>
+        <div class="top-right-group">
+          <button id="btn-start-ad-reward" class="chip-btn" title="看广告领道具">
+            <svg width="15" height="15"><use href="#ico-gift" /></svg>
+            免费道具
+          </button>
+          <button class="icon-btn js-sound-btn" aria-label="开关声音">
+            <svg width="20" height="20"><use href="#ico-sound" /></svg>
+          </button>
+          <button id="btn-account" class="icon-btn account-btn" aria-label="我的账号 / 登录" title="我的账号 / 登录">
+            <svg width="20" height="20"><use href="#ico-user" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="start-center">
+        <div class="hero-emblem" aria-hidden="true">
+          <svg viewBox="0 0 160 160" width="164" height="164">
+            <g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M80 18 V32 Q80 36 84 36 H94" stroke="#3be072" />
+              <path d="M66 36 H48 Q44 36 44 40" stroke="#68ef87" />
+              <path d="M114 36 H104 Q100 36 100 42 V48" stroke="#68ef87" />
+              <path d="M68 46 H80 V54" stroke="#3be072" />
+              <path d="M44 62 V74" stroke="#ffc2cf" />
+              <path d="M56 54 H42 Q38 54 38 58 V76" stroke="#ff6b7b" />
+              <path d="M54 64 H70 Q74 64 74 68 V84" stroke="#ff4f60" />
+              <path d="M90 54 H116 Q120 54 120 58 V74" stroke="#ff4f60" />
+              <path d="M48 86 H62 Q66 86 66 90 V106" stroke="#ff4f60" />
+              <path d="M110 86 V96 Q110 100 106 100 H92" stroke="#e83548" />
+              <path d="M60 116 H74 Q78 116 78 120 V132" stroke="#e83548" />
+              <path d="M96 112 H88 V124" stroke="#e83548" />
+              <path d="M62 72 V80" stroke="#ffd84d" />
+              <path d="M92 70 V78" stroke="#ffd84d" />
+              <path d="M78 96 V104" stroke="#ffd84d" />
+              <path d="M100 68 H138" stroke="#ff4f60" stroke-width="2.8" />
+            </g>
+            <polygon points="99,36 92,32.8 93.6,36 92,39.2" fill="#3be072" />
+            <polygon points="44,45 40.8,38 44,39.6 47.2,38" fill="#68ef87" />
+            <polygon points="100,53 96.8,46 100,47.6 103.2,46" fill="#68ef87" />
+            <polygon points="80,59 76.8,52 80,53.6 83.2,52" fill="#3be072" />
+            <polygon points="44,79 40.8,72 44,73.6 47.2,72" fill="#ffc2cf" />
+            <polygon points="38,81 34.8,74 38,75.6 41.2,74" fill="#ff6b7b" />
+            <polygon points="74,89 70.8,82 74,83.6 77.2,82" fill="#ff4f60" />
+            <polygon points="120,79 116.8,72 120,73.6 123.2,72" fill="#ff4f60" />
+            <polygon points="66,111 62.8,104 66,105.6 69.2,104" fill="#ff4f60" />
+            <polygon points="87,100 94,96.8 92.4,100 94,103.2" fill="#e83548" />
+            <polygon points="78,137 74.8,130 78,131.6 81.2,130" fill="#e83548" />
+            <polygon points="88,129 84.8,122 88,123.6 91.2,122" fill="#e83548" />
+            <polygon points="62,84 59,78 62,79.4 65,78" fill="#ffd84d" />
+            <polygon points="92,82 89,76 92,77.4 95,76" fill="#ffd84d" />
+            <polygon points="78,108 75,102 78,103.4 81,102" fill="#ffd84d" />
+            <polygon points="145,68 136,63.5 138,68 136,72.5" fill="#ff4f60" />
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="title-text">抽<span>箭头</span></h1>
+          <p class="title-sub">把箭头线条组成的图画一幅幅解开<br />用彩色画框填满你的专属画廊</p>
+        </div>
+
+        <div class="summary-pill">
+          <span>完成 <strong id="start-cleared-count">0 / 50</strong></span>
+          <span class="pill-sep"></span>
+          <span>星星总数 <strong id="start-star-count">★ 0 / 150</strong></span>
+        </div>
+      </div>
+
+      <div class="start-actions">
+        <button id="btn-start-play" class="btn btn-ink">开始游戏</button>
+        <button id="btn-start-gallery" class="btn btn-paper">查看画廊</button>
+        <button id="btn-start-login" class="btn btn-google" style="display:none;">
+          <svg width="18" height="18"><use href="#ico-google" /></svg>
+          使用 Google 登录，解锁所有关卡
+        </button>
+        <p id="start-account-note" class="account-note" style="display:none;"></p>
+      </div>
+    </section>
+
+    <!-- ==================== ② 갤러리 (50스테이지 + 다음 주 10판 예고) ==================== -->
+    <section id="screen-gallery" class="screen" aria-label="画廊关卡选择">
+      <div class="top-bar">
+        <button id="btn-gallery-back" class="icon-btn" aria-label="返回开始画面">
+          <svg width="20" height="20"><use href="#ico-back" /></svg>
+        </button>
+        <div class="top-center">
+          <h2 class="top-title">画廊</h2>
+        </div>
+        <div class="star-pill">
+          <svg width="14" height="14"><use href="#icon-star" fill="#f4c430" /></svg>
+          <span id="gallery-stars">0 / 150</span>
+        </div>
+      </div>
+
+      <div class="gallery-note">
+        <span>完成的图画会装进画框，并解锁下一关</span>
+        <span id="gallery-progress">0 / 50</span>
+      </div>
+
+      <!-- 난이도 빠른 이동 탭 -->
+      <div id="gallery-tabs" class="gallery-tabs">
+        <button type="button" class="tab-chip active" data-filter="all">全部</button>
+        <button type="button" class="tab-chip" data-filter="0">中等</button>
+        <button type="button" class="tab-chip" data-filter="1">困难</button>
+        <button type="button" class="tab-chip" data-filter="2">非常困难</button>
+        <button type="button" class="tab-chip" data-filter="3">极限</button>
+      </div>
+
+      <div id="gallery-scroll" class="gallery-scroll"></div>
+    </section>
+
+    <!-- ==================== ③ 게임 화면 ==================== -->
+    <section id="screen-game" class="screen" aria-label="益智游戏画面">
+      <div class="top-bar game-top-bar">
+        <button id="btn-game-menu" class="icon-btn" aria-label="返回画廊">
+          <svg width="19" height="19"><use href="#ico-gallery" /></svg>
+        </button>
+        <div class="top-center">
+          <div class="game-title-row">
+            <h2 id="game-stage-title" class="top-title">01</h2>
+            <span id="game-diff-badge" class="diff-badge diff-0">中等</span>
+            <span id="game-boss-badge" class="boss-badge" style="display:none;">BOSS</span>
+          </div>
+          <div id="game-stage-sub" class="top-sub">点击没有被挡住的线，让它滑出去</div>
+        </div>
+        <div class="top-right-group">
+          <button id="btn-restart" class="icon-btn" aria-label="重新开始" title="重新开始">
+            <svg width="18" height="18"><use href="#ico-restart" /></svg>
+          </button>
+          <button class="icon-btn js-sound-btn" aria-label="开关声音">
+            <svg width="19" height="19"><use href="#ico-sound" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-strip">
+        <div class="hud-box">
+          <span class="hud-k">剩余线条</span>
+          <span id="hud-remaining" class="hud-v">0</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-k">失误</span>
+          <div class="mistake-wrap">
+            <div id="hud-pips" class="mistake-pips">
+              <span class="pip"></span>
+              <span class="pip"></span>
+              <span class="pip"></span>
+              <span class="pip"></span>
+              <span class="pip"></span>
+            </div>
+            <span id="hud-mistakes" class="hud-v hud-v-sm">0/5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 가위 모드 / 투시경 활성 안내 배너 -->
+      <div id="mode-banner" class="mode-banner" style="display:none;">
+        <span id="mode-banner-text">剪刀模式：请选择一条要剪的线</span>
+        <button id="btn-mode-cancel" type="button" class="mode-cancel-btn">取消</button>
+      </div>
+
+      <div class="board-stage">
+        <div id="board-canvas-wrap" class="board-canvas-wrap">
+          <div id="board-zoom-layer" class="board-zoom-layer">
+            <svg id="puzzle-svg" aria-label="箭头谜题盘面"></svg>
+          </div>
+          <div id="board-reveal" class="board-reveal-art"></div>
+
+          <!-- 빽빽한 고난도 판을 위한 확대/축소 버튼 -->
+          <div class="zoom-controls" aria-label="画面缩放">
+            <button id="btn-zoom-out" type="button" class="zoom-btn" aria-label="缩小">−</button>
+            <button id="btn-zoom-reset" type="button" class="zoom-btn zoom-label">1× </button>
+            <button id="btn-zoom-in" type="button" class="zoom-btn" aria-label="放大">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 아이템 4종 바 -->
+      <div class="item-bar-wrap">
+        <div class="item-bar-header">
+          <span id="item-usage-label" class="item-meta-text">已用道具 0 / 2（使用后最多★2）</span>
+          <button id="btn-game-ad-reward" type="button" class="ad-item-chip">
+            <svg width="13" height="13"><use href="#ico-gift" /></svg>
+            看广告 +1
+          </button>
+        </div>
+
+        <div class="item-grid">
+          <button id="btn-item-magnifier" type="button" class="item-btn" data-item="magnifier">
+            <span class="item-count" id="count-magnifier">0</span>
+            <svg width="26" height="26"><use href="#item-magnifier" /></svg>
+            <span class="item-name">放大镜</span>
+          </button>
+          <button id="btn-item-scissors" type="button" class="item-btn" data-item="scissors">
+            <span class="item-count" id="count-scissors">0</span>
+            <span class="item-lock-overlay" id="lock-scissors" style="display:none;">
+              <svg width="15" height="15"><use href="#ico-lock" /></svg>
+            </span>
+            <svg width="26" height="26"><use href="#item-scissors" /></svg>
+            <span class="item-name">剪刀</span>
+          </button>
+          <button id="btn-item-rewind" type="button" class="item-btn" data-item="rewind">
+            <span class="item-count" id="count-rewind">0</span>
+            <svg width="26" height="26"><use href="#item-rewind" /></svg>
+            <span class="item-name">倒带</span>
+          </button>
+          <button id="btn-item-xray" type="button" class="item-btn" data-item="xray">
+            <span class="item-count" id="count-xray">0</span>
+            <svg width="26" height="26"><use href="#item-xray" /></svg>
+            <span class="item-name">透视镜</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 클리어 모달 ==================== -->
+    <div id="modal-clear" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="clear-title">
+      <div class="modal-card">
+        <span id="clear-pill" class="modal-pill clear">STAGE CLEAR!</span>
+        <h3 id="clear-title" class="modal-title">图画完成！</h3>
+        <p id="clear-desc" class="modal-desc">画廊里挂上了彩色画框</p>
+
+        <div id="clear-art-box" class="clear-art-box"></div>
+        <div id="clear-stars" class="stars-row"></div>
+        <div id="clear-reward-box" class="reward-banner" style="display:none;"></div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="k">失误</div>
+            <div id="clear-mistakes" class="v">0次</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">用时</div>
+            <div id="clear-time" class="v">0秒</div>
+          </div>
+        </div>
+
+        <div class="modal-btns">
+          <button id="btn-clear-next" class="btn btn-berry">下一幅图画 →</button>
+          <div class="modal-btn-row">
+            <button id="btn-clear-retry" class="btn btn-paper">再次挑战</button>
+            <button id="btn-clear-list" class="btn btn-paper">画廊</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 실패 (다시 도전) 모달 ==================== -->
+    <div id="modal-fail" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fail-title">
+      <div class="modal-card">
+        <span id="fail-pill" class="modal-pill fail">失误5次</span>
+        <h3 id="fail-title" class="modal-title">要再挑战一次吗？</h3>
+        <p class="modal-desc">从前方没有阻挡的线开始慢慢抽出<br />每幅图画都能完成</p>
+
+        <div class="fail-icon-wrap" aria-hidden="true">
+          <svg width="64" height="64" viewBox="0 0 68 68">
+            <circle cx="34" cy="34" r="30" fill="#2c1922" stroke="#ff5e6c" stroke-width="2.2" />
+            <path d="M23 23L45 45M45 23L23 45" stroke="#ff6472" stroke-width="3.4" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <div class="modal-btns">
+          <button id="btn-fail-retry" class="btn btn-ink">再次挑战</button>
+          <button id="btn-fail-list" class="btn btn-paper">返回画廊</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 보상 / 광고 안내 모달 ==================== -->
+    <div id="modal-reward" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reward-title">
+      <div class="modal-card reward-card">
+        <span id="reward-pill" class="modal-pill reward">ITEM BONUS</span>
+        <h3 id="reward-title" class="modal-title">获得道具！</h3>
+        <p id="reward-desc" class="modal-desc"></p>
+        <div id="reward-items-showcase" class="reward-showcase"></div>
+        <div class="modal-btns">
+          <button id="btn-reward-ok" class="btn btn-ink">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 로그인 / 내 계정 모달 ==================== -->
+    <div id="modal-account" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="account-title">
+      <div class="modal-card account-card">
+        <span id="account-pill" class="modal-pill reward">LOGIN</span>
+        <h3 id="account-title" class="modal-title">登录</h3>
+        <p id="account-desc" class="modal-desc"></p>
+        <div id="account-profile" class="account-profile" style="display:none;">
+          <div id="account-avatar" class="account-avatar"></div>
+          <div class="account-meta">
+            <strong id="account-name"></strong>
+            <span id="account-email"></span>
+          </div>
+        </div>
+        <div class="modal-btns">
+          <button id="btn-account-google" class="btn btn-google">
+            <svg width="18" height="18"><use href="#ico-google" /></svg>
+            使用 Google 账号继续
+          </button>
+          <a id="btn-account-admin" class="btn btn-admin" href="/admin-stats.html" style="display:none;">管理员模式（访问统计）</a>
+          <button id="btn-account-logout" class="btn btn-paper" style="display:none;">退出登录</button>
+          <button id="btn-account-close" class="btn btn-paper">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 회원가입 (첫 로그인 시 닉네임) 모달 ==================== -->
+    <div id="modal-signup" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="signup-title">
+      <div class="modal-card account-card">
+        <span class="modal-pill clear">WELCOME</span>
+        <h3 id="signup-title" class="modal-title">注册</h3>
+        <p class="modal-desc">初次见面！请设置游戏中使用的昵称。<br />注册后，所有游戏的进度都会保存到你的账号。</p>
+        <form id="signup-form" class="signup-form">
+          <label for="signup-nickname" class="signup-label">昵称（最多12个字）</label>
+          <input id="signup-nickname" class="signup-input" type="text" maxlength="12" autocomplete="nickname" required />
+          <div class="modal-btns">
+            <button type="submit" id="btn-signup-submit" class="btn btn-ink">完成注册</button>
+            <button type="button" id="btn-signup-cancel" class="btn btn-paper">取消（退出登录）</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- 하단 광고 예약 자리 -->
+    <footer class="ad-slot site-links">
+      <a href="/zh-cn/">Puzzlinn 首页</a>
+      <a href="/zh-cn/about.html">关于</a>
+      <a href="/zh-cn/privacy.html">隐私政策</a>
+      <a href="/zh-cn/terms.html">服务条款</a>
+    </footer>
+  </main>
+
+  <!-- Firebase (구글 로그인 + 진행 저장) -->
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="/firebase-config.js"></script>
+  <script src="/auth.js"></script>
+  <script src="/stats.js"></script>
+  <script src="/stages.js"></script>
+  <script src="/game.js"></script>
+</body>
+</html>

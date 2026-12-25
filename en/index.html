@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- tools/build_i18n.py 가 만든 파일입니다. 직접 고치지 마세요 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/en/manifest.webmanifest" />
+  <meta name="theme-color" content="#14161f" />
+  <meta name="apple-mobile-web-app-title" content="Puzzlinn" />
+  <title>Puzzlinn — Free Online Puzzle Games</title>
+  <meta name="description" content="Puzzlinn is a puzzle game site with many kinds of puzzles in one place. Play stage 1 of every game without an account, and log in to save your progress." />
+  <link rel="canonical" href="https://www.puzzlinn.com/en/" />
+  <!-- i18n -->
+  <link rel="alternate" hreflang="ko" href="https://www.puzzlinn.com/" />
+  <link rel="alternate" hreflang="en" href="https://www.puzzlinn.com/en/" />
+  <link rel="alternate" hreflang="ja" href="https://www.puzzlinn.com/ja/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://www.puzzlinn.com/zh-cn/" />
+  <link rel="alternate" hreflang="zh-TW" href="https://www.puzzlinn.com/zh-tw/" />
+  <link rel="alternate" hreflang="es" href="https://www.puzzlinn.com/es/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.puzzlinn.com/" />
+  <link rel="stylesheet" href="/i18n.css" />
+  <script src="/i18n/en.js"></script>
+  <script src="/i18n.js"></script>
+  <!-- /i18n -->
+  <link rel="stylesheet" href="/hub.css" />
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2199437791118691"
+       crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="logo" href="/en/" aria-label="Puzzlinn home">Puzzlin<i>n</i></a>
+      <nav id="nav-cats" class="nav-cats" aria-label="Categories"></nav>
+      <div id="account" class="account"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="hero" class="intro" aria-label="About Puzzlinn"></section>
+
+    <section id="howto" class="sec howto" aria-labelledby="howto-title">
+      <h2 id="howto-title">How it works</h2>
+      <ol class="steps">
+        <li><b>Pick a game</b><span>Tap a puzzle you like in the list below. We keep adding more.</span></li>
+        <li><b>Stage 1 is free</b><span>Start right away without an account. Anyone can play the first stage of every game.</span></li>
+        <li><b>Log in with Google</b><span>Every stage unlocks, and the ones you clear are saved to your account.</span></li>
+        <li><b>Continue anytime</b><span>Next time you visit, jump back in from the home page.</span></li>
+      </ol>
+    </section>
+
+    <section id="recent-sec" class="sec" hidden>
+      <h2>Recently played</h2>
+      <div id="recent" class="recent"></div>
+    </section>
+
+    <section class="sec" id="games">
+      <div class="sec-head">
+        <h2>Games</h2>
+        <span id="game-count" class="muted"></span>
+      </div>
+      <div id="chips" class="chips" role="group" aria-label="Category filter"></div>
+      <div id="grid" class="grid"></div>
+      <p id="guest-note" class="guest-note" hidden></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span>© 2026 Puzzlinn</span>
+      <nav class="foot-links" aria-label="Site information">
+        <a href="/en/about.html">About Puzzlinn</a>
+        <a href="/en/about.html#contact">Contact</a>
+        <a href="/en/privacy.html"><b>Privacy Policy</b></a>
+        <a href="/en/terms.html">Terms of Service</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- 회원가입 (첫 로그인 시 닉네임) -->
+  <div id="modal-signup" class="modal" role="dialog" aria-modal="true" aria-labelledby="signup-title" hidden>
+    <form id="signup-form" class="modal-card">
+      <h3 id="signup-title">Sign up</h3>
+      <p class="muted">Nice to meet you! Choose a nickname to use in the games.<br />Once you sign up, your progress in every game is saved to your account.</p>
+      <label for="signup-nickname">Nickname (up to 12 characters)</label>
+      <input id="signup-nickname" type="text" maxlength="12" autocomplete="nickname" required />
+      <div class="modal-btns">
+        <button type="submit" class="btn btn-ink">Finish sign-up</button>
+        <button type="button" id="btn-signup-cancel" class="btn btn-ghost">Cancel (log out)</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Firebase (구글 로그인 + 진행 저장) -->
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="/firebase-config.js"></script>
+  <script src="/auth.js"></script>
+  <script src="/stats.js"></script>
+  <script src="/games.js"></script>
+  <script src="/hub.js"></script>
+</body>
+</html>

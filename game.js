@@ -25,10 +25,10 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const ITEM_META = {
-    magnifier: { id: 'magnifier', name: '돋보기', icon: '#item-magnifier' },
-    scissors: { id: 'scissors', name: '가위', icon: '#item-scissors' },
-    rewind: { id: 'rewind', name: '되감기', icon: '#item-rewind' },
-    xray: { id: 'xray', name: '투시경', icon: '#item-xray' }
+    magnifier: { id: 'magnifier', name: T('돋보기'), icon: '#item-magnifier' },
+    scissors: { id: 'scissors', name: T('가위'), icon: '#item-scissors' },
+    rewind: { id: 'rewind', name: T('되감기'), icon: '#item-rewind' },
+    xray: { id: 'xray', name: T('투시경'), icon: '#item-xray' }
   };
   const ITEM_KEYS = Object.keys(ITEM_META);
 
@@ -390,7 +390,7 @@
     hudPipsWrap.classList.toggle('many', MAX_MISTAKES > 6);
     hudPips = Array.from(hudPipsWrap.children);
     const failPill = document.getElementById('fail-pill');
-    if (failPill) failPill.textContent = `실수 ${MAX_MISTAKES}회`;
+    if (failPill) failPill.textContent = T`실수 ${MAX_MISTAKES}회`;
   }
   const gameTitleEl = document.getElementById('game-stage-title');
   const gameDiffBadge = document.getElementById('game-diff-badge');
@@ -456,25 +456,25 @@
 
   function renderStartScreen() {
     const t = getProgressTotals();
-    document.getElementById('start-stage-badge').textContent = `${t.totalStages}개의 그림 퍼즐`;
+    document.getElementById('start-stage-badge').textContent = T`${t.totalStages}개의 그림 퍼즐`;
     document.getElementById('start-cleared-count').textContent = `${t.clearedCount} / ${t.totalStages}`;
     document.getElementById('start-star-count').textContent = `★ ${t.totalStars} / ${t.maxStars}`;
 
     const playBtn = document.getElementById('btn-start-play');
     const nextIdx = getNextPlayableIndex();
     const nextSt = STAGES[nextIdx];
-    const label = st => `${String(st.id).padStart(2, '0')} ${st.name}`;
+    const label = st => `${String(st.id).padStart(2, '0')} ${T(st.name)}`;
     if (t.clearedCount === 0) {
       // 갤러리 순서(섞인 순서)의 첫 판 이름을 그대로 보여 줌
-      playBtn.textContent = `시작하기 · ${label(STAGES[0])}`;
+      playBtn.textContent = T`시작하기 · ${label(STAGES[0])}`;
     } else if (t.clearedCount < t.totalStages) {
       if (needsLoginFor(nextIdx)) {
-        playBtn.textContent = `로그인하고 이어서 하기 · ${label(nextSt)}`;
+        playBtn.textContent = T`로그인하고 이어서 하기 · ${label(nextSt)}`;
       } else {
-        playBtn.textContent = `이어서 하기 · ${label(nextSt)}`;
+        playBtn.textContent = T`이어서 하기 · ${label(nextSt)}`;
       }
     } else {
-      playBtn.textContent = `갤러리 열기 (${t.totalStages}판 모두 완성!)`;
+      playBtn.textContent = T`갤러리 열기 (${t.totalStages}판 모두 완성!)`;
     }
     renderAccountUi();
   }
@@ -500,14 +500,14 @@
     if (isLoggedIn() && st && st.user) {
       loginBtn.style.display = 'none';
       note.style.display = 'block';
-      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
-      note.textContent = `${name}님 · 진행 상황이 계정에 저장되고 있어요${st.isAdmin ? ' · 관리자' : ''}`;
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || T('플레이어');
+      note.textContent = T`${name}님 · 진행 상황이 계정에 저장되고 있어요${st.isAdmin ? T(' · 관리자') : ''}`;
       accBtn.classList.add('signed-in');
       accBtn.textContent = name.slice(0, 1).toUpperCase();
     } else {
       loginBtn.style.display = 'inline-flex';
       note.style.display = 'block';
-      note.textContent = `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지를 체험할 수 있어요`;
+      note.textContent = T`로그인 없이 ${GUEST_STAGE_LIMIT}스테이지를 체험할 수 있어요`;
       accBtn.classList.remove('signed-in');
       accBtn.innerHTML = '<svg width="20" height="20"><use href="#ico-user" /></svg>';
     }
@@ -524,11 +524,11 @@
     const adminBtn = document.getElementById('btn-account-admin');
 
     if (isLoggedIn() && st && st.user) {
-      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || T('플레이어');
       pill.textContent = st.isAdmin ? 'ADMIN' : 'MY ACCOUNT';
-      title.textContent = '내 계정';
+      title.textContent = T('내 계정');
       const t = getProgressTotals();
-      desc.textContent = `완성 ${t.clearedCount} / ${t.totalStages} · ★ ${t.totalStars} — 다음에 접속해도 이어서 할 수 있어요`;
+      desc.textContent = T`완성 ${t.clearedCount} / ${t.totalStages} · ★ ${t.totalStars} — 다음에 접속해도 이어서 할 수 있어요`;
       profileBox.style.display = 'flex';
       document.getElementById('account-avatar').textContent = name.slice(0, 1).toUpperCase();
       document.getElementById('account-name').textContent = name;
@@ -538,11 +538,11 @@
       adminBtn.style.display = st.isAdmin ? 'inline-flex' : 'none';
     } else {
       pill.textContent = 'LOGIN';
-      title.textContent = reason === 'locked' ? '로그인이 필요해요' : '로그인 / 회원가입';
+      title.textContent = reason === 'locked' ? T('로그인이 필요해요') : T('로그인 / 회원가입');
       desc.innerHTML =
         (reason === 'locked'
-          ? `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지까지 체험할 수 있어요.<br />`
-          : '') + '구글 계정으로 로그인하면 모든 스테이지가 열리고<br />깬 곳까지 저장돼서 다음에 이어서 할 수 있어요.<br />처음이라면 바로 회원가입으로 이어져요.';
+          ? T`로그인 없이 ${GUEST_STAGE_LIMIT}스테이지까지 체험할 수 있어요.<br />`
+          : '') + T('구글 계정으로 로그인하면 모든 스테이지가 열리고<br />깬 곳까지 저장돼서 다음에 이어서 할 수 있어요.<br />처음이라면 바로 회원가입으로 이어져요.');
       profileBox.style.display = 'none';
       googleBtn.style.display = 'inline-flex';
       logoutBtn.style.display = 'none';
@@ -553,7 +553,7 @@
 
   async function startGoogleLogin() {
     if (!authActive()) {
-      showToast('로그인 준비 중이에요 (Firebase 설정 필요)');
+      showToast(T('로그인 준비 중이에요 (Firebase 설정 필요)'));
       return;
     }
     try {
@@ -563,9 +563,9 @@
       const code = err && err.code;
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
       if (code === 'auth/unauthorized-domain') {
-        showToast('이 주소가 Firebase 승인 도메인에 없어요');
+        showToast(T('이 주소가 Firebase 승인 도메인에 없어요'));
       } else {
-        showToast('로그인에 실패했어요. 잠시 후 다시 시도해 주세요');
+        showToast(T('로그인에 실패했어요. 잠시 후 다시 시도해 주세요'));
       }
       console.error('[login]', err);
     }
@@ -629,7 +629,7 @@
 
     const numLabel = String(stage.id).padStart(2, '0');
     const bossClass = stage.boss ? ' boss-card' : '';
-    const shortDiff = stage.diff === 2 ? '매우어려움' : stage.difficultyLabel;
+    const shortDiff = stage.diff === 2 ? T('매우어려움') : T(stage.difficultyLabel);
     let topBadges = `<span class="mini-badge diff-${stage.diff}">${shortDiff}</span>`;
     if (stage.boss) topBadges = `<span class="mini-badge boss">BOSS</span>` + topBadges;
     if (stage.isNew) topBadges += `<span class="mini-badge new">NEW</span>`;
@@ -648,12 +648,12 @@
         <span class="stage-top-badges">${topBadges}</span>
         <div class="stage-thumb">
           ${stage.artSvg}
-          <span class="cleared-ribbon">✓ 클리어</span>
+          <span class="cleared-ribbon">✓ ${T('클리어')}</span>
         </div>
         <div class="stage-meta">
-          <span class="stage-label">${stage.name}</span>
+          <span class="stage-label">${T(stage.name)}</span>
           <div class="mini-stars">${starsHtml}</div>
-          <span class="replay-pill">다시 도전</span>
+          <span class="replay-pill">${T('다시 도전')}</span>
         </div>
       `;
       card.addEventListener('click', () => openStage(idx));
@@ -675,14 +675,14 @@
         <span class="stage-top-badges">${topBadges}</span>
         <div class="stage-thumb" style="color:#464c68;">${stage.silhouetteSvg}</div>
         <div class="stage-meta">
-          <span class="stage-label">${needsLoginFor(idx) ? '로그인' : '???'}</span>
+          <span class="stage-label">${needsLoginFor(idx) ? T('로그인') : '???'}</span>
         </div>
       `;
       card.addEventListener('click', () => {
         if (needsLoginFor(idx)) {
           openAccountModal('locked');
         } else {
-          showToast('이전 그림을 완성하면 열려요');
+          showToast(T('이전 그림을 완성하면 열려요'));
         }
       });
     }
@@ -711,9 +711,9 @@
           <div class="section-header">
             <span class="section-title">
               <span class="chapter-badge">CHAPTER ${Math.floor(start / CHAPTER_SIZE) + 1}</span>
-              <span>${firstId}~${lastId}판</span>
+              <span>${T`${firstId}~${lastId}판`}</span>
             </span>
-            <span class="section-sub">난이도 랜덤 · 순차 해금</span>
+            <span class="section-sub">${T('난이도 랜덤 · 순차 해금')}</span>
           </div>
         `;
         const grid = document.createElement('div');
@@ -732,10 +732,10 @@
         sec.innerHTML = `
           <div class="section-header">
             <span class="section-title">
-              <span class="diff-badge diff-${diffIdx}">${meta.label}</span>
-              <span>총 ${stagesInTier.length}판</span>
+              <span class="diff-badge diff-${diffIdx}">${T(meta.label)}</span>
+              <span>${T`총 ${stagesInTier.length}판`}</span>
             </span>
-            <span class="section-sub">줄 ${meta.minLines}~${meta.maxLines}개</span>
+            <span class="section-sub">${T`줄 ${meta.minLines}~${meta.maxLines}개`}</span>
           </div>
         `;
         const grid = document.createElement('div');
@@ -746,7 +746,7 @@
       }
     }
 
-    // 갤러리 맨 끝에 "다음 주 공개 예정" 잠금 카드 10장 표시
+    // 갤러리 맨 끝에 "${T('다음 주 공개 예정')}" 잠금 카드 10장 표시
     if (galleryFilter === 'all') {
       const upcomingSec = document.createElement('div');
       upcomingSec.className = 'gallery-section';
@@ -754,9 +754,9 @@
         <div class="section-header">
           <span class="section-title">
             <span class="diff-badge" style="background:#282c3f;color:#9aa1bd;">COMING SOON</span>
-            <span>다음 주 공개 예정</span>
+            <span>${T('다음 주 공개 예정')}</span>
           </span>
-          <span class="section-sub">+${UPCOMING_COUNT}판 추가 예정</span>
+          <span class="section-sub">${T`+${UPCOMING_COUNT}판 추가 예정`}</span>
         </div>
       `;
       const grid = document.createElement('div');
@@ -777,11 +777,11 @@
             </svg>
           </div>
           <div class="stage-meta">
-            <span class="stage-label">다음 주 공개</span>
+            <span class="stage-label">${T('다음 주 공개')}</span>
           </div>
         `;
         card.addEventListener('click', () => {
-          showToast('다음 주 업데이트로 새 그림 10판이 추가돼요!');
+          showToast(T('다음 주 업데이트로 새 그림 10판이 추가돼요!'));
         });
         grid.appendChild(card);
       }
@@ -1141,8 +1141,8 @@
 
     itemUsageLabel.textContent =
       itemsUsedThisStage > 0
-        ? `아이템 사용 ${itemsUsedThisStage} / ${MAX_ITEMS_PER_STAGE} (최대 ★2)`
-        : `아이템 사용 0 / ${MAX_ITEMS_PER_STAGE} (사용 시 최대 ★2)`;
+        ? T`아이템 사용 ${itemsUsedThisStage} / ${MAX_ITEMS_PER_STAGE} (최대 ★2)`
+        : T`아이템 사용 0 / ${MAX_ITEMS_PER_STAGE} (사용 시 최대 ★2)`;
 
     ITEM_KEYS.forEach(key => {
       const btn = document.getElementById(`btn-item-${key}`);
@@ -1168,7 +1168,7 @@
     if (active) {
       modeBanner.style.display = 'flex';
       modeBanner.className = 'mode-banner scissors-active';
-      modeBannerText.textContent = '가위 모드: 막혀 있어도 자를 줄을 하나 눌러 주세요';
+      modeBannerText.textContent = T('가위 모드: 막혀 있어도 자를 줄을 하나 눌러 주세요');
       btnModeCancel.style.display = 'inline-block';
     } else if (!xrayTimer) {
       modeBanner.style.display = 'none';
@@ -1223,16 +1223,16 @@
 
     const rec = getStageRecord(currentStage.id);
     const numLabel = String(currentStage.id).padStart(2, '0');
-    gameTitleEl.textContent = `${numLabel} · ${currentStage.name}`;
-    gameDiffBadge.textContent = currentStage.difficultyLabel;
+    gameTitleEl.textContent = `${numLabel} · ${T(currentStage.name)}`;
+    gameDiffBadge.textContent = T(currentStage.difficultyLabel);
     gameDiffBadge.className = `diff-badge diff-${currentStage.diff}`;
     gameBossBadge.style.display = currentStage.boss ? 'inline-block' : 'none';
     if (rec.cleared) {
-      gameSubEl.textContent = `✓ 클리어 완료 (최고 ★${rec.bestStars}) · 다시 도전 중`;
+      gameSubEl.textContent = T`✓ 클리어 완료 (최고 ★${rec.bestStars}) · 다시 도전 중`;
     } else {
       gameSubEl.textContent = currentStage.boss
-        ? '보스 판! 깨면 아이템 상자(3개) 지급'
-        : '막히지 않은 줄을 눌러 밖으로 빼내세요';
+        ? T('보스 판! 깨면 아이템 상자(3개) 지급')
+        : T('막히지 않은 줄을 눌러 밖으로 빼내세요');
     }
 
     boardWrapEl.classList.toggle('boss-board', !!currentStage.boss);
@@ -1480,7 +1480,7 @@
 
     // 극한(43~50판)에서는 가위 사용 불가
     if (key === 'scissors' && currentStage.diff === 3) {
-      showToast('극한 난이도에서는 가위를 쓸 수 없어요');
+      showToast(T('극한 난이도에서는 가위를 쓸 수 없어요'));
       return;
     }
 
@@ -1491,12 +1491,12 @@
     }
 
     if (itemsUsedThisStage >= MAX_ITEMS_PER_STAGE) {
-      showToast(`한 판에 아이템은 최대 ${MAX_ITEMS_PER_STAGE}개까지 쓸 수 있어요`);
+      showToast(T`한 판에 아이템은 최대 ${MAX_ITEMS_PER_STAGE}개까지 쓸 수 있어요`);
       return;
     }
 
     if ((saveData.items[key] || 0) <= 0) {
-      showToast(`${ITEM_META[key].name} 아이템이 부족해요 · 무료로 받아 보세요`);
+      showToast(T`${ITEM_META[key].name} 아이템이 부족해요 · 무료로 받아 보세요`);
       return;
     }
 
@@ -1529,7 +1529,7 @@
 
     if (key === 'rewind') {
       if (mistakes <= 0) {
-        showToast('되돌릴 실수가 없어요');
+        showToast(T('되돌릴 실수가 없어요'));
         return;
       }
       mistakes--;
@@ -1539,7 +1539,7 @@
       updateHud();
       updateItemButtons();
       Sound.playRewind();
-      showToast('방금 실수 1회를 되돌렸어요!');
+      showToast(T('방금 실수 1회를 되돌렸어요!'));
       return;
     }
 
@@ -1567,7 +1567,7 @@
 
       modeBanner.style.display = 'flex';
       modeBanner.className = 'mode-banner xray-active';
-      modeBannerText.textContent = `투시경: 빠질 수 있는 ${freeSnakes.length}줄 표시 중 (3초)`;
+      modeBannerText.textContent = T`투시경: 빠질 수 있는 ${freeSnakes.length}줄 표시 중 (3초)`;
       btnModeCancel.style.display = 'none';
 
       xrayTimer = setTimeout(() => {
@@ -1604,11 +1604,11 @@
     const rewardReasons = [];
     if (currentStage.boss) {
       gainedItems.push(...grantRandomItems(3));
-      rewardReasons.push('보스 상자 +3');
+      rewardReasons.push(T('보스 상자 +3'));
     }
     if (stars === 3) {
       gainedItems.push(...grantRandomItems(1));
-      rewardReasons.push('별 3개 보상 +1');
+      rewardReasons.push(T('별 3개 보상 +1'));
     }
 
     const t1 = setTimeout(() => {
@@ -1624,10 +1624,10 @@
       pill.textContent = currentStage.boss ? 'BOSS CLEAR!' : 'STAGE CLEAR!';
       pill.className = 'modal-pill ' + (currentStage.boss ? 'boss' : 'clear');
 
-      document.getElementById('clear-title').textContent = `${currentStage.name} 그림 완성!`;
+      document.getElementById('clear-title').textContent = T`${T(currentStage.name)} 그림 완성!`;
       document.getElementById('clear-art-box').innerHTML = currentStage.artSvg;
-      document.getElementById('clear-mistakes').textContent = `${mistakes}회`;
-      document.getElementById('clear-time').textContent = `${elapsedSec}초`;
+      document.getElementById('clear-mistakes').textContent = T`${mistakes}회`;
+      document.getElementById('clear-time').textContent = T`${elapsedSec}초`;
 
       const starsWrap = document.getElementById('clear-stars');
       starsWrap.innerHTML = '';
@@ -1659,15 +1659,15 @@
       if (nextStage) {
         btnClearNext.style.display = 'inline-flex';
         btnClearNext.textContent = needsLoginFor(currentStageIndex + 1)
-          ? '로그인하고 다음 그림 열기 →'
-          : `다음 그림 (${String(nextStage.id).padStart(2, '0')} · ${nextStage.name}) →`;
+          ? T('로그인하고 다음 그림 열기 →')
+          : T`다음 그림 (${String(nextStage.id).padStart(2, '0')} · ${T(nextStage.name)}) →`;
         document.getElementById('clear-desc').textContent =
           itemsUsedThisStage > 0
-            ? '아이템 사용으로 최대 ★2로 기록되었어요'
-            : '갤러리에 컬러 액자가 걸렸어요';
+            ? T('아이템 사용으로 최대 ★2로 기록되었어요')
+            : T('갤러리에 컬러 액자가 걸렸어요');
       } else {
         btnClearNext.style.display = 'none';
-        document.getElementById('clear-desc').textContent = `${STAGES.length}개 모든 그림을 완성했어요! 대단해요!`;
+        document.getElementById('clear-desc').textContent = T`${STAGES.length}개 모든 그림을 완성했어요! 대단해요!`;
       }
 
       modalClear.classList.add('open');
@@ -1683,8 +1683,8 @@
     const gained = grantRandomItems(1);
     openRewardModal(
       'AD REWARD',
-      '광고 자리 (준비 중)',
-      '광고 연동 준비 중이에요! 테스트 보상으로 아이템 1개를 바로 드립니다.',
+      T('광고 자리 (준비 중)'),
+      T('광고 연동 준비 중이에요! 테스트 보상으로 아이템 1개를 바로 드립니다.'),
       gained
     );
   }
@@ -1696,8 +1696,8 @@
       const gained = grantRandomItems(1);
       openRewardModal(
         'DAILY BONUS',
-        '오늘 첫 접속 선물!',
-        '매일 처음 접속하면 무작위 아이템 1개를 드려요.',
+        T('오늘 첫 접속 선물!'),
+        T('매일 처음 접속하면 무작위 아이템 1개를 드려요.'),
         gained
       );
     }
@@ -1718,7 +1718,7 @@
   document.getElementById('btn-start-login').addEventListener('click', () => openAccountModal());
   document.getElementById('btn-account').addEventListener('click', () => {
     if (!authActive()) {
-      showToast('로그인 준비 중이에요 (Firebase 설정 필요)');
+      showToast(T('로그인 준비 중이에요 (Firebase 설정 필요)'));
       return;
     }
     openAccountModal();
@@ -1728,7 +1728,7 @@
   document.getElementById('btn-account-logout').addEventListener('click', async () => {
     modalAccount.classList.remove('open');
     await Auth.signOut();
-    showToast('로그아웃했어요');
+    showToast(T('로그아웃했어요'));
   });
   document.getElementById('signup-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1737,10 +1737,10 @@
     try {
       await Auth.completeSignup(document.getElementById('signup-nickname').value);
       modalSignup.classList.remove('open');
-      showToast('가입 완료! 모든 스테이지가 열렸어요');
+      showToast(T('가입 완료! 모든 스테이지가 열렸어요'));
     } catch (err) {
       console.error('[signup]', err);
-      showToast('가입에 실패했어요. 다시 시도해 주세요');
+      showToast(T('가입에 실패했어요. 다시 시도해 주세요'));
     } finally {
       btn.disabled = false;
     }
@@ -1820,7 +1820,7 @@
       saveData.sound = !saveData.sound;
       persistSave();
       syncSoundButtons();
-      showToast(saveData.sound ? '소리 켜짐' : '소리 꺼짐');
+      showToast(saveData.sound ? T('소리 켜짐') : T('소리 꺼짐'));
     });
   });
 
