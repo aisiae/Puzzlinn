@@ -65,11 +65,56 @@ service cloud.firestore {
     }
 
     // 방문 통계: 누구나 숫자를 '1씩 더하기'만 할 수 있고, 읽기는 관리자만
+    // (오늘 날짜 문서에만, 한 번에 1만 더할 수 있어요)
+    function isToday(day) {
+      let start = timestamp.date(int(day[0:4]), int(day[5:7]), int(day[8:10]));
+      return request.time > start - duration.value(10, 'h')
+        && request.time < start + duration.value(16, 'h');
+    }
+    function plus(cur, old, key, lo, hi) {
+      return cur.get(key, 0) is int
+        && cur.get(key, 0) - old.get(key, 0) >= lo
+        && cur.get(key, 0) - old.get(key, 0) <= hi;
+    }
+    function oneKey(cur, old, key, maxSize) {
+      return cur.get(key, {}) is map
+        && cur.get(key, {}).size() <= maxSize
+        && cur.get(key, {}).diff(old.get(key, {})).affectedKeys().size() <= 1;
+    }
+    function validVisit(cur, old) {
+      return cur.keys().hasOnly(['pv', 'uv', 'nv', 'mv', 'p', 'd', 'r', 'h'])
+        && plus(cur, old, 'pv', 1, 1)
+        && plus(cur, old, 'uv', 0, 1)
+        && plus(cur, old, 'nv', 0, 1)
+        && plus(cur, old, 'mv', 0, 1)
+        && oneKey(cur, old, 'p', 40)
+        && oneKey(cur, old, 'd', 5)
+        && oneKey(cur, old, 'r', 8)
+        && oneKey(cur, old, 'h', 24);
+    }
     match /stats_daily/{day} {
       allow read: if isAdmin();
       allow create, update: if day.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
-        && request.resource.data.keys().hasOnly(['pv', 'uv', 'nv', 'mv', 'p', 'd', 'r', 'h'])
-        && request.resource.data.pv == (resource == null ? 0 : resource.data.get('pv', 0)) + 1;
+        && isToday(day)
+        && validVisit(request.resource.data, resource == null ? {} : resource.data);
+      allow delete: if false;
+    }
+
+    // 해킹 시도 횟수: api/trap.js 가 더하고, 읽기는 관리자만
+    function validAttempt(cur, old) {
+      return cur.keys().hasOnly(['n', 'k', 'c', 'h', 'last'])
+        && plus(cur, old, 'n', 1, 500)
+        && cur.last == request.time
+        && cur.k is map
+        && cur.k.keys().hasOnly(['git', 'secret', 'wp', 'db', 'backup', 'login', 'exploit', 'admin_guest', 'admin_member'])
+        && cur.c is map && cur.c.size() <= 260
+        && cur.h is map && cur.h.size() <= 24;
+    }
+    match /security_daily/{day} {
+      allow read: if isAdmin();
+      allow create, update: if day.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && isToday(day)
+        && validAttempt(request.resource.data, resource == null ? {} : resource.data);
       allow delete: if false;
     }
   }
@@ -91,6 +136,7 @@ service cloud.firestore {
 users/{uid}                    회원 정보 (닉네임, 이메일, 가입일, 마지막 접속)
 users/{uid}/games/{gameId}     게임별 진행 (화살표 빼기 = arrow-escape)
 stats_daily/{YYYY-MM-DD}       하루 방문 통계 (stats.js 가 기록, 관리자만 읽기)
+security_daily/{YYYY-MM-DD}    하루 해킹 시도 횟수 (api/trap.js 가 기록, 관리자만 읽기)
 ```
 
 새 게임은 `auth.js` 를 함께 불러오고 `PuzzlinnAuth.loadGame('새게임id')`, `PuzzlinnAuth.saveGame('새게임id', 데이터)` 만 쓰면 같은 계정에 따로 저장돼요.
@@ -112,3 +158,11 @@ stats_daily/{YYYY-MM-DD}       하루 방문 통계 (stats.js 가 기록, 관리
 - 새 게임 페이지를 만들면 `auth.js` 다음 줄에 `<script src="stats.js"></script>` 를 넣고, `stats.js` 의 `PAGES` 와 `admin-stats.html` 의 `PAGE_NAMES` 에 이름을 추가하세요.
 - 페이지를 열 때마다 Firestore 쓰기 1번이 생겨요. 무료 한도(하루 쓰기 20,000번) 안에서는 하루 페이지뷰 약 2만 회까지 무료예요.
 - 애드센스 예상 수익 = 페이지뷰 ÷ 1,000 × 페이지 RPM. RPM 칸은 바꿀 수 있고, 애드센스를 붙인 뒤 실제 RPM을 넣으면 정확해져요.
+
+## 보안 (관리자 모드 → 보안)
+
+- `vercel.json` 이 해킹 로봇이 자주 찔러 보는 주소(`/.env`, `/wp-login.php` 등)를 `api/trap.js` 로 보내고, 함수가 종류·나라·시간대별 횟수만 세요. IP 주소는 저장하지 않아요.
+- 관리자가 아닌 사람이 관리자 화면 주소를 열면 `admin-guard.js` 가 횟수를 1 더해요. 관리자로 로그인한 적 있는 브라우저는 세지 않아요.
+- 4번의 규칙에 `security_daily` 부분이 있어야 기록되고 보여요. 규칙을 바꾸면 Firebase 콘솔에서 다시 **게시**해야 해요.
+- 새 종류를 추가하려면 `vercel.json`, `api/trap.js` 의 `KINDS`, `firestore.rules`, `admin-security.html` 의 `KINDS` 네 곳을 함께 바꿔요.
+- 이 기록은 로그인 없이 저장되기 때문에, 규칙을 아는 사람이 숫자를 부풀릴 수는 있어요. 읽거나 지울 수는 없어요.
