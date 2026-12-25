@@ -3,7 +3,7 @@
    - 규칙: colorblock-engine.js / 스테이지: colorblock-stages.js (tools/gen_colorblock.js 가 생성)
    - 진행 저장: localStorage + 로그인하면 Firestore users/{uid}/games/color-block
        { stages: { 스테이지id: { cleared, bestStars, bestTime } },
-         items: { freeze, hammer, magnet }, daily: 'YYYY-MM-DD', seen: { 안내id: true }, sound }
+         items: { freeze, hammer, magnet, axe }, seen: { 안내id: true }, sound }
    - 로그인 기능이 켜져 있으면 게스트는 1스테이지만 할 수 있어요.
 ========================================================= */
 (function () {
@@ -26,8 +26,9 @@
   const FREEZE_SEC = 15; // 얼음 시계가 시간을 멈추는 길이
   const STAR3 = 0.4; // 남은 시간이 이 비율 이상이면 별 3개
   const STAR2 = 0.15;
-  const START_ITEMS = { freeze: 2, hammer: 2, magnet: 1 };
-  const REWARD_EVERY = 10; // 이 번호의 배수 스테이지를 처음 깨면 아이템 1개씩
+  const START_ITEMS = { freeze: 2, hammer: 2, magnet: 1, axe: 1 };
+  const ITEM_NAMES = { freeze: '얼음 시계', hammer: '망치', magnet: '자석', axe: '도끼' };
+  const REWARD_EVERY = 5; // 새 스테이지를 이만큼 깰 때마다 아이템 1개 (네 가지 중 랜덤)
 
   // top 윗면, side 앞면(두께), hi 빛 받는 모서리, low 그늘진 모서리. 순서는 생성기의 COLOR 번호와 같아요.
   const COLORS = [
@@ -49,7 +50,7 @@
      1. 저장
   ========================================================= */
   function normalizeSave(raw) {
-    const out = { stages: {}, items: Object.assign({}, START_ITEMS), daily: '', seen: {}, sound: true };
+    const out = { stages: {}, items: Object.assign({}, START_ITEMS), seen: {}, sound: true };
     if (raw && typeof raw === 'object') {
       if (raw.stages && typeof raw.stages === 'object') out.stages = raw.stages;
       if (raw.items && typeof raw.items === 'object') {
@@ -58,7 +59,6 @@
           if (n >= 0) out.items[k] = n;
         });
       }
-      if (typeof raw.daily === 'string') out.daily = raw.daily;
       if (raw.seen && typeof raw.seen === 'object') out.seen = raw.seen;
       if (typeof raw.sound === 'boolean') out.sound = raw.sound;
     }
@@ -84,7 +84,7 @@
     if (currentUid && cloudOk && Auth) Auth.saveGame(GAME_ID, save);
   }
 
-  /* 스테이지 기록만 합칩니다 (더 좋은 기록을 남김). 아이템·선물 날짜는 base 것을 써요. */
+  /* 스테이지 기록만 합칩니다 (더 좋은 기록을 남김). 아이템은 base 것을 써요. */
   function mergeStages(base, extra) {
     const out = normalizeSave(base);
     const add = normalizeSave(extra).stages;
@@ -316,12 +316,26 @@
     return d;
   }
 
-  // 이웃한 칸 사이의 얇은 이음선
+  /* 이웃한 칸 사이의 얇은 홈. 윗면 안에만 그리고, 높이가 있는 모서리와 앞면은 지나가지 않아요. */
   function seams(cells) {
     const has = new Set(cells.map(c => c.join()));
-    return cells.map(([x, y]) =>
-      (has.has([x + 1, y].join()) ? `M${(x + 1) * U} ${y * U + 5}v${has.has([x, y + 1].join()) ? 95 : 100 - THICK - 10}` : '') +
-      (has.has([x, y + 1].join()) ? `M${x * U + 5} ${(y + 1) * U}h90` : '')).join('');
+    const at = (x, y) => has.has([x, y].join());
+    const edge = 3 + 7 + 2; // 옆·위 모서리 폭
+    const foot = edge + THICK; // 아래 모서리 + 앞면
+    let d = '';
+    cells.forEach(([x, y]) => {
+      if (at(x + 1, y)) {
+        const from = at(x, y - 1) && at(x + 1, y - 1) ? 0 : edge;
+        const to = at(x, y + 1) && at(x + 1, y + 1) ? 100 : 100 - foot;
+        d += `M${(x + 1) * U} ${y * U + from}V${y * U + to}`;
+      }
+      if (at(x, y + 1)) {
+        const from = at(x - 1, y) && at(x - 1, y + 1) ? 0 : edge;
+        const to = at(x + 1, y) && at(x + 1, y + 1) ? 100 : 100 - edge;
+        d += `M${x * U + from} ${(y + 1) * U}H${x * U + to}`;
+      }
+    });
+    return d;
   }
 
   /* ---------- 나무결 ----------
@@ -548,15 +562,16 @@
     layerFx = mk('g', { 'pointer-events': 'none' });
     svg.appendChild(layerFx);
 
-    views = state.map((b, i) => {
-      b.grain = i;
-      const el = mk('g', { class: 'cb-block', 'data-i': i }, `<g class="cb-in">${blockArt(b)}</g>`);
-      layerBlocks.appendChild(el);
-      const shade = shadeOf(b);
-      const v = { el, shade, x: b.x, y: b.y };
-      place(v);
-      return v;
-    });
+    views = state.map(addView);
+  }
+  function addView(b, i) {
+    b.grain = i;
+    const el = mk('g', { class: 'cb-block', 'data-i': i }, `<g class="cb-in">${blockArt(b)}</g>`);
+    layerBlocks.appendChild(el);
+    const shade = shadeOf(b);
+    const v = { el, shade, x: b.x, y: b.y };
+    place(v);
+    return v;
   }
   function shadeOf(b) {
     const el = mk('g', { class: 'cb-shade' }, `<path d="${outline(E.SHAPES[b.s].cells, 3, 12)}" transform="translate(5 11)"/>`);
@@ -903,7 +918,7 @@
   let left = 0; // 남은 시간(초)
   let frozen = 0; // 얼음 시계가 남은 시간(초)
   let itemsUsed = 0;
-  let mode = null; // 'hammer' | 'magnet'
+  let mode = null; // 'hammer' | 'magnet' | 'axe'
   const paused = () => modalOpen() || document.hidden || !onScreen('game');
 
   function startStage(idx) {
@@ -985,8 +1000,13 @@
       bestStars: Math.max(stars, prev.bestStars || 0),
       bestTime: prev.bestTime ? Math.min(prev.bestTime, used) : used
     };
-    const reward = first && level.id % REWARD_EVERY === 0;
-    if (reward) Object.keys(START_ITEMS).forEach(k => save.items[k]++);
+    let reward = null;
+    if (first && totals().cleared % REWARD_EVERY === 0) {
+      const keys = Object.keys(START_ITEMS);
+      reward = keys[Math.floor(Math.random() * keys.length)];
+      save.items[reward]++;
+      renderItems();
+    }
     persist();
     play('win');
     for (let k = 0; k < 5; k++) {
@@ -1001,6 +1021,7 @@
     $('clear-left').textContent = fmtTime(Math.floor(left));
     $('clear-desc').textContent = stars === 3 ? '여유 있게 모두 내보냈어요'
       : itemsUsed ? '아이템을 쓰지 않으면 별 3개까지 받을 수 있어요' : '시간을 더 남기면 별이 늘어나요';
+    if (reward) $('clear-reward').textContent = `새 스테이지 ${REWARD_EVERY}개 클리어! ${ITEM_NAMES[reward]} 1개를 받았어요`;
     $('clear-reward').style.display = reward ? '' : 'none';
     $('btn-clear-next').style.display = stageIdx + 1 < STAGES.length ? '' : 'none';
     setTimeout(() => finished && onScreen('game') && openModal('modal-clear'), 650);
@@ -1023,7 +1044,7 @@
   /* =========================================================
      8. 아이템
   ========================================================= */
-  const MODE_TEXT = { hammer: '부술 블록을 누르세요', magnet: '블록을 누르면 같은 색이 모두 빠져나가요' };
+  const MODE_TEXT = { hammer: '부술 블록을 누르세요', magnet: '블록을 누르면 같은 색이 모두 빠져나가요', axe: '한 칸씩 쪼갤 블록을 누르세요' };
   function renderItems() {
     Object.keys(START_ITEMS).forEach(k => {
       const btn = $(`item-${k}`);
@@ -1049,7 +1070,7 @@
     $(`item-${k}`).addEventListener('click', () => {
       if (finished || paused()) return;
       if (mode === k) return setMode(null);
-      if (save.items[k] <= 0) return toast(`${REWARD_EVERY}판마다, 그리고 매일 첫 접속 때 아이템을 받아요`);
+      if (save.items[k] <= 0) return toast(`새 스테이지를 ${REWARD_EVERY}개 깰 때마다 아이템을 하나 받아요`);
       if (k !== 'freeze') return setMode(k);
       if (frozen > 0) return toast('이미 시간이 멈춰 있어요');
       setMode(null);
@@ -1071,14 +1092,33 @@
     const col = COLORS[b.c];
     sh.cells.forEach(([x, y]) => burst((b.x + x) * U + 50, (b.y + y) * U + 50, [col.top, col.hi, col.side], 6));
   }
+  /* 도끼: 블록을 한 칸짜리 조각들로 나눔 */
+  function chop(i) {
+    smash(i);
+    views[i].settling = (views[i].settling || 0) + 1;
+    views[i].el.style.display = 'none';
+    views[i].shade.style.display = 'none';
+    E.split(state, i).forEach(n => {
+      views[n] = addView(state[n], n);
+      pulse(n, 'pop');
+    });
+    renderHud();
+  }
   function useOn(i) {
     const k = mode;
+    if (k === 'axe' && !E.canSplit(state[i])) {
+      pulse(i, 'shake');
+      play('no');
+      return toast(state[i].c2 != null ? '두 겹 블록은 쪼갤 수 없어요' : '한 칸 블록은 더 쪼갤 수 없어요');
+    }
     startClock();
     hideHand();
     spend(k);
     setMode(null);
     play('hit');
-    if (k === 'hammer') {
+    if (k === 'axe') {
+      chop(i);
+    } else if (k === 'hammer') {
       smash(i);
       state[i].c2 = null; // 두 겹이어도 한 번에
       state[i].ice = 0;
@@ -1100,7 +1140,7 @@
   const demo = (blocks, extra) => `<svg viewBox="-20 ${extra ? '20 340 200' : '35 340 140'}">${blocks.map(b => `<g transform="translate(${b.x * U} ${b.y * U})">${blockArt(b)}</g>`).join('')}${extra || ''}</svg>`;
   const INTROS = {
     1: { key: 'rules', pill: '놀이 방법', title: '같은 색 문으로 내보내요', text: '블록을 끌어서 같은 색 문으로 밀면 빠져나가요. 시간 안에 모두 내보내면 클리어! 시간은 첫 블록을 만질 때부터 흘러요.', art: () => demo([{ s: 'h2', x: 0, y: 0.5, c: 5 }], `<g transform="translate(228 50)"><rect width="50" height="100" rx="6" fill="${COLORS[5].top}"/><path d="M17 38L35 50 17 62Z" fill="#ffffff"/></g><path d="M60 185H215M195 168L215 185 195 202" fill="none" stroke="#4a5270" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`) },
-    3: { key: 'items', pill: '아이템', title: '막히면 아이템을 써 보세요', text: '얼음 시계는 시간을 15초 멈추고, 망치는 블록 하나를 부수고, 자석은 같은 색 블록을 한꺼번에 빼내요. 아이템을 쓰면 별은 2개까지예요.', art: () => '' },
+    3: { key: 'items', pill: '아이템', title: '막히면 아이템을 써 보세요', text: '얼음 시계는 시간을 15초 멈추고, 망치는 블록 하나를 부숴요. 자석은 같은 색 블록을 한꺼번에 빼내고, 도끼는 블록 하나를 한 칸씩 쪼개요. 아이템을 쓰면 별은 2개까지예요.', art: () => '' },
     5: { key: 'arrow', pill: '새 블록', title: '화살표 블록', text: '화살표가 그려진 블록은 그 방향으로만 움직여요. 다른 블록을 비켜 길을 내 주세요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 3, ax: 'h' }]) },
     9: { key: 'ice', pill: '새 블록', title: '얼음 블록', text: '얼어 있는 블록은 움직일 수 없어요. 적힌 숫자만큼 다른 블록이 나가면 얼음이 녹아요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 1, ice: 2 }]) },
     14: { key: 'layer', pill: '새 블록', title: '두 겹 블록', text: '겉 색의 문으로 먼저 보내면 겉이 벗겨지고 속 색 블록이 남아요. 속 색의 문으로 한 번 더 보내 주세요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 7, c2: 2 }]) }
@@ -1149,23 +1189,6 @@
         return;
       }
     }
-  }
-
-  /* 하루 첫 접속 선물: 아이템 하나 (돌아가며) */
-  function checkDaily() {
-    if (authActive() && !loggedIn()) return; // 1스테이지 체험 중에는 필요 없어요
-    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜
-    if (save.daily === today) return;
-    const firstVisit = !save.daily;
-    save.daily = today;
-    if (!firstVisit) {
-      const keys = Object.keys(START_ITEMS);
-      const k = keys[Math.floor(Date.now() / 864e5) % keys.length];
-      save.items[k]++;
-      toast(`오늘의 선물: ${{ freeze: '얼음 시계', hammer: '망치', magnet: '자석' }[k]} 1개`);
-      renderItems();
-    }
-    persist();
   }
 
   /* =========================================================
@@ -1345,7 +1368,6 @@
       renderSound();
       renderItems();
     }
-    if (st.ready && !(uid && st.needsSignup)) checkDaily();
     if (onScreen('start')) renderStart();
     if (onScreen('levels')) renderLevels();
     renderAccountUi();
@@ -1359,7 +1381,6 @@
   renderSound();
   renderItems();
   if (Auth) Auth.onChange(onAuthState);
-  else checkDaily();
   const q = new URLSearchParams(location.search).get('stage');
   if (q) {
     const idx = STAGES.findIndex(s => String(s.id) === q);
