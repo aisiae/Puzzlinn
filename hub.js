@@ -9,7 +9,7 @@
 
   const GAMES = window.PUZZLINN_GAMES || [];
   const Auth = window.PuzzlinnAuth || null;
-  const ALL = '전체';
+  const ALL = T('전체');
   const $ = id => document.getElementById(id);
 
   let authState = Auth ? Auth.getState() : { ready: true, configured: false, user: null };
@@ -94,11 +94,11 @@
 
   function playLabel(g) {
     const s = info(g);
-    if (s.guestDone) return `로그인하고 ${s.free + 1}스테이지 열기`;
-    if (s.locked && s.p.cleared === 0) return `${s.free}스테이지 무료로 해보기`;
-    if (s.done) return g.doneLabel || '갤러리 다시 보기';
-    if (s.p.cleared > 0) return `스테이지 ${s.next} 이어하기`;
-    return '시작하기';
+    if (s.guestDone) return T`로그인하고 ${s.free + 1}스테이지 열기`;
+    if (s.locked && s.p.cleared === 0) return T`${s.free}스테이지 무료로 해보기`;
+    if (s.done) return g.doneLabel || T('갤러리 다시 보기');
+    if (s.p.cleared > 0) return T`스테이지 ${s.next} 이어하기`;
+    return T('시작하기');
   }
 
   /* ---------- 그리기 ---------- */
@@ -112,10 +112,10 @@
 
   function renderCats() {
     const html = categories()
-      .map(c => `<button type="button" data-cat="${esc(c)}" aria-pressed="${c === category}">${esc(c === ALL ? '전체 게임' : c)}</button>`)
+      .map(c => `<button type="button" data-cat="${esc(c)}" aria-pressed="${c === category}">${esc(c === ALL ? T('전체 게임') : c)}</button>`)
       .join('');
     $('nav-cats').innerHTML = html;
-    $('chips').innerHTML = html.replace(/전체 게임/, '전체');
+    $('chips').innerHTML = html.replace(esc(T('전체 게임')), esc(T('전체')));
   }
 
   function renderAccount() {
@@ -129,21 +129,21 @@
       return;
     }
     if (!loggedIn()) {
-      el.innerHTML = '<button type="button" id="btn-login" class="btn btn-ink btn-sm">로그인</button>';
+      el.innerHTML = `<button type="button" id="btn-login" class="btn btn-ink btn-sm">${T('로그인')}</button>`;
       return;
     }
     const u = authState.user;
     const prof = authState.profile || {};
-    const name = prof.nickname || u.displayName || '플레이어';
+    const name = prof.nickname || u.displayName || T('플레이어');
     const stars = GAMES.reduce((a, g) => a + ((progress[g.id] || {}).stars || 0), 0);
     const face = u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer" />` : esc(name.slice(0, 1));
     el.innerHTML =
       `<span class="star-pill"><b>★</b> ${stars}</span>` +
-      `<button type="button" id="btn-avatar" class="avatar" aria-label="내 계정" aria-expanded="${menuOpen}">${face}</button>` +
+      `<button type="button" id="btn-avatar" class="avatar" aria-label="${T('내 계정')}" aria-expanded="${menuOpen}">${face}</button>` +
       (menuOpen
         ? `<div class="menu" role="menu"><strong>${esc(name)}</strong><span class="muted">${esc(u.email)}</span>` +
-          (authState.isAdmin ? '<a class="btn btn-ghost btn-sm" href="admin-stats.html">관리자 모드 (방문 통계)</a>' : '') +
-          '<button type="button" id="btn-logout" class="btn btn-ghost btn-sm">로그아웃</button></div>'
+          (authState.isAdmin ? `<a class="btn btn-ghost btn-sm" href="/admin-stats.html">${T('관리자 모드 (방문 통계)')}</a>` : '') +
+          `<button type="button" id="btn-logout" class="btn btn-ghost btn-sm">${T('로그아웃')}</button></div>`
         : '');
   }
 
@@ -164,21 +164,21 @@
     let title, sub, btns;
     if (loggedIn()) {
       const s = g ? info(g) : null;
-      title = name ? `${esc(name)}님, 오늘은 어떤 퍼즐을 풀어 볼까요?` : '오늘은 어떤 퍼즐을 풀어 볼까요?';
-      sub = '하던 스테이지는 계정에 저장돼 있어요. 이어서 하거나 새 게임을 골라 보세요.';
+      title = name ? T`${esc(name)}님, 오늘은 어떤 퍼즐을 풀어 볼까요?` : T('오늘은 어떤 퍼즐을 풀어 볼까요?');
+      sub = T('하던 스테이지는 계정에 저장돼 있어요. 이어서 하거나 새 게임을 골라 보세요.');
       btns = g
-        ? `<a class="btn btn-berry" href="${esc(g.url)}">${esc(g.name)} · ${esc(s.p.cleared > 0 && !s.done ? `스테이지 ${s.next} 이어하기` : playLabel(g))}</a>` +
-          '<a class="btn btn-ghost" href="#games">게임 목록 보기</a>'
+        ? `<a class="btn btn-berry" href="${esc(g.url)}">${esc(g.name)} · ${esc(s.p.cleared > 0 && !s.done ? T`스테이지 ${s.next} 이어하기` : playLabel(g))}</a>` +
+          `<a class="btn btn-ghost" href="#games">${T('게임 목록 보기')}</a>`
         : '';
     } else {
-      title = '퍼즐린, 퍼즐 게임을 한곳에 모았어요';
-      sub = `그림을 풀어내는 퍼즐부터 머리를 쓰는 로직 퍼즐까지, 여러 가지 퍼즐 게임을 즐길 수 있는 곳이에요. 로그인 없이 바로 해보고, 로그인하면 모든 게임의 진행이 저장돼요.`;
-      btns = (g ? `<a class="btn btn-berry" href="${esc(g.url)}">${esc(g.name)} 무료로 해보기</a>` : '') +
-        (authOn() && authState.ready ? '<button type="button" class="btn btn-ghost js-login">Google로 로그인</button>' : '');
+      title = T('퍼즐린, 퍼즐 게임을 한곳에 모았어요');
+      sub = T`그림을 풀어내는 퍼즐부터 머리를 쓰는 로직 퍼즐까지, 여러 가지 퍼즐 게임을 즐길 수 있는 곳이에요. 로그인 없이 바로 해보고, 로그인하면 모든 게임의 진행이 저장돼요.`;
+      btns = (g ? `<a class="btn btn-berry" href="${esc(g.url)}">${T`${esc(g.name)} 무료로 해보기`}</a>` : '') +
+        (authOn() && authState.ready ? `<button type="button" class="btn btn-ghost js-login">${T('Google로 로그인')}</button>` : '');
     }
     const tiles = live.map(x => ({ c: x.color, svg: x.icon })).concat(DECO).slice(0, 5);
     el.innerHTML =
-      `<div class="intro-text"><span class="eyebrow">퍼즐 게임 사이트 · 게임 ${live.length}개${GAMES.some(x => x.soon) ? '' : ' · 새 게임 준비 중'}</span>` +
+      `<div class="intro-text"><span class="eyebrow">${T`퍼즐 게임 사이트 · 게임 ${live.length}개`}${GAMES.some(x => x.soon) ? '' : ' · ' + T('새 게임 준비 중')}</span>` +
       `<h1>${title}</h1><p>${esc(sub)}</p><div class="hero-btns">${btns}</div></div>` +
       `<div class="intro-art" aria-hidden="true">${tiles.map((t, i) => `<div class="float f${i}" style="background:${esc(t.c)}">${t.svg}</div>`).join('')}</div>`;
     $('howto').hidden = loggedIn();
@@ -191,7 +191,7 @@
       .map(g => {
         const s = info(g);
         return `<a href="${esc(g.url)}"><div class="ic" style="background:${esc(g.color)}">${g.icon}</div>` +
-          `<span><b>${esc(g.name)}</b><small>${s.done ? '모두 완성' : `스테이지 ${s.next} 이어하기`}</small></span></a>`;
+          `<span><b>${esc(g.name)}</b><small>${s.done ? T('모두 완성') : T`스테이지 ${s.next} 이어하기`}</small></span></a>`;
       })
       .join('');
   }
@@ -201,17 +201,17 @@
 
   function tileHtml(g) {
     if (g.soon) {
-      return `<div class="tile soon"><div class="ic">${g.icon || SOON_ICON}<span class="tag">곧 출시</span></div>` +
-        `<b>${esc(g.name)}</b><small>준비 중</small></div>`;
+      return `<div class="tile soon"><div class="ic">${g.icon || SOON_ICON}<span class="tag">${T('곧 출시')}</span></div>` +
+        `<b>${esc(g.name)}</b><small>${T('준비 중')}</small></div>`;
     }
     const s = info(g);
     let tag = '';
-    if (s.locked) tag = `<span class="tag">${s.free}스테이지 무료</span>`;
+    if (s.locked) tag = `<span class="tag">${T`${s.free}스테이지 무료`}</span>`;
     let sub;
-    if (s.locked) sub = s.guestDone ? `${s.free}스테이지 클리어 · 로그인하면 이어서` : `${g.stages} 스테이지`;
-    else if (s.done) sub = '모두 완성';
-    else if (s.p.cleared > 0) sub = `스테이지 ${s.next} · ${s.pct}%`;
-    else sub = `${g.stages} 스테이지 · 새 게임`;
+    if (s.locked) sub = s.guestDone ? T`${s.free}스테이지 클리어 · 로그인하면 이어서` : T`${g.stages} 스테이지`;
+    else if (s.done) sub = T('모두 완성');
+    else if (s.p.cleared > 0) sub = T`스테이지 ${s.next} · ${s.pct}%`;
+    else sub = T`${g.stages} 스테이지 · 새 게임`;
     const bar = !s.locked && s.p.cleared > 0 ? `<div class="bar"><i style="width:${Math.max(s.pct, 3)}%;background:${esc(g.color)}"></i></div>` : '';
     const pic = g.thumb ? `<span class="thumb">${g.thumb}</span>` : g.icon;
     return `<a class="tile" href="${esc(g.url)}"><div class="ic${g.thumb ? ' has-thumb' : ''}" style="background:${esc(g.color)}">${pic}${tag}` +
@@ -223,18 +223,18 @@
     let html = list.map(tileHtml).join('');
     // 게임이 아직 적을 때 "다음 게임 준비 중" 자리를 하나 보여줍니다
     if (category === ALL && !GAMES.some(g => g.soon)) {
-      html += `<div class="tile soon"><div class="ic">${SOON_ICON}</div><b>다음 게임</b><small>준비 중이에요</small></div>`;
+      html += `<div class="tile soon"><div class="ic">${SOON_ICON}</div><b>${T('다음 게임')}</b><small>${T('준비 중이에요')}</small></div>`;
     }
     $('grid').innerHTML = html;
-    $('game-count').textContent = `${GAMES.filter(playable).length}개`;
+    $('game-count').textContent = T`${GAMES.filter(playable).length}개`;
 
     const note = $('guest-note');
     const locked = authOn() && authState.ready && !loggedIn();
     note.hidden = !locked;
     if (locked) {
       note.innerHTML =
-        '<span>지금은 게임마다 1스테이지만 할 수 있어요. 로그인하면 모든 스테이지가 열리고, 다음에 접속해도 이어서 할 수 있어요.</span>' +
-        '<button type="button" class="btn btn-ink btn-sm js-login">Google로 로그인</button>';
+        `<span>${T('지금은 게임마다 1스테이지만 할 수 있어요. 로그인하면 모든 스테이지가 열리고, 다음에 접속해도 이어서 할 수 있어요.')}</span>` +
+        `<button type="button" class="btn btn-ink btn-sm js-login">${T('Google로 로그인')}</button>`;
     }
   }
 
@@ -263,7 +263,7 @@
     } catch (err) {
       if (err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request')) return;
       console.error('[hub] 로그인 실패', err);
-      toast('로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      toast(T('로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.'));
     }
   }
 
@@ -313,10 +313,10 @@
     e.preventDefault();
     try {
       await Auth.completeSignup($('signup-nickname').value);
-      toast('가입을 마쳤어요. 환영해요!');
+      toast(T('가입을 마쳤어요. 환영해요!'));
     } catch (err) {
       console.error('[hub] 회원가입 실패', err);
-      toast('가입하지 못했어요. 다시 시도해 주세요.');
+      toast(T('가입하지 못했어요. 다시 시도해 주세요.'));
     }
   });
   $('btn-signup-cancel').addEventListener('click', () => Auth && Auth.signOut());

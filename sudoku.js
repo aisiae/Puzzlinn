@@ -10,7 +10,7 @@
   'use strict';
 
   const STAGES = window.SUDOKU_STAGES || [];
-  const DIFFS = window.SUDOKU_DIFFICULTIES || ['쉬움', '보통', '어려움', '전문가'];
+  const DIFFS = (window.SUDOKU_DIFFICULTIES || ['쉬움', '보통', '어려움', '전문가']).map(d => T(d));
   const GAME_ID = 'sudoku'; // games.js 의 id 와 같게
   const STORAGE_KEY = 'puzzlinn_sudoku_save_v1'; // games.js 의 storageKey 와 같게
   const GUEST_STAGE_LIMIT = 1;
@@ -181,7 +181,7 @@
     $('start-stars').textContent = `★ ${t.stars} / ${t.maxStars}`;
     const cur = save.current && STAGES.findIndex(s => s.id === save.current.id);
     $('btn-start-play').textContent =
-      cur != null && cur >= 0 && isUnlocked(cur) ? `스테이지 ${STAGES[cur].id} 이어하기` : t.cleared ? '다음 스테이지 풀기' : '시작하기';
+      cur != null && cur >= 0 && isUnlocked(cur) ? T`스테이지 ${STAGES[cur].id} 이어하기` : t.cleared ? T('다음 스테이지 풀기') : T('시작하기');
     renderAccountUi();
   }
 
@@ -191,7 +191,7 @@
     $('levels-stars').textContent = `${t.stars} / ${t.maxStars}`;
     $('levels-progress').textContent = `${t.cleared} / ${t.total}`;
 
-    const tabs = [['all', '전체']].concat(DIFFS.map((d, i) => [String(i), d]));
+    const tabs = [['all', T('전체')]].concat(DIFFS.map((d, i) => [String(i), d]));
     $('levels-tabs').innerHTML = tabs
       .map(([k, label]) => `<button type="button" class="tab-chip${k === levelFilter ? ' active' : ''}" data-filter="${k}">${label}</button>`)
       .join('');
@@ -225,8 +225,8 @@
             [1, 2, 3].map(n => `<svg fill="${n <= stars ? '#f4c430' : '#343952'}"><use href="#ico-star" /></svg>`).join('') +
             '</span>';
         }
-        if (curId === s.id && open) inner += '<span class="resume">이어하기</span>';
-        html += `<button type="button" class="${cls}" data-idx="${i}" aria-label="스테이지 ${s.id} ${DIFFS[s.diff]}${open ? '' : ' 잠김'}">${inner}</button>`;
+        if (curId === s.id && open) inner += `<span class="resume">${T('이어하기')}</span>`;
+        html += `<button type="button" class="${cls}" data-idx="${i}" aria-label="${T`스테이지 ${s.id}`} ${DIFFS[s.diff]}${open ? '' : ' ' + T('잠김')}">${inner}</button>`;
       });
       html += '</div></div>';
     });
@@ -260,7 +260,7 @@
       return;
     }
     if (!isUnlocked(idx)) {
-      toast('앞 스테이지를 먼저 풀어 주세요');
+      toast(T('앞 스테이지를 먼저 풀어 주세요'));
       return;
     }
     // 풀던 판이면 이어서
@@ -387,12 +387,12 @@
     return h + '</span>';
   }
 
-  const DEFAULT_SUB = '칸을 누르고 아래 숫자를 골라 채우세요';
+  const DEFAULT_SUB = T('칸을 누르고 아래 숫자를 골라 채우세요');
   function renderBoard() {
     const selVal = selected >= 0 ? values[selected] : 0;
     const subEl = $('game-sub');
     const memoSel = selected >= 0 && !values[selected] && notes[selected];
-    const sub = memoSel ? '메모 숫자를 한 번 더 누르면 그 숫자로 확정돼요' : DEFAULT_SUB;
+    const sub = memoSel ? T('메모 숫자를 한 번 더 누르면 그 숫자로 확정돼요') : DEFAULT_SUB;
     if (subEl.textContent !== sub) subEl.textContent = sub;
     for (let i = 0; i < 81; i++) {
       const el = cells[i];
@@ -412,8 +412,8 @@
       } else if (el.textContent || el.firstElementChild) {
         el.textContent = '';
       }
-      const rc = `${rowOf(i) + 1}행 ${colOf(i) + 1}열`;
-      el.setAttribute('aria-label', v ? `${rc} ${v}${given[i] ? ' (고정)' : ''}` : `${rc} 빈칸`);
+      const rc = T`${rowOf(i) + 1}행 ${colOf(i) + 1}열`;
+      el.setAttribute('aria-label', v ? `${rc} ${v}${given[i] ? T(' (고정)') : ''}` : T`${rc} 빈칸`);
     }
   }
 
@@ -431,7 +431,7 @@
       const left = 9 - count[d];
       b.classList.toggle('done', left <= 0);
       b.querySelector('small').textContent = left > 0 ? left : '';
-      b.setAttribute('aria-label', `${d} 넣기 (남은 ${left}개)`);
+      b.setAttribute('aria-label', T`${d} 넣기 (남은 ${left}개)`);
     }
     pad.classList.toggle('memo-on', memoMode);
   }
@@ -519,7 +519,7 @@
     if (finished || selected < 0 || given[selected]) return;
     const i = selected;
     if (values[i] && !isWrong(i)) {
-      toast('맞힌 숫자는 지울 수 없어요');
+      toast(T('맞힌 숫자는 지울 수 없어요'));
       return;
     }
     if (!values[i] && !notes[i]) return;
@@ -628,7 +628,7 @@
       const tapped = row * 3 + col + 1;
       if (e.detail !== 0 && list.includes(tapped)) return confirmNote(i, tapped);
       if (list.length === 1) return confirmNote(i, list[0]);
-      toast('확정할 메모 숫자를 눌러 주세요');
+      toast(T('확정할 메모 숫자를 눌러 주세요'));
       return;
     }
     select(i);
@@ -661,7 +661,7 @@
       if (selected >= 0 && !values[selected] && notes[selected]) {
         const list = noteDigits(selected);
         if (list.length === 1) confirmNote(selected, list[0]);
-        else toast('메모가 하나만 남았을 때 Enter로 확정돼요');
+        else toast(T('메모가 하나만 남았을 때 Enter로 확정돼요'));
         e.preventDefault();
       }
     } else if (k === 'n' || k === 'N' || k === 'ㅜ') {
@@ -738,11 +738,11 @@
         return `<svg width="${sz}" height="${sz}"${n === 2 ? ' class="mid"' : ''} fill="${n <= stars ? '#f4c430' : '#343952'}"><use href="#ico-star" /></svg>`;
       })
       .join('');
-    $('clear-mistakes').textContent = `${mistakes}회`;
-    $('clear-hints').textContent = `${hintsUsed}회`;
+    $('clear-mistakes').textContent = T`${mistakes}회`;
+    $('clear-hints').textContent = T`${hintsUsed}회`;
     $('clear-time').textContent = fmtTime(elapsed);
     $('clear-desc').textContent =
-      stars === 3 ? '실수 없이, 힌트 없이 완벽하게 풀었어요' : '모든 칸을 바르게 채웠어요 · 실수와 힌트가 적을수록 별이 늘어요';
+      stars === 3 ? T('실수 없이, 힌트 없이 완벽하게 풀었어요') : T('모든 칸을 바르게 채웠어요 · 실수와 힌트가 적을수록 별이 늘어요');
     const next = nextStageIdx();
     $('btn-clear-next').style.display = next >= 0 ? '' : 'none';
     setTimeout(() => $('modal-clear').classList.add('open'), 550);
@@ -830,16 +830,16 @@
     }
     accBtn.style.display = '';
     if (loggedIn() && st && st.user) {
-      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || T('플레이어');
       loginBtn.style.display = 'none';
       note.style.display = 'block';
-      note.textContent = `${name}님 · 진행 상황이 계정에 저장되고 있어요`;
+      note.textContent = T`${name}님 · 진행 상황이 계정에 저장되고 있어요`;
       accBtn.classList.add('signed-in');
       accBtn.textContent = name.slice(0, 1).toUpperCase();
     } else {
       loginBtn.style.display = 'inline-flex';
       note.style.display = 'block';
-      note.textContent = `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지를 체험할 수 있어요`;
+      note.textContent = T`로그인 없이 ${GUEST_STAGE_LIMIT}스테이지를 체험할 수 있어요`;
       accBtn.classList.remove('signed-in');
       accBtn.innerHTML = '<svg width="20" height="20"><use href="#ico-user" /></svg>';
     }
@@ -848,11 +848,11 @@
   function openAccountModal(reason) {
     const st = Auth ? Auth.getState() : null;
     if (loggedIn() && st && st.user) {
-      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || T('플레이어');
       const t = totals();
       $('account-pill').textContent = st.isAdmin ? 'ADMIN' : 'MY ACCOUNT';
-      $('account-title').textContent = '내 계정';
-      $('account-desc').textContent = `스도쿠 완성 ${t.cleared} / ${t.total} · ★ ${t.stars}`;
+      $('account-title').textContent = T('내 계정');
+      $('account-desc').textContent = T`스도쿠 완성 ${t.cleared} / ${t.total} · ★ ${t.stars}`;
       $('account-profile').style.display = 'flex';
       $('account-avatar').textContent = name.slice(0, 1).toUpperCase();
       $('account-name').textContent = name;
@@ -861,10 +861,10 @@
       $('btn-account-logout').style.display = 'inline-flex';
     } else {
       $('account-pill').textContent = 'LOGIN';
-      $('account-title').textContent = reason === 'locked' ? '로그인이 필요해요' : '로그인 / 회원가입';
+      $('account-title').textContent = reason === 'locked' ? T('로그인이 필요해요') : T('로그인 / 회원가입');
       $('account-desc').innerHTML =
-        (reason === 'locked' ? `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지까지 체험할 수 있어요.<br />` : '') +
-        '구글 계정으로 로그인하면 모든 스테이지가 열리고<br />푼 곳까지 저장돼서 다음에 이어서 할 수 있어요.';
+        (reason === 'locked' ? T`로그인 없이 ${GUEST_STAGE_LIMIT}스테이지까지 체험할 수 있어요.<br />` : '') +
+        T('구글 계정으로 로그인하면 모든 스테이지가 열리고<br />푼 곳까지 저장돼서 다음에 이어서 할 수 있어요.');
       $('account-profile').style.display = 'none';
       $('btn-account-google').style.display = 'inline-flex';
       $('btn-account-logout').style.display = 'none';
@@ -874,7 +874,7 @@
 
   async function startGoogleLogin() {
     if (!authActive()) {
-      toast('로그인 준비 중이에요');
+      toast(T('로그인 준비 중이에요'));
       return;
     }
     try {
@@ -883,7 +883,7 @@
     } catch (err) {
       const code = err && err.code;
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-      toast(code === 'auth/unauthorized-domain' ? '이 주소가 Firebase 승인 도메인에 없어요' : '로그인에 실패했어요. 잠시 후 다시 시도해 주세요');
+      toast(code === 'auth/unauthorized-domain' ? T('이 주소가 Firebase 승인 도메인에 없어요') : T('로그인에 실패했어요. 잠시 후 다시 시도해 주세요'));
       console.error('[login]', err);
     }
   }
@@ -895,7 +895,7 @@
   $('btn-account-logout').addEventListener('click', async () => {
     modalAccount.classList.remove('open');
     await Auth.signOut();
-    toast('로그아웃했어요');
+    toast(T('로그아웃했어요'));
   });
   $('signup-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -904,10 +904,10 @@
     try {
       await Auth.completeSignup($('signup-nickname').value);
       modalSignup.classList.remove('open');
-      toast('가입 완료! 진행 상황이 계정에 저장돼요');
+      toast(T('가입 완료! 진행 상황이 계정에 저장돼요'));
     } catch (err) {
       console.error('[signup]', err);
-      toast('가입에 실패했어요. 다시 시도해 주세요');
+      toast(T('가입에 실패했어요. 다시 시도해 주세요'));
     } finally {
       btn.disabled = false;
     }

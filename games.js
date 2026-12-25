@@ -25,12 +25,12 @@
 window.PUZZLINN_GAMES = [
   {
     id: 'arrow-escape',
-    name: '화살표 빼기',
-    desc: '화살표 줄로 그린 그림을 하나씩 풀어내 갤러리를 채워요',
+    name: T('화살표 빼기'),
+    desc: T('화살표 줄로 그린 그림을 하나씩 풀어내 갤러리를 채워요'),
     url: 'arrow.html',
     color: '#ec5560',
     color2: '#7d2131',
-    category: '그림 퍼즐',
+    category: T('그림 퍼즐'),
     stages: 60,
     freeStages: 1,
     storageKey: 'arrow_escape_save_v3',
@@ -78,17 +78,17 @@ window.PUZZLINN_GAMES = [
   },
   {
     id: 'color-block',
-    name: '컬러 블록',
-    desc: '블록을 끌어 같은 색 문으로, 시간 안에 모두 내보내요',
+    name: T('컬러 블록'),
+    desc: T('블록을 끌어 같은 색 문으로, 시간 안에 모두 내보내요'),
     url: 'colorblock.html',
     color: '#fb8636',
     color2: '#5f2a14',
-    category: '색 퍼즐',
+    category: T('색 퍼즐'),
     stages: 100,
     freeStages: 1,
     storageKey: 'puzzlinn_color_block_save_v1',
     isNew: true,
-    doneLabel: '스테이지 다시 보기',
+    doneLabel: T('스테이지 다시 보기'),
     thumb:
       '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tgcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffab6b"/><stop offset="1" stop-color="#c4571a"/></linearGradient><pattern id="tgcbw" width="56" height="14" patternUnits="userSpaceOnUse"><path d="M0 2q14 3 28 0t28 0M0 6q14-3 28 0t28 0M0 10.5q14 2 28 0t28 0" fill="none" stroke="#3a1600" stroke-width="1.1" opacity=".22"/><path d="M0 4q14 2 28 0t28 0M0 12.6q14-2 28 0t28 0" fill="none" stroke="#fff" stroke-width=".9" opacity=".3"/></pattern></defs><rect width="200" height="200" fill="url(#tgcb)"/>' +
       '<rect x="14" y="18" width="172" height="172" rx="12" fill="#23283a" opacity=".4"/><rect x="14" y="14" width="172" height="172" rx="12" fill="#3d445c"/><rect x="28" y="28" width="144" height="144" rx="2" fill="#8790af"/>' +
@@ -111,17 +111,17 @@ window.PUZZLINN_GAMES = [
   },
   {
     id: 'sudoku',
-    name: '스도쿠',
-    desc: '가로·세로·3×3 칸에 1부터 9까지 한 번씩, 쉬움부터 전문가까지 매주 새 퍼즐',
+    name: T('스도쿠'),
+    desc: T('가로·세로·3×3 칸에 1부터 9까지 한 번씩, 쉬움부터 전문가까지 매주 새 퍼즐'),
     url: 'sudoku.html',
     color: '#5b9bff',
     color2: '#1d3566',
-    category: '숫자 퍼즐',
+    category: T('숫자 퍼즐'),
     stages: 70,
     freeStages: 1,
     storageKey: 'puzzlinn_sudoku_save_v1',
     isNew: true,
-    doneLabel: '스테이지 다시 풀기',
+    doneLabel: T('스테이지 다시 풀기'),
     thumb:
       '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tgs" x1="0" y1="0" x2="1" y2="1">' +
       '<stop offset="0" stop-color="#6aa6ff"/><stop offset="1" stop-color="#2f5bb0"/></linearGradient></defs>' +
@@ -191,17 +191,17 @@ window.PUZZLINN_GAMES = [
   },
   {
     id: 'honeycomb',
-    name: '헥사',
-    desc: '육각 타일 더미를 놓아 같은 색끼리 모으고, 10장이 모이면 터뜨려요',
+    name: T('헥사'),
+    desc: T('육각 타일 더미를 놓아 같은 색끼리 모으고, 10장이 모이면 터뜨려요'),
     url: 'honeycomb.html',
     color: '#f2a93b',
     color2: '#6b4510',
-    category: '색 퍼즐',
+    category: T('색 퍼즐'),
     stages: 60,
     freeStages: 1,
     storageKey: 'puzzlinn_honeycomb_save_v1',
     isNew: true,
-    doneLabel: '스테이지 다시 하기',
+    doneLabel: T('스테이지 다시 하기'),
     thumb:
       '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tgh" x1="0" y1="0" x2="1" y2="1">' +
       '<stop offset="0" stop-color="#f7b54d"/><stop offset="1" stop-color="#b86d14"/></linearGradient></defs>' +
@@ -408,17 +408,17 @@ window.PUZZLINN_GAMES = [
   },
   {
     id: 'mushroom',
-    name: '버섯 숲',
-    desc: '색 구역·가로줄·세로줄마다 버섯 하나, 추리와 아이템으로 숲을 키워요',
+    name: T('버섯 숲'),
+    desc: T('색 구역·가로줄·세로줄마다 버섯 하나, 추리와 아이템으로 숲을 키워요'),
     url: 'mushroom.html',
     color: '#cf9243',
     color2: '#5c3a18',
-    category: '논리 퍼즐',
+    category: T('논리 퍼즐'),
     stages: 60,
     freeStages: 1,
     storageKey: 'puzzlinn_mushroom_save_v1',
     isNew: true,
-    doneLabel: '스테이지 다시 하기',
+    doneLabel: T('스테이지 다시 하기'),
     thumb:
       '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd07e"/>' +
       '<stop offset="1" stop-color="#4f8f45"/></linearGradient><linearGradient id="tgw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dba86c"/>' +

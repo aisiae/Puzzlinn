@@ -11,7 +11,7 @@
 
   const E = window.ColorBlockEngine;
   const STAGES = window.COLORBLOCK_STAGES || [];
-  const DIFFS = window.COLORBLOCK_DIFFICULTIES || ['쉬움', '보통', '어려움', '전문가'];
+  const DIFFS = (window.COLORBLOCK_DIFFICULTIES || ['쉬움', '보통', '어려움', '전문가']).map(d => T(d));
   const GAME_ID = 'color-block'; // games.js 의 id 와 같게
   const STORAGE_KEY = 'puzzlinn_color_block_save_v1'; // games.js 의 storageKey 와 같게
   const GUEST_STAGE_LIMIT = 1;
@@ -27,21 +27,21 @@
   const STAR3 = 0.4; // 남은 시간이 이 비율 이상이면 별 3개
   const STAR2 = 0.15;
   const START_ITEMS = { freeze: 2, hammer: 2, magnet: 1, axe: 1 };
-  const ITEM_NAMES = { freeze: '얼음 시계', hammer: '망치', magnet: '자석', axe: '도끼' };
+  const ITEM_NAMES = { freeze: T('얼음 시계'), hammer: T('망치'), magnet: T('자석'), axe: T('도끼') };
   const REWARD_EVERY = 5; // 새 스테이지를 이만큼 깰 때마다 아이템 1개 (네 가지 중 랜덤)
 
   // top 윗면, side 앞면(두께), hi 빛 받는 모서리, low 그늘진 모서리. 순서는 생성기의 COLOR 번호와 같아요.
   const COLORS = [
-    { name: '빨강', top: '#d8393c', hi: '#e8605f', side: '#8f1d20', low: '#b42b2e' },
-    { name: '주황', top: '#fb8636', hi: '#ffa565', side: '#b9540f', low: '#da6d22' },
-    { name: '노랑', top: '#f9bd3a', hi: '#ffd573', side: '#b87f12', low: '#d89e26' },
-    { name: '초록', top: '#2fba43', hi: '#5fd66d', side: '#157a26', low: '#229a34' },
-    { name: '하늘', top: '#27b0dc', hi: '#66cdef', side: '#11749a', low: '#1c92bb' },
-    { name: '남색', top: '#3f3dcf', hi: '#6a68e8', side: '#24228c', low: '#3230ae' },
-    { name: '보라', top: '#8a36cf', hi: '#aa64e6', side: '#581b8d', low: '#7128ae' },
-    { name: '분홍', top: '#db51bc', hi: '#ee83d6', side: '#962b7e', low: '#b83e9d' },
-    { name: '청록', top: '#14606f', hi: '#2f8191', side: '#083843', low: '#0e4c59' },
-    { name: '진초록', top: '#1c5e25', hi: '#3a8144', side: '#0c3512', low: '#144a1c' }
+    { name: T('빨강'), top: '#d8393c', hi: '#e8605f', side: '#8f1d20', low: '#b42b2e' },
+    { name: T('주황'), top: '#fb8636', hi: '#ffa565', side: '#b9540f', low: '#da6d22' },
+    { name: T('노랑'), top: '#f9bd3a', hi: '#ffd573', side: '#b87f12', low: '#d89e26' },
+    { name: T('초록'), top: '#2fba43', hi: '#5fd66d', side: '#157a26', low: '#229a34' },
+    { name: T('하늘'), top: '#27b0dc', hi: '#66cdef', side: '#11749a', low: '#1c92bb' },
+    { name: T('남색'), top: '#3f3dcf', hi: '#6a68e8', side: '#24228c', low: '#3230ae' },
+    { name: T('보라'), top: '#8a36cf', hi: '#aa64e6', side: '#581b8d', low: '#7128ae' },
+    { name: T('분홍'), top: '#db51bc', hi: '#ee83d6', side: '#962b7e', low: '#b83e9d' },
+    { name: T('청록'), top: '#14606f', hi: '#2f8191', side: '#083843', low: '#0e4c59' },
+    { name: T('진초록'), top: '#1c5e25', hi: '#3a8144', side: '#0c3512', low: '#144a1c' }
   ];
 
   const $ = id => document.getElementById(id);
@@ -211,11 +211,11 @@
   ========================================================= */
   function renderStart() {
     const t = totals();
-    $('start-chip').textContent = `${t.total}개의 블록 퍼즐`;
+    $('start-chip').textContent = T`${t.total}개의 블록 퍼즐`;
     $('start-cleared').textContent = `${t.cleared} / ${t.total}`;
     $('start-stars').textContent = `★ ${t.stars} / ${t.maxStars}`;
     const n = firstOpenIdx();
-    $('btn-start-play').textContent = t.cleared && n >= 0 ? `스테이지 ${STAGES[n].id} 시작하기` : t.cleared ? '스테이지 고르기' : '시작하기';
+    $('btn-start-play').textContent = t.cleared && n >= 0 ? T`스테이지 ${STAGES[n].id} 시작하기` : t.cleared ? T('스테이지 고르기') : T('시작하기');
     renderAccountUi();
   }
 
@@ -234,7 +234,7 @@
         const inner = open
           ? `<b>${s.id}</b><span class="mini-stars">${[1, 2, 3].map(n => `<svg fill="${n <= stars ? '#f4c430' : '#d3d9e6'}"><use href="#ico-star" /></svg>`).join('')}</span>`
           : `<svg><use href="#ico-lock" /></svg><b>${s.id}</b>`;
-        return `<button type="button" class="cb-level${cls}" data-idx="${i}" aria-label="스테이지 ${s.id} ${label}${open ? '' : ' 잠김'}">${inner}</button>`;
+        return `<button type="button" class="cb-level${cls}" data-idx="${i}" aria-label="${T`스테이지 ${s.id}`} ${label}${open ? '' : ' ' + T('잠김')}">${inner}</button>`;
       }).join('');
       return `<div class="cb-level-section"><div class="section-header"><span class="section-title"><span class="diff-badge diff-${d}">${label}</span></span>` +
         `<span class="section-sub">${done} / ${list.length}</span></div><div class="cb-level-grid">${cells}</div></div>`;
@@ -247,7 +247,7 @@
 
   function tryOpenStage(idx) {
     if (needsLogin(idx)) return openAccountModal('locked');
-    if (!isUnlocked(idx)) return toast('앞 스테이지를 먼저 깨 주세요');
+    if (!isUnlocked(idx)) return toast(T('앞 스테이지를 먼저 깨 주세요'));
     startStage(idx);
   }
 
@@ -770,7 +770,7 @@
     if (state[i].ice > 0) {
       pulse(i, 'shake');
       play('no');
-      toast(`블록이 ${state[i].ice}개 더 나가면 얼음이 녹아요`);
+      toast(T`블록이 ${state[i].ice}개 더 나가면 얼음이 녹아요`);
       return;
     }
     const grid = E.occupancy(level, state);
@@ -999,11 +999,11 @@
     $('hud-bar').style.width = `${(left / level.time) * 100}%`;
     box.classList.toggle('low', left <= 10 && frozen <= 0 && !finished);
     box.classList.toggle('frozen', frozen > 0);
-    $('hud-timek').textContent = frozen > 0 ? `멈춤 ${Math.ceil(frozen)}초` : '남은 시간';
+    $('hud-timek').textContent = frozen > 0 ? T`멈춤 ${Math.ceil(frozen)}초` : T('남은 시간');
     $('board-wrap').classList.toggle('frozen', frozen > 0);
   }
   function renderHud() {
-    $('hud-left').textContent = `${E.layersLeft(state)}개`;
+    $('hud-left').textContent = T`${E.layersLeft(state)}개`;
     renderTime();
   }
 
@@ -1044,9 +1044,9 @@
     }).join('');
     $('clear-time').textContent = fmtTime(used);
     $('clear-left').textContent = fmtTime(Math.floor(left));
-    $('clear-desc').textContent = stars === 3 ? '여유 있게 모두 내보냈어요'
-      : itemsUsed ? '아이템을 쓰지 않으면 별 3개까지 받을 수 있어요' : '시간을 더 남기면 별이 늘어나요';
-    if (reward) $('clear-reward').textContent = `새 스테이지 ${REWARD_EVERY}개 클리어! ${ITEM_NAMES[reward]} 1개를 받았어요`;
+    $('clear-desc').textContent = stars === 3 ? T('여유 있게 모두 내보냈어요')
+      : itemsUsed ? T('아이템을 쓰지 않으면 별 3개까지 받을 수 있어요') : T('시간을 더 남기면 별이 늘어나요');
+    if (reward) $('clear-reward').textContent = T`새 스테이지 ${REWARD_EVERY}개 클리어! ${ITEM_NAMES[reward]} 1개를 받았어요`;
     $('clear-reward').style.display = reward ? '' : 'none';
     $('btn-clear-next').style.display = stageIdx + 1 < STAGES.length ? '' : 'none';
     setTimeout(() => finished && onScreen('game') && openModal('modal-clear'), 650);
@@ -1062,14 +1062,14 @@
     }
     setMode(null);
     play('lose');
-    $('fail-desc').textContent = `블록 ${E.layersLeft(state)}개가 남았어요. 문 앞을 막은 블록부터 비켜 보세요.`;
+    $('fail-desc').textContent = T`블록 ${E.layersLeft(state)}개가 남았어요. 문 앞을 막은 블록부터 비켜 보세요.`;
     setTimeout(() => finished && onScreen('game') && openModal('modal-fail'), 350);
   }
 
   /* =========================================================
      8. 아이템
   ========================================================= */
-  const MODE_TEXT = { hammer: '부술 블록을 누르세요', magnet: '블록을 누르면 같은 색이 모두 빠져나가요', axe: '한 칸씩 쪼갤 블록을 누르세요' };
+  const MODE_TEXT = { hammer: T('부술 블록을 누르세요'), magnet: T('블록을 누르면 같은 색이 모두 빠져나가요'), axe: T('한 칸씩 쪼갤 블록을 누르세요') };
   function renderItems() {
     Object.keys(START_ITEMS).forEach(k => {
       const btn = $(`item-${k}`);
@@ -1095,9 +1095,9 @@
     $(`item-${k}`).addEventListener('click', () => {
       if (finished || paused()) return;
       if (mode === k) return setMode(null);
-      if (save.items[k] <= 0) return toast(`새 스테이지를 ${REWARD_EVERY}개 깰 때마다 아이템을 하나 받아요`);
+      if (save.items[k] <= 0) return toast(T`새 스테이지를 ${REWARD_EVERY}개 깰 때마다 아이템을 하나 받아요`);
       if (k !== 'freeze') return setMode(k);
-      if (frozen > 0) return toast('이미 시간이 멈춰 있어요');
+      if (frozen > 0) return toast(T('이미 시간이 멈춰 있어요'));
       setMode(null);
       spend(k);
       startClock();
@@ -1134,7 +1134,7 @@
     if (k === 'axe' && !E.canSplit(state[i])) {
       pulse(i, 'shake');
       play('no');
-      return toast(state[i].c2 != null ? '두 겹 블록은 쪼갤 수 없어요' : '한 칸 블록은 더 쪼갤 수 없어요');
+      return toast(state[i].c2 != null ? T('두 겹 블록은 쪼갤 수 없어요') : T('한 칸 블록은 더 쪼갤 수 없어요'));
     }
     startClock();
     hideHand();
@@ -1164,11 +1164,11 @@
   ========================================================= */
   const demo = (blocks, extra) => `<svg viewBox="-20 ${extra ? '20 340 200' : '35 340 140'}">${blocks.map(b => `<g transform="translate(${b.x * U} ${b.y * U})">${blockArt(b)}</g>`).join('')}${extra || ''}</svg>`;
   const INTROS = {
-    1: { key: 'rules', pill: '놀이 방법', title: '같은 색 문으로 내보내요', text: '블록을 끌어서 같은 색 문으로 밀면 빠져나가요. 시간 안에 모두 내보내면 클리어! 시간은 첫 블록을 만질 때부터 흘러요.', art: () => demo([{ s: 'h2', x: 0, y: 0.5, c: 5 }], `<g transform="translate(228 50)"><rect width="50" height="100" rx="6" fill="${COLORS[5].top}"/><path d="M17 38L35 50 17 62Z" fill="#ffffff"/></g><path d="M60 185H215M195 168L215 185 195 202" fill="none" stroke="#4a5270" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`) },
-    3: { key: 'items', pill: '아이템', title: '막히면 아이템을 써 보세요', text: '얼음 시계는 시간을 15초 멈추고, 망치는 블록 하나를 부숴요. 자석은 같은 색 블록을 한꺼번에 빼내고, 도끼는 블록 하나를 한 칸씩 쪼개요. 아이템을 쓰면 별은 2개까지예요.', art: () => '' },
-    5: { key: 'arrow', pill: '새 블록', title: '화살표 블록', text: '화살표가 그려진 블록은 그 방향으로만 움직여요. 다른 블록을 비켜 길을 내 주세요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 3, ax: 'h' }]) },
-    9: { key: 'ice', pill: '새 블록', title: '얼음 블록', text: '얼어 있는 블록은 움직일 수 없어요. 적힌 숫자만큼 다른 블록이 나가면 얼음이 녹아요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 1, ice: 2 }]) },
-    14: { key: 'layer', pill: '새 블록', title: '두 겹 블록', text: '겉 색의 문으로 먼저 보내면 겉이 벗겨지고 속 색 블록이 남아요. 속 색의 문으로 한 번 더 보내 주세요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 7, c2: 2 }]) }
+    1: { key: 'rules', pill: T('놀이 방법'), title: T('같은 색 문으로 내보내요'), text: T('블록을 끌어서 같은 색 문으로 밀면 빠져나가요. 시간 안에 모두 내보내면 클리어! 시간은 첫 블록을 만질 때부터 흘러요.'), art: () => demo([{ s: 'h2', x: 0, y: 0.5, c: 5 }], `<g transform="translate(228 50)"><rect width="50" height="100" rx="6" fill="${COLORS[5].top}"/><path d="M17 38L35 50 17 62Z" fill="#ffffff"/></g><path d="M60 185H215M195 168L215 185 195 202" fill="none" stroke="#4a5270" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`) },
+    3: { key: 'items', pill: T('아이템'), title: T('막히면 아이템을 써 보세요'), text: T('얼음 시계는 시간을 15초 멈추고, 망치는 블록 하나를 부숴요. 자석은 같은 색 블록을 한꺼번에 빼내고, 도끼는 블록 하나를 한 칸씩 쪼개요. 아이템을 쓰면 별은 2개까지예요.'), art: () => '' },
+    5: { key: 'arrow', pill: T('새 블록'), title: T('화살표 블록'), text: T('화살표가 그려진 블록은 그 방향으로만 움직여요. 다른 블록을 비켜 길을 내 주세요.'), art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 3, ax: 'h' }]) },
+    9: { key: 'ice', pill: T('새 블록'), title: T('얼음 블록'), text: T('얼어 있는 블록은 움직일 수 없어요. 적힌 숫자만큼 다른 블록이 나가면 얼음이 녹아요.'), art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 1, ice: 2 }]) },
+    14: { key: 'layer', pill: T('새 블록'), title: T('두 겹 블록'), text: T('겉 색의 문으로 먼저 보내면 겉이 벗겨지고 속 색 블록이 남아요. 속 색의 문으로 한 번 더 보내 주세요.'), art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 7, c2: 2 }]) }
   };
   function showIntro() {
     const it = INTROS[level.id];
@@ -1267,16 +1267,16 @@
     }
     accBtn.style.display = '';
     if (loggedIn() && st && st.user) {
-      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || T('플레이어');
       loginBtn.style.display = 'none';
       note.style.display = 'block';
-      note.textContent = `${name}님 · 진행 상황이 계정에 저장되고 있어요`;
+      note.textContent = T`${name}님 · 진행 상황이 계정에 저장되고 있어요`;
       accBtn.classList.add('signed-in');
       accBtn.textContent = name.slice(0, 1).toUpperCase();
     } else {
       loginBtn.style.display = 'inline-flex';
       note.style.display = 'block';
-      note.textContent = `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지를 체험할 수 있어요`;
+      note.textContent = T`로그인 없이 ${GUEST_STAGE_LIMIT}스테이지를 체험할 수 있어요`;
       accBtn.classList.remove('signed-in');
       accBtn.innerHTML = '<svg width="20" height="20"><use href="#ico-user" /></svg>';
     }
@@ -1285,11 +1285,11 @@
   function openAccountModal(reason) {
     const st = Auth ? Auth.getState() : null;
     if (loggedIn() && st && st.user) {
-      const name = (st.profile && st.profile.nickname) || st.user.displayName || '플레이어';
+      const name = (st.profile && st.profile.nickname) || st.user.displayName || T('플레이어');
       const t = totals();
       $('account-pill').textContent = st.isAdmin ? 'ADMIN' : 'MY ACCOUNT';
-      $('account-title').textContent = '내 계정';
-      $('account-desc').textContent = `컬러 블록 클리어 ${t.cleared} / ${t.total} · ★ ${t.stars}`;
+      $('account-title').textContent = T('내 계정');
+      $('account-desc').textContent = T`컬러 블록 클리어 ${t.cleared} / ${t.total} · ★ ${t.stars}`;
       $('account-profile').style.display = 'flex';
       $('account-avatar').textContent = name.slice(0, 1).toUpperCase();
       $('account-name').textContent = name;
@@ -1298,10 +1298,10 @@
       $('btn-account-logout').style.display = 'inline-flex';
     } else {
       $('account-pill').textContent = 'LOGIN';
-      $('account-title').textContent = reason === 'locked' ? '로그인이 필요해요' : '로그인 / 회원가입';
+      $('account-title').textContent = reason === 'locked' ? T('로그인이 필요해요') : T('로그인 / 회원가입');
       $('account-desc').innerHTML =
-        (reason === 'locked' ? `로그인 없이 ${GUEST_STAGE_LIMIT}스테이지까지 체험할 수 있어요.<br />` : '') +
-        '구글 계정으로 로그인하면 모든 스테이지가 열리고<br />푼 곳까지 저장돼서 다음에 이어서 할 수 있어요.';
+        (reason === 'locked' ? T`로그인 없이 ${GUEST_STAGE_LIMIT}스테이지까지 체험할 수 있어요.<br />` : '') +
+        T('구글 계정으로 로그인하면 모든 스테이지가 열리고<br />푼 곳까지 저장돼서 다음에 이어서 할 수 있어요.');
       $('account-profile').style.display = 'none';
       $('btn-account-google').style.display = 'inline-flex';
       $('btn-account-logout').style.display = 'none';
@@ -1311,7 +1311,7 @@
 
   async function startGoogleLogin() {
     if (!authActive()) {
-      toast('로그인 준비 중이에요');
+      toast(T('로그인 준비 중이에요'));
       return;
     }
     try {
@@ -1320,7 +1320,7 @@
     } catch (err) {
       const code = err && err.code;
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-      toast(code === 'auth/unauthorized-domain' ? '이 주소가 Firebase 승인 도메인에 없어요' : '로그인에 실패했어요. 잠시 후 다시 시도해 주세요');
+      toast(code === 'auth/unauthorized-domain' ? T('이 주소가 Firebase 승인 도메인에 없어요') : T('로그인에 실패했어요. 잠시 후 다시 시도해 주세요'));
       console.error('[login]', err);
     }
   }
@@ -1332,7 +1332,7 @@
   $('btn-account-logout').addEventListener('click', async () => {
     modalAccount.classList.remove('open');
     await Auth.signOut();
-    toast('로그아웃했어요');
+    toast(T('로그아웃했어요'));
   });
   $('signup-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1341,10 +1341,10 @@
     try {
       await Auth.completeSignup($('signup-nickname').value);
       modalSignup.classList.remove('open');
-      toast('가입 완료! 진행 상황이 계정에 저장돼요');
+      toast(T('가입 완료! 진행 상황이 계정에 저장돼요'));
     } catch (err) {
       console.error('[signup]', err);
-      toast('가입에 실패했어요. 다시 시도해 주세요');
+      toast(T('가입에 실패했어요. 다시 시도해 주세요'));
     } finally {
       btn.disabled = false;
     }
@@ -1376,7 +1376,7 @@
         } catch (err) {
           ok = false;
           console.error('[load]', err);
-          toast('계정 기록을 불러오지 못했어요. 새로고침해 주세요');
+          toast(T('계정 기록을 불러오지 못했어요. 새로고침해 주세요'));
         }
         if (seq !== authSeq) return;
         currentUid = uid;

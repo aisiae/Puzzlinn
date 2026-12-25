@@ -94,7 +94,7 @@
   /* 회원가입: 첫 로그인 뒤 닉네임을 받아 users/{uid} 문서를 만듭니다. */
   async function completeSignup(nickname) {
     if (!state.user) throw new Error('not-signed-in');
-    const clean = String(nickname || '').trim().slice(0, 12) || state.user.displayName || '플레이어';
+    const clean = String(nickname || '').trim().slice(0, 12) || state.user.displayName || (global.T ? global.T('플레이어') : '플레이어');
     const ts = firebase.firestore.FieldValue.serverTimestamp();
     const profile = {
       nickname: clean,
