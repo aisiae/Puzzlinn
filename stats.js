@@ -30,6 +30,7 @@
     'arrow.html': 'arrow',
     'sudoku.html': 'sudoku',
     'honeycomb.html': 'honeycomb',
+    'yarn.html': 'yarn',
     'mushroom.html': 'mushroom'
   };
 

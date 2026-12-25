@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>실타래 공방 — 퍼즐린</title>
+<link rel="stylesheet" href="yarn.css">
+<main>
+<header><a href="index.html">‹ 퍼즐린</a><button id="levels">스테이지 목록</button></header>
+<h1><img src="yarn.svg" alt="">실타래 공방</h1>
+<section>
+<div class="line"><strong id="stage"></strong><span id="moves"></span></div>
+<div id="board"></div>
+<p role="status" id="note"></p>
+</section>
+<footer><button id="undo">↶ 되돌리기</button><button id="hint">✧ 힌트</button><button id="reset">⟳ 다시</button></footer>
+<p>맨 위 실을 빈 실패나 같은 색 위로 옮겨요.<br>한 색씩 네 겹을 감으면 완성이에요.</p>
+<a id="login" hidden href="index.html">퍼즐린 홈에서 로그인하고 다음 판 열기</a>
+<dialog><h2></h2><div id="choices"></div><button id="close">닫기</button></dialog>
+</main>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="stats.js"></script>
+<script src="yarn-engine.js"></script>
+<script src="yarn.js"></script>
+</html>

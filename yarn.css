@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0;color:#533533;font: bold 15px/1.6 system-ui,sans-serif;background-color:#fff7ed;background-image:linear-gradient(#cc856313 50%,transparent 50%),linear-gradient(90deg,#cc856313 50%,transparent 50%);background-size:36px 36px}
+main{max-width:580px;margin:auto;padding:16px;text-align:center}
+header,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button{border:none;border-radius:15px;background:#fffaf2;box-shadow:0 3px #d5b299;padding:10px 14px}
+button:disabled{opacity:.45;cursor:default}
+button:active{transform:translateY(2px)}
+h1{display:flex;align-items:center;justify-content:center;letter-spacing:-2px;margin:2vh 0;font-size:clamp(27px,6vw,38px)}
+img{width:1.8em;margin-right:6px}
+section,dialog{background:#fffdf6;border-radius:28px;border:3px solid #b97a54;outline:2px dashed #ecc8a8;outline-offset:-10px;box-shadow:0 6px #b97a54,0 14px 30px #965b3621;padding:22px 16px;color:inherit}
+.line{margin:0 8px;color:#92604e;font-size:14px}
+strong,#hint,#next{background:#a83b59;color:white}
+strong{border-radius:30px;padding:5px 14px}
+#board{display:grid;justify-content:center;place-items:center;gap:20px 4px;padding:32px 0 14px;min-height:clamp(236px,40vh,390px)}
+.spool{position:relative;background:none;padding:0;box-shadow:none;width:100%;max-width:106px;transition:translate .18s}
+.spool svg{display:block;width:100%;filter:drop-shadow(0 5px 2px #6d40272b)}
+.selected{translate:0 -13px;background:#ffe1e4;outline:2px dashed #b23e60}
+.target{background:#dcf6e9;outline:2px dashed #429972}
+.spool:after{content:attr(data-label);display:block;font-size:13px;color:#8a5b49}
+p{font-size:14px;color:#826156;margin:20px 0 8px}
+#note{color:#993452;margin:8px 0 3px}
+footer{margin-top:24px}
+footer button{flex:auto;padding:12px 4px}
+dialog{width:min(92%,425px);padding:26px}
+dialog::backdrop{background:#35152477}
+#choices{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px}
+#choices button{padding:7px 0}
+#choices small{display:block;color:#b85e25;font-size:10px}
+#next{grid-column:1/-1}
+#login{text-decoration:underline}
