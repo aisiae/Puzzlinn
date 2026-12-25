@@ -1,28 +1,69 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>실타래 공방 — 퍼즐린</title>
-<link rel="stylesheet" href="yarn.css">
-<main>
-<header><a href="index.html">‹ 퍼즐린</a><button id="levels">스테이지 목록</button></header>
-<h1><img src="yarn.svg" alt="">실타래 공방</h1>
-<section>
-<div class="line"><strong id="stage"></strong><span id="moves"></span></div>
-<div id="board"></div>
-<p role="status" id="note"></p>
-</section>
-<footer><button id="undo">↶ 되돌리기</button><button id="hint">✧ 힌트</button><button id="reset">⟳ 다시</button></footer>
-<p>맨 위 실을 빈 실패나 같은 색 위로 옮겨요.<br>한 색씩 네 겹을 감으면 완성이에요.</p>
-<a id="login" hidden href="index.html">퍼즐린 홈에서 로그인하고 다음 판 열기</a>
-<dialog><h2></h2><div id="choices"></div><button id="close">닫기</button></dialog>
-</main>
+<head>
+  <meta charset="UTF-8" />
+  <!-- 휴대폰에서는 브라우저 기본 두 손가락 확대를 그대로 씁니다 (user-scalable=no 쓰지 않음) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#f6e7d3" />
+  <title>실타래 공방 — 퍼즐린</title>
+  <meta name="description" content="실타래 공방: 실뭉치를 슬롯에 올려 실로 짠 그림을 한 가닥씩 풀어내는 색깔 정리 퍼즐 게임. 그림 50장 무료." />
+  <link rel="canonical" href="https://www.puzzlinn.com/yarn.html" />
+  <link rel="stylesheet" href="yarn.css" />
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2199437791118691"
+       crossorigin="anonymous"></script>
+</head>
+<body>
+  <main id="game">
+    <header>
+      <a class="round" href="index.html" aria-label="퍼즐린 홈으로">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+      </a>
+      <h1><span id="stage-no">실타래 공방</span><small id="stage-name"></small></h1>
+      <button class="round" id="btn-help" aria-label="게임 방법">
+        <svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 1.9v.6M12 17.8v.1" /></svg>
+      </button>
+      <button class="round" id="btn-restart" aria-label="처음부터 다시">
+        <svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v4.3h-4.3" /></svg>
+      </button>
+      <button class="round" id="btn-levels" aria-label="스테이지 고르기">
+        <svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z" /></svg>
+      </button>
+    </header>
+
+    <div id="play">
+      <div class="left">
+        <div class="hanging">
+          <div class="rod"></div>
+          <div id="board"><canvas id="picture" role="img"></canvas></div>
+          <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+        </div>
+        <div id="slots" aria-label="실뭉치를 올리는 슬롯"></div>
+      </div>
+      <div class="right">
+        <p id="note" role="status"></p>
+        <div id="tray" aria-label="실뭉치"></div>
+        <div id="items"></div>
+      </div>
+      <canvas id="threads" aria-hidden="true"></canvas>
+    </div>
+    <a id="login" href="index.html" hidden>퍼즐린 홈에서 로그인하면 모든 그림이 열려요</a>
+  </main>
+
+  <dialog id="dlg"><div id="dlg-body"></div></dialog>
+
   <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script src="auth.js"></script>
   <script src="stats.js"></script>
-<script src="yarn-engine.js"></script>
-<script src="yarn.js"></script>
+  <script src="yarn-engine.js"></script>
+  <script src="yarn-stages.js"></script>
+  <script src="yarn.js"></script>
+</body>
 </html>

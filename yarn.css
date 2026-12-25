@@ -1,31 +1,189 @@
-*{box-sizing:border-box}
-body{margin:0;color:#533533;font: bold 15px/1.6 system-ui,sans-serif;background-color:#fff7ed;background-image:linear-gradient(#cc856313 50%,transparent 50%),linear-gradient(90deg,#cc856313 50%,transparent 50%);background-size:36px 36px}
-main{max-width:580px;margin:auto;padding:16px;text-align:center}
-header,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
-button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
-button{border:none;border-radius:15px;background:#fffaf2;box-shadow:0 3px #d5b299;padding:10px 14px}
-button:disabled{opacity:.45;cursor:default}
-button:active{transform:translateY(2px)}
-h1{display:flex;align-items:center;justify-content:center;letter-spacing:-2px;margin:2vh 0;font-size:clamp(27px,6vw,38px)}
-img{width:1.8em;margin-right:6px}
-section,dialog{background:#fffdf6;border-radius:28px;border:3px solid #b97a54;outline:2px dashed #ecc8a8;outline-offset:-10px;box-shadow:0 6px #b97a54,0 14px 30px #965b3621;padding:22px 16px;color:inherit}
-.line{margin:0 8px;color:#92604e;font-size:14px}
-strong,#hint,#next{background:#a83b59;color:white}
-strong{border-radius:30px;padding:5px 14px}
-#board{display:grid;justify-content:center;place-items:center;gap:20px 4px;padding:32px 0 14px;min-height:clamp(236px,40vh,390px)}
-.spool{position:relative;background:none;padding:0;box-shadow:none;width:100%;max-width:106px;transition:translate .18s}
-.spool svg{display:block;width:100%;filter:drop-shadow(0 5px 2px #6d40272b)}
-.selected{translate:0 -13px;background:#ffe1e4;outline:2px dashed #b23e60}
-.target{background:#dcf6e9;outline:2px dashed #429972}
-.spool:after{content:attr(data-label);display:block;font-size:13px;color:#8a5b49}
-p{font-size:14px;color:#826156;margin:20px 0 8px}
-#note{color:#993452;margin:8px 0 3px}
-footer{margin-top:24px}
-footer button{flex:auto;padding:12px 4px}
-dialog{width:min(92%,425px);padding:26px}
-dialog::backdrop{background:#35152477}
-#choices{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px}
-#choices button{padding:7px 0}
-#choices small{display:block;color:#b85e25;font-size:10px}
-#next{grid-column:1/-1}
-#login{text-decoration:underline}
+/* =========================================================
+   실타래 공방 — 스타일 (yarn.css)
+   밝은 뜨개 공방 느낌. 실 색은 yarn.js 의 COLORS 에 있어요.
+========================================================= */
+:root {
+  --paper: #f6e7d3;
+  --check: rgba(196, 128, 92, 0.1);
+  --ink: #4c3340;
+  --soft: #8a6467;
+  --berry: #a93a5e;
+  --berry-deep: #7f2646;
+  --wood: #d79a62;
+  --wood-deep: #a2643a;
+  --loom: #6b4d5c;
+  --tray: #ecd2b4;
+  --gap: 10px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { touch-action: manipulation; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 700 15px/1.5 Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  background: var(--paper);
+  background-image: linear-gradient(var(--check) 50%, transparent 50%), linear-gradient(90deg, var(--check) 50%, transparent 50%);
+  background-size: 36px 36px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--berry); outline-offset: 2px; }
+
+#game {
+  /* 휴대폰: 그림 + 슬롯 + 실뭉치 + 아이템이 한 화면에 들어가도록 그림 크기를 맞춤 */
+  --board: clamp(220px, min(100vw - 28px, 100dvh - 476px), 460px);
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 8px 12px 12px;
+}
+
+/* ---------- 머리 ---------- */
+header { display: flex; align-items: center; gap: 8px; height: 46px; }
+header h1 { flex: 1; min-width: 0; margin: 0; font-size: 17px; line-height: 1.15; letter-spacing: -0.02em; }
+header small { display: block; font-size: 12px; color: var(--soft); }
+.round {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; color: inherit;
+  display: grid; place-items: center;
+  background: #fffaf1; box-shadow: 0 2px 0 #d9b896;
+}
+.round:active { transform: translateY(2px); box-shadow: none; }
+.round svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- 그림 (나무 봉에 걸린 뜨개) ---------- */
+#play { position: relative; }
+#threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.hanging { width: var(--board); margin: 6px auto 0; }
+.rod {
+  height: 12px; margin: 0 -9px; border-radius: 6px; position: relative; z-index: 1;
+  background: linear-gradient(#efbd87, var(--wood) 45%, var(--wood-deep));
+}
+#board {
+  width: var(--board); height: var(--board);
+  background-color: var(--loom);
+  /* 다 풀린 자리에 보이는 세로 날실 */
+  background-image: repeating-linear-gradient(90deg, rgba(255, 236, 214, 0.17) 0 1px, transparent 1px 9px);
+  box-shadow: inset 0 0 0 3px rgba(60, 30, 40, 0.25), 0 6px 14px rgba(120, 70, 50, 0.22);
+}
+#picture { display: block; width: 100%; height: 100%; }
+.progress { height: 6px; background: #dcbd9c; overflow: hidden; border-radius: 0 0 6px 6px; }
+.progress i { display: block; height: 100%; width: 0; background: var(--berry); }
+
+/* ---------- 슬롯 ---------- */
+#slots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; height: 58px; }
+.slot {
+  position: relative; width: 52px; height: 58px; flex: 0 1 52px; border-radius: 12px;
+  background: #dfbf9f; box-shadow: inset 0 3px 5px rgba(110, 60, 40, 0.28);
+}
+.slot.plus {
+  background: transparent; box-shadow: none; border: 2px dashed #b98662; color: var(--berry-deep);
+  font-size: 24px; line-height: 1;
+}
+.slot.plus small { display: block; font-size: 11px; margin-top: 2px; }
+.slot.plus:disabled { opacity: 0.4; }
+.slot.warn { animation: warn 0.7s ease-in-out infinite alternate; }
+@keyframes warn { to { box-shadow: inset 0 0 0 3px #d8404c; } }
+.slot.aim, .spool.aim { outline: 3px solid var(--berry); outline-offset: -1px; border-radius: 12px; cursor: pointer; }
+.slot .bobbin { position: absolute; inset: 0; width: 100%; height: 100%; }
+.slot .bobbin svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- 실뭉치 줄 ---------- */
+#note {
+  height: 26px; margin: 5px 0 3px; text-align: center; font-size: 13.5px; line-height: 26px; color: var(--berry-deep);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#tray {
+  display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: 0 6px;
+  height: 218px; padding: 8px 10px 0; overflow: hidden; border-radius: 18px;
+  background: var(--tray); box-shadow: inset 0 3px 0 #dcb993;
+}
+.col { position: relative; }
+.col.slide { animation: slide 0.22s ease-out; }
+@keyframes slide { from { transform: translateY(50px); } }
+.spool { display: block; width: 100%; height: 50px; position: relative; }
+.spool svg { display: block; height: 58px; width: 100%; margin-top: -4px; pointer-events: none; }
+.spool:disabled svg { filter: brightness(0.9) saturate(0.85); transform: scale(0.88); }
+.spool.front svg { filter: drop-shadow(0 3px 2px rgba(110, 60, 40, 0.35)); }
+.spool.front:active svg { transform: translateY(2px) scale(0.96); }
+.spool.tip svg { animation: tip 0.7s ease-in-out infinite alternate; }
+@keyframes tip { to { transform: translateY(-5px) scale(1.07); } }
+.more { position: absolute; right: 0; left: 0; bottom: 3px; text-align: center; font-size: 11px; color: var(--ink); }
+.more b { background: #fffaf1; border-radius: 9px; padding: 1px 8px; }
+.num { font: 800 15px Pretendard, "Apple SD Gothic Neo", system-ui, sans-serif; fill: #fff; stroke: #3b2733; stroke-width: 3.6px; paint-order: stroke; text-anchor: middle; }
+
+.fly { position: fixed; z-index: 5; pointer-events: none; }
+.fly svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- 아이템 ---------- */
+#items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.item {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; height: 48px;
+  border-radius: 14px; background: var(--berry); color: #fff; font-size: 14px; box-shadow: 0 4px 0 var(--berry-deep);
+}
+.item:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--berry-deep); }
+.item:disabled { background: #c6a39d; box-shadow: 0 4px 0 #ab8781; }
+.item[aria-pressed="true"] { background: #fffaf1; color: var(--berry-deep); }
+.item svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.item b { position: absolute; top: -6px; right: -3px; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 11px; background: #ffd04a; color: var(--ink); font-size: 12.5px; line-height: 21px; }
+
+#login { display: block; margin: 12px 0 0; text-align: center; color: var(--berry-deep); font-size: 13.5px; }
+
+/* ---------- 창 ---------- */
+dialog {
+  width: min(92vw, 430px); max-height: 88dvh; padding: 0; border: 0; border-radius: 24px; color: inherit;
+  background: #fffaf1; box-shadow: 0 20px 50px rgba(60, 25, 40, 0.4); overflow: auto;
+}
+dialog::backdrop { background: rgba(62, 32, 48, 0.55); }
+#dlg-body { padding: 22px 18px 18px; text-align: center; }
+#dlg-body h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.03em; }
+#dlg-body p { margin: 0 0 14px; font-weight: 500; color: #6d4b52; word-break: keep-all; }
+.finished { width: min(62vw, 250px); aspect-ratio: 1; display: block; margin: 8px auto 10px; border: 8px solid var(--wood); border-radius: 6px; }
+.stars { font-size: 34px; line-height: 1.1; color: #f0ae1d; letter-spacing: 4px; margin-bottom: 6px; }
+.stars i { font-style: normal; color: #e4d1bb; }
+.cta, .ghost { display: block; width: 100%; height: 50px; margin-top: 9px; border-radius: 15px; font-size: 16px; }
+a.cta { line-height: 50px; text-decoration: none; }
+.cta { background: var(--berry); color: #fff; }
+.ghost { background: #f0ddc6; }
+.how { list-style: none; margin: 10px 0 14px; padding: 0; text-align: left; font-weight: 500; }
+.how li { padding: 9px 2px; border-top: 1px solid #ecd9c3; word-break: keep-all; }
+.how b { color: var(--berry-deep); }
+.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 6px 0 14px; }
+.levels h3 { grid-column: 1 / -1; margin: 8px 0 0; font-size: 14px; text-align: left; color: var(--soft); }
+.levels button { border-radius: 11px; background: #f3e2cd; padding: 5px 5px 3px; font-size: 13px; line-height: 1.25; }
+.levels button:disabled { opacity: 0.45; }
+.levels .now { box-shadow: 0 0 0 3px var(--berry); }
+.levels canvas, .levels .q { display: block; width: 100%; aspect-ratio: 1; border-radius: 7px; image-rendering: pixelated; }
+.levels .q { display: grid; place-items: center; background: #dcbd9c; color: #fffaf1; font-size: 20px; }
+.levels small { display: block; height: 13px; font-size: 10px; line-height: 13px; color: #a8650d; }
+
+/* 키가 작은 휴대폰: 실뭉치를 3줄만 보여 줌 (yarn.js 의 SHORT 와 같은 조건) */
+@media (max-height: 760px) and (max-width: 859px) {
+  #game { --board: clamp(200px, min(100vw - 28px, 100dvh - 424px), 460px); }
+  #tray { height: 166px; }
+}
+
+/* ---------- PC: 왼쪽 그림, 오른쪽 실뭉치 ---------- */
+@media (min-width: 860px) {
+  #game { --board: clamp(320px, 100dvh - 196px, 620px); max-width: 1080px; padding-top: 14px; }
+  #play { display: grid; grid-template-columns: auto minmax(330px, 400px); justify-content: center; gap: 44px; align-items: center; }
+  .left { padding: 0 9px; }
+  .slot { width: 62px; flex-basis: 62px; height: 66px; }
+  #slots { height: 66px; gap: 9px; }
+  #tray { height: 326px; padding-top: 12px; }
+  .spool { height: 76px; }
+  .spool svg { height: 82px; }
+  #note { font-size: 15.5px; height: 32px; line-height: 32px; margin-bottom: 8px; white-space: nowrap; }
+  .item { height: 56px; }
+  .spool.front:hover svg { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .col.slide, .spool.tip svg, .slot.warn { animation: none; }
+  .slot.warn { box-shadow: inset 0 0 0 3px #d8404c; }
+  .spool.tip { outline: 3px solid var(--berry); border-radius: 12px; }
+}
