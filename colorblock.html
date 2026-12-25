@@ -7,10 +7,10 @@
   <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#4b2015" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-title" content="퍼즐린" />
   <title>컬러 블록 — 퍼즐린</title>
-  <meta name="description" content="무료 온라인 블록 퍼즐 컬러 블록: 블록을 끌어 같은 색 문으로 내보내세요. 화살표, 얼음, 두 겹 블록이 나오는 50스테이지를 설치 없이 바로 즐겨요." />
+  <meta name="description" content="무료 온라인 블록 퍼즐 컬러 블록: 블록을 끌어 같은 색 문으로 내보내세요. 화살표, 얼음, 두 겹 블록이 나오는 100스테이지, 매주 금요일 새 스테이지가 추가돼요." />
   <link rel="canonical" href="https://www.puzzlinn.com/colorblock.html" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="colorblock.css" />
@@ -81,7 +81,7 @@
           <a href="index.html" class="icon-btn" aria-label="퍼즐린 홈으로" title="퍼즐린 홈">
             <svg width="20" height="20"><use href="#ico-back" /></svg>
           </a>
-          <span class="tag-chip">50개의 블록 퍼즐</span>
+          <span id="start-chip" class="tag-chip">블록 퍼즐</span>
         </div>
         <div class="top-right-group">
           <button id="btn-account" class="icon-btn account-btn" aria-label="내 계정 / 로그인" title="내 계정 / 로그인">
@@ -93,9 +93,10 @@
       <div class="cb-start-center">
         <div class="cb-emblem" aria-hidden="true">
           <svg viewBox="0 0 200 200">
-            <rect x="18" y="18" width="164" height="164" rx="16" fill="#9a4f38" />
-            <rect x="34" y="34" width="132" height="132" rx="3" fill="#602c1e" />
-            <path d="M78 34V166M122 34V166M34 78H166M34 122H166" stroke="#4a2016" stroke-width="2" />
+            <rect x="16" y="22" width="168" height="166" rx="16" fill="#23283a" />
+            <rect x="16" y="16" width="168" height="166" rx="16" fill="#3d445c" />
+            <rect x="34" y="34" width="132" height="132" rx="3" fill="#8790af" />
+            <path d="M78 34V166M122 34V166M34 78H166M34 122H166" stroke="#6d7594" stroke-width="2" />
             <rect x="167" y="34" width="15" height="88" rx="3" fill="#8a36cf" />
             <rect x="34" y="167" width="88" height="15" rx="3" fill="#f9bd3a" />
             <rect x="18" y="78" width="15" height="44" rx="3" fill="#2fba43" />
@@ -112,9 +113,9 @@
           <p class="title-sub">블록을 끌어 같은 색 문으로<br />시간 안에 모두 내보내세요</p>
         </div>
         <div class="summary-pill">
-          <span>완성 <strong id="start-cleared">0 / 50</strong></span>
+          <span>완성 <strong id="start-cleared">0 / 100</strong></span>
           <span class="pill-sep"></span>
-          <span>총 별 <strong id="start-stars">★ 0 / 150</strong></span>
+          <span>총 별 <strong id="start-stars">★ 0 / 300</strong></span>
         </div>
       </div>
 
@@ -140,12 +141,12 @@
         </div>
         <div class="star-pill">
           <svg width="14" height="14" fill="#f4c430"><use href="#ico-star" /></svg>
-          <span id="levels-stars">0 / 150</span>
+          <span id="levels-stars">0 / 300</span>
         </div>
       </div>
       <div class="gallery-note">
         <span>앞 판을 깨면 다음 판이 열려요</span>
-        <span id="levels-progress">0 / 50</span>
+        <span id="levels-progress">0 / 100</span>
       </div>
       <div id="levels-scroll" class="cb-levels-scroll"></div>
     </section>

@@ -1,11 +1,12 @@
 /* =========================================================
    컬러 블록 — 스테이지 생성기
-     node tools/gen_colorblock.js            50판을 새로 만들어 colorblock-stages.js 저장
-     node tools/gen_colorblock.js --check    저장된 판이 모두 풀리는지 확인
+     node tools/gen_colorblock.js               처음 100판을 새로 만들어 colorblock-stages.js 저장
+     node tools/gen_colorblock.js --append 20   지금 판은 그대로 두고 뒤에 20판 추가 (매주 자동 추가가 사용)
+     node tools/gen_colorblock.js --check       저장된 판이 모두 풀리는지, 같은 판이 없는지 확인
    ---------------------------------------------------------
    무작위로 판을 만들고 규칙 엔진으로 끝까지 풀어 본 뒤,
    "문까지 가기 전에 다른 블록을 먼저 비켜 줘야 하는 횟수(prep)"가
-   PLAN 에 적은 범위에 드는 판만 고릅니다. 풀리지 않는 판은 절대 저장되지 않아요.
+   planFor 에 적은 범위에 드는 판만 고릅니다. 풀리지 않는 판은 절대 저장되지 않아요.
 ========================================================= */
 'use strict';
 const fs = require('fs');
@@ -123,26 +124,59 @@ function pickColors(r, n) {
   return first.concat(rest).slice(0, n);
 }
 
+/* 틀에서 파낼 칸들: 모서리, 위·아래 가운데 홈, 양옆 홈, 가운데 기둥 */
+function carve(r, w, h) {
+  const out = [];
+  const both = (x, y) => out.push([x, y], [w - 1 - x, y]);
+  const kind = pick(r, ['corner', 'corner', 'notch', 'notch', 'side', 'pillar']);
+  const bottom = r() < 0.65;
+  const row = k => (bottom ? h - 1 - k : k);
+  if (kind === 'corner') {
+    const [cw, ch] = pick(r, w >= 6 ? [[1, 1], [1, 2], [2, 1], [2, 2]] : [[1, 1], [1, 2]]);
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) both(x, row(y));
+  } else if (kind === 'notch') {
+    const nw = w % 2 ? (w >= 7 ? pick(r, [1, 3]) : 1) : 2;
+    const nh = int(r, 1, 2);
+    for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) out.push([(w - nw) / 2 + x, row(y)]);
+  } else if (kind === 'side') {
+    both(0, int(r, 2, h - 3));
+  } else {
+    both(Math.floor((w - 1) / 2), int(r, 2, h - 3));
+  }
+  return out;
+}
+
+/* 벽을 뺀 칸이 한 덩어리로 이어져 있는지 */
+function connected(w, h, walls) {
+  const start = Array.from({ length: w * h }, (_, k) => k).find(k => !walls.has(k));
+  const seen = new Set([start]);
+  const q = [start];
+  for (const k of q) {
+    const x = k % w;
+    const y = (k - x) / w;
+    [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].forEach(([a, b]) => {
+      const n = b * w + a;
+      if (a < 0 || b < 0 || a >= w || b >= h || walls.has(n) || seen.has(n)) return;
+      seen.add(n);
+      q.push(n);
+    });
+  }
+  return seen.size === w * h - walls.size;
+}
+
 function makeLevel(r, p) {
   const { w, h } = p;
   const level = { w, h, walls: [], doors: [], blocks: [] };
   const used = new Set();
-  // 벽: 좌우 대칭으로 놓아 판 모양이 정돈돼 보이게
-  for (let n = 0; n < p.walls; n++) {
-    const x = int(r, 0, w - 1);
-    const y = int(r, 0, h - 1);
-    [[x, y], [w - 1 - x, y]].forEach(([a, b]) => {
-      const k = b * w + a;
-      if (!used.has(k)) {
-        used.add(k);
-        level.walls.push([a, b]);
-      }
-    });
-  }
+  // 벽: 좌우 대칭으로 모서리·가운데를 파내서 틀 모양을 다양하게
+  for (let n = 0; n < p.walls; n++) carve(r, w, h).forEach(([x, y]) => used.add(y * w + x));
+  if (used.size > w * h * 0.24 || !connected(w, h, used)) return null;
+  used.forEach(k => level.walls.push([k % w, Math.floor(k / w)]));
+  const blockCount = p.blocks || Math.round((w * h - used.size) / p.area);
   const palette = pickColors(r, p.colors);
   const pool = p.shapes;
   let tries = 0;
-  while (level.blocks.length < p.blocks && tries++ < 260) {
+  while (level.blocks.length < blockCount && tries++ < 260) {
     const s = pick(r, pool);
     const sh = E.SHAPES[s];
     if (sh.w > w - 1 || sh.h > h - 1) continue;
@@ -154,7 +188,7 @@ function makeLevel(r, p) {
     const n = level.blocks.length;
     level.blocks.push({ s, x, y, c: n < palette.length ? palette[n] : pick(r, palette) });
   }
-  if (level.blocks.length < p.blocks) return null;
+  if (level.blocks.length < blockCount) return null;
   shuffle(r, level.blocks).slice(0, p.layers).forEach(b => {
     b.c2 = pick(r, palette.filter(c => c !== b.c));
   });
@@ -202,7 +236,7 @@ function makeLevel(r, p) {
 
   const plain = shuffle(r, level.blocks.filter(b => !b.ax && b.c2 == null));
   if (plain.length < p.ice) return null;
-  plain.slice(0, p.ice).forEach((b, k) => (b.ice = Math.min(p.blocks - 2, int(r, 2, p.blocks > 12 ? 5 : 3) + k * 2)));
+  plain.slice(0, p.ice).forEach((b, k) => (b.ice = Math.min(blockCount - 2, int(r, 2, blockCount > 12 ? 5 : 3) + k * 2)));
   return level;
 }
 
@@ -220,36 +254,52 @@ function opening(level) {
 }
 
 /* ---------- 스테이지 계획 ----------
-   [가로, 세로, 블록, 색, 벽(쌍), 화살표, 얼음, 두 겹, prep 최소, prep 최대]
-   크기는 일부러 섞었습니다 (계속 커지기만 하면 단조로워서).
-   1~2판은 조작을 익히는 판이고, 3판부터 바로 순서를 생각해야 풀립니다. */
-const PLAN = [
-  // 쉬움 1–12 : 3판 아이템 안내, 5판부터 화살표 블록, 9판부터 얼음 블록
-  [4, 5, 3, 3, 0, 0, 0, 0, 1, 1], [5, 5, 5, 4, 0, 0, 0, 0, 2, 4], [5, 6, 7, 5, 0, 0, 0, 0, 4, 6],
-  [4, 6, 7, 4, 0, 0, 0, 0, 4, 7], [6, 6, 8, 5, 0, 2, 0, 0, 5, 8], [5, 6, 8, 5, 0, 1, 0, 0, 5, 8],
-  [6, 7, 10, 6, 1, 1, 0, 0, 5, 8], [5, 5, 7, 5, 0, 1, 0, 0, 5, 9], [6, 6, 9, 6, 0, 1, 1, 0, 6, 9],
-  [7, 6, 10, 6, 1, 1, 1, 0, 6, 9], [5, 7, 9, 5, 0, 1, 1, 0, 7, 10], [6, 7, 11, 6, 0, 2, 1, 0, 7, 11],
-  // 보통 13–25 : 14판부터 두 겹 블록
-  [6, 6, 10, 6, 0, 1, 2, 0, 8, 12], [5, 6, 8, 5, 0, 1, 0, 2, 8, 12], [7, 7, 13, 7, 1, 2, 1, 1, 8, 12],
-  [6, 7, 11, 7, 0, 1, 1, 2, 9, 13], [6, 8, 13, 7, 1, 2, 2, 1, 9, 13], [5, 7, 10, 6, 0, 1, 1, 2, 9, 14],
-  [7, 7, 13, 7, 0, 2, 2, 1, 10, 14], [6, 6, 10, 6, 0, 1, 1, 2, 10, 15], [8, 7, 15, 8, 1, 2, 2, 2, 10, 15],
-  [6, 7, 12, 7, 0, 1, 2, 2, 11, 16], [7, 8, 15, 8, 1, 2, 2, 2, 11, 16], [5, 7, 10, 6, 0, 1, 1, 3, 11, 17],
-  [6, 8, 14, 8, 0, 2, 2, 2, 12, 17],
-  // 어려움 26–38
-  [7, 7, 14, 8, 0, 2, 2, 3, 12, 18], [6, 7, 12, 7, 0, 1, 2, 3, 13, 19], [8, 8, 17, 8, 1, 2, 3, 3, 13, 19],
-  [6, 6, 11, 7, 0, 1, 1, 3, 13, 20], [7, 8, 16, 8, 0, 2, 3, 3, 14, 20], [6, 8, 15, 8, 0, 2, 2, 3, 14, 21],
-  [5, 7, 11, 6, 0, 0, 2, 3, 14, 21], [7, 9, 18, 9, 1, 2, 3, 3, 15, 22], [7, 7, 15, 8, 0, 1, 2, 4, 15, 22],
-  [6, 7, 13, 7, 0, 1, 2, 3, 15, 23], [8, 8, 18, 9, 0, 2, 3, 4, 16, 24], [6, 8, 15, 8, 0, 1, 2, 4, 16, 24],
-  [7, 9, 19, 9, 1, 2, 3, 4, 16, 25],
-  // 전문가 39–50
-  [7, 8, 17, 9, 0, 1, 3, 4, 17, 26], [6, 7, 13, 7, 0, 1, 2, 4, 17, 26], [8, 8, 19, 9, 0, 2, 3, 4, 18, 27],
-  [7, 7, 15, 8, 0, 1, 2, 5, 18, 27], [7, 9, 19, 9, 0, 2, 3, 5, 18, 28], [6, 8, 16, 8, 0, 1, 3, 4, 19, 28],
-  [8, 9, 21, 9, 1, 2, 4, 5, 19, 30], [7, 8, 18, 9, 0, 1, 3, 5, 20, 30], [6, 9, 18, 9, 0, 2, 3, 5, 20, 30],
-  [8, 8, 20, 9, 0, 1, 4, 5, 20, 32], [7, 9, 21, 9, 0, 2, 4, 5, 21, 33], [8, 9, 23, 10, 0, 2, 4, 6, 22, 36]
+   1~2판은 조작을 익히는 판이고, 3판부터 바로 순서를 생각해야 풀립니다.
+   3판 아이템 안내, 5판부터 화살표, 9판부터 얼음, 14판부터 두 겹 블록.
+   판 크기는 일부러 섞었습니다 (계속 커지기만 하면 단조로워서). */
+const FIRST = 100; // 처음부터 들어 있는 판 수 (그 뒤는 매주 추가)
+const WEEK = 20; // 매주 추가할 때 난이도가 한 바퀴 도는 묶음
+const SIZES = [
+  [[5, 6], [6, 6], [5, 7], [6, 7], [5, 5], [7, 6], [6, 6], [4, 6]],
+  [[6, 7], [6, 6], [7, 7], [5, 7], [6, 8], [7, 6], [8, 7], [6, 7], [5, 6], [7, 8]],
+  [[7, 7], [6, 8], [7, 8], [6, 7], [8, 8], [7, 9], [6, 6], [8, 7], [5, 8], [7, 7]],
+  [[7, 8], [8, 8], [6, 8], [7, 9], [7, 7], [8, 9], [6, 9], [6, 7], [8, 8], [7, 8]]
 ];
+// 처음 100판: 쉬움 20 · 보통 25 · 어려움 30 · 전문가 25 / 매주 20판: 어려움 8 · 전문가 12
+function diffOf(id) {
+  if (id > FIRST) return (id - FIRST - 1) % WEEK < 8 ? 2 : 3;
+  return id <= 20 ? 0 : id <= 45 ? 1 : id <= 75 ? 2 : 3;
+}
+function planFor(id) {
+  if (id === 1) return { w: 4, h: 5, blocks: 3, colors: 3, walls: 0, arrows: 0, ice: 0, layers: 0, lo: 1, hi: 1 };
+  if (id === 2) return { w: 5, h: 5, blocks: 5, colors: 4, walls: 0, arrows: 0, ice: 0, layers: 0, lo: 2, hi: 4 };
+  const diff = diffOf(id);
+  // t: 0(처음) → 1(100판). 매주 추가되는 판은 어려움 후반 ~ 전문가 후반을 오감
+  const t = id <= FIRST ? id / FIRST : 0.65 + 0.35 * (((id - FIRST - 1) % WEEK) / (WEEK - 1));
+  const list = SIZES[diff];
+  const [w, h] = list[(id * 3 + Math.floor(id / list.length)) % list.length];
+  const cells = w * h;
+  const area = 3.9 - 0.7 * t; // 블록 하나가 차지하는 평균 칸 수 (작을수록 빽빽)
+  const blocks = Math.round(cells / area);
+  const big = cells >= 48 ? 1 : 0;
+  let lo = Math.round(blocks * (0.62 + 0.36 * t));
+  let hi = Math.round(lo * 1.6) + 1;
+  if (id >= 8) lo = Math.max(lo, 6);
+  if (id <= 10) { // 처음 열 판은 한 판씩 차근차근 어려워지게
+    hi = Math.round(4 + id * 0.8);
+    lo = Math.min(lo, hi - 2);
+  }
+  return {
+    w, h, area,
+    colors: Math.min(10, Math.max(4, Math.round(blocks * 0.42) + 2)),
+    walls: id < 6 ? 0 : [1, 0, 1, 2, 1, 0, 1, 1][id % 8],
+    arrows: id < 5 ? 0 : id === 5 ? 2 : 1 + ((id >> 1) % 2) * big,
+    ice: id < 9 ? 0 : Math.min(4, 1 + Math.floor(t * 2) + big * (id % 2)),
+    layers: id < 14 ? 0 : Math.min(6, 1 + Math.floor(t * 4) + big * ((id >> 2) % 2)),
+    lo, hi
+  };
+}
 const CAP = 12000; // 한 번에 살펴볼 상태 수 (이보다 복잡하면 사람에게도 무리라서 버림)
-const diffOf = id => (id <= 12 ? 0 : id <= 25 ? 1 : id <= 38 ? 2 : 3);
-
 function timeFor(level, prep, diff) {
   const layers = level.blocks.reduce((n, b) => n + (b.c2 != null ? 2 : 1), 0);
   const t = (18 + layers * 4 + prep * 5) * [1.2, 1.1, 1.05, 1][diff];
@@ -257,19 +307,20 @@ function timeFor(level, prep, diff) {
 }
 
 function generate(id) {
-  const [w, h, blocks, colors, walls, arrows, ice, layers, lo, hi] = PLAN[id - 1];
+  const plan = planFor(id);
+  const { w, h, lo, hi } = plan;
   const diff = diffOf(id);
   const shapes = id <= 2 ? SMALL : id <= 8 ? MID : BIG;
-  const r = rng(id * 7919 + 20261226);
+  const r = rng(id * 7919 + 20261227);
   const want = id <= 1 ? 1 : 8; // 후보 몇 개 중에서 가장 알맞은 판을 고를지
   const t0 = Date.now();
   let best = null;
   let near = null; // 범위에 드는 판을 끝내 못 찾았을 때 쓸, 가장 어려운 판
   let found = 0;
   let n = 0;
-  while (found < want && Date.now() - t0 < 45000) {
+  while (found < want && Date.now() - t0 < 30000) {
     n++;
-    const level = makeLevel(r, { w, h, blocks, colors, walls, arrows, ice, layers, shapes });
+    const level = makeLevel(r, Object.assign({ shapes }, plan));
     if (!level) continue;
     const op = opening(level);
     if (op.touching || op.free > (id <= 2 ? 3 : 2)) continue; // 처음부터 거저 나가는 블록은 2개까지
@@ -293,10 +344,11 @@ function generate(id) {
   return Object.assign({ id, diff, time }, level);
 }
 
-/* 여러 코어로 나눠서 생성 */
-function generateAll() {
+/* from ~ to 판을 여러 코어로 나눠서 생성 */
+function generateRange(from, to) {
   const { Worker } = require('worker_threads');
-  const todo = PLAN.map((_, k) => k + 1).reverse();
+  const total = to - from + 1;
+  const todo = Array.from({ length: total }, (_, k) => to - k);
   const done = [];
   const lanes = Math.max(1, Math.min(4, require('os').cpus().length));
   return new Promise((ok, no) => {
@@ -306,7 +358,7 @@ function generateAll() {
       w.on('error', no);
       w.on('message', s => {
         done.push(s);
-        if (done.length === PLAN.length) ok(done.sort((a, b) => a.id - b.id));
+        if (done.length === total) ok(done.sort((a, b) => a.id - b.id));
         next();
       });
       next();
@@ -320,8 +372,25 @@ function loadStages() {
   return win.COLORBLOCK_STAGES;
 }
 
+// 판의 내용만 비교하기 위한 문자열 (번호·시간 제외)
+const signature = s => JSON.stringify([s.w, s.h, s.walls, s.doors, s.blocks]);
+
+async function append(count) {
+  if (!Number.isInteger(count) || count < 1) throw new Error('--append 뒤에 추가할 판 수를 적어 주세요');
+  const old = loadStages();
+  const from = old.length + 1;
+  const added = await generateRange(from, from + count - 1);
+  const seen = new Set(old.map(signature));
+  added.forEach(s => {
+    if (seen.has(signature(s))) throw new Error(`stage ${s.id}: 이미 있는 판과 같아요`);
+    seen.add(signature(s));
+  });
+  write(old.concat(added));
+}
+
 function check() {
   const stages = loadStages();
+  const seen = new Set();
   let bad = 0;
   stages.forEach((s, k) => {
     const sol = solve(s, CAP);
@@ -332,9 +401,11 @@ function check() {
       if (cells.has(key)) overlap = true;
       cells.add(key);
     }));
-    if (!sol || overlap || s.id !== k + 1) {
+    const twin = seen.has(signature(s));
+    seen.add(signature(s));
+    if (!sol || overlap || twin || s.id !== k + 1) {
       bad++;
-      console.log(`stage ${s.id}: 문제 있음`, { solved: !!sol, overlap });
+      console.log(`stage ${s.id}: 문제 있음`, { solved: !!sol, overlap, twin });
     }
   });
   console.log(`${stages.length}판 확인, 문제 ${bad}판`);
@@ -355,7 +426,13 @@ if (!isMainThread) {
   // 작업 스레드 안에서도 require.main === module 이라서 먼저 걸러야 함
   parentPort.on('message', id => parentPort.postMessage(generate(id)));
 } else if (require.main === module) {
+  const at = process.argv.indexOf('--append');
   if (process.argv.includes('--check')) check();
-  else generateAll().then(write);
+  else if (at > 0) append(Number(process.argv[at + 1])).catch(err => {
+    console.error(err);
+    process.exit(1);
+  });
+  else generateRange(1, FIRST).then(write);
 }
-module.exports = { CAP, solve, generate, loadStages, PLAN };
+module.exports = { CAP, solve, generate, loadStages, planFor, diffOf, FIRST };
+

@@ -84,15 +84,15 @@ window.PUZZLINN_GAMES = [
     color: '#fb8636',
     color2: '#5f2a14',
     category: '색 퍼즐',
-    stages: 50,
+    stages: 100,
     freeStages: 1,
     storageKey: 'puzzlinn_color_block_save_v1',
     isNew: true,
     doneLabel: '스테이지 다시 보기',
     thumb:
       '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tgcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffab6b"/><stop offset="1" stop-color="#c4571a"/></linearGradient></defs><rect width="200" height="200" fill="url(#tgcb)"/>' +
-      '<rect x="14" y="18" width="172" height="172" rx="12" fill="#3d180f" opacity=".4"/><rect x="14" y="14" width="172" height="172" rx="12" fill="#9a4f38"/><rect x="28" y="28" width="144" height="144" rx="2" fill="#602c1e"/>' +
-      '<path d="M58 30v140M30 58h140M86 30v140M30 86h140M114 30v140M30 114h140M142 30v140M30 142h140" stroke="#4a2016" stroke-width="1.5"/>' +
+      '<rect x="14" y="18" width="172" height="172" rx="12" fill="#23283a" opacity=".4"/><rect x="14" y="14" width="172" height="172" rx="12" fill="#3d445c"/><rect x="28" y="28" width="144" height="144" rx="2" fill="#8790af"/>' +
+      '<path d="M58 30v140M30 58h140M86 30v140M30 86h140M114 30v140M30 114h140M142 30v140M30 142h140" stroke="#6d7594" stroke-width="1.5"/>' +
       '<rect x="31" y="15" width="54" height="12" rx="3" fill="#8a36cf"/>' +
       '<rect x="115" y="15" width="26" height="12" rx="3" fill="#f9bd3a"/>' +
       '<rect x="173" y="87" width="12" height="54" rx="3" fill="#14606f"/>' +

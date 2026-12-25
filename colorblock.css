@@ -2,28 +2,35 @@
    컬러 블록 — 스타일 (colorblock.css)
    - 공통 버튼·모달·상단바·HUD는 style.css 것을 그대로 쓰고,
      여기에는 이 게임에만 필요한 것만 둡니다.
-   - 대표 색은 주황(--cb-accent), 바탕은 나무 갈색. 게임 목록(games.js)의 color와 같게.
+   - 대표 색은 주황(--cb-accent), 바탕은 흰색. 게임 목록(games.js)의 color와 같게.
    - 블록 색은 colorblock.js 의 COLORS 에 있어요.
 ========================================================= */
 .colorblock-page {
-  --cb-accent: #fb8636;
-  --cb-accent-soft: rgba(251, 134, 54, 0.22);
-  /* style.css 의 어두운 남색 대신 이 게임만 따뜻한 나무색 */
-  --bg: #4b2015;
-  --card: #663020;
-  --card-hi: #7a3c29;
-  --recess: #3c180f;
-  --board-bg: #3c180f;
-  --line: #83452f;
-  --border: #a55b41;
-  --text: #fff3e6;
-  --muted: #e0b9a4;
-  --ad-bg: #3c180f;
+  --cb-accent: #f0761f;
+  --cb-accent-soft: rgba(240, 118, 31, 0.16);
+  /* style.css 의 어두운 테마 대신 이 게임만 흰 바탕 */
+  --desk: #e8ecf4;
+  --bg: #ffffff;
+  --card: #f3f5fa;
+  --card-hi: #e7ebf4;
+  --recess: #eef1f7;
+  --board-bg: #f3f5fa;
+  --line: #dde2ed;
+  --border: #c6cddd;
+  --text: #23283a;
+  --muted: #636b84;
+  --ad-bg: #f3f5fa;
+}
+
+@media (min-width: 481px) {
+  .colorblock-page .app-shell {
+    border-color: #d5dbe8;
+    box-shadow: 0 0 40px rgba(35, 40, 58, 0.12);
+  }
 }
 
 .colorblock-page .title-text span {
   color: var(--cb-accent);
-  text-shadow: 0 0 18px rgba(251, 134, 54, 0.4);
 }
 
 /* ---------- ① 시작 화면 ---------- */
@@ -50,18 +57,32 @@
 
 .colorblock-page .ad-slot {
   border-top-color: var(--line);
-  color: #c79a85;
+  color: #636b84;
 }
 
 .colorblock-page .btn-ink,
 .colorblock-page .btn-berry {
-  background: #e8702a;
-  border-color: #ffa565;
+  background: #d9600f;
+  border-color: #f58a3c;
 }
 
-/* 갈색 바탕에서도 난이도 표시가 또렷하게 */
-.colorblock-page .diff-badge {
-  background: #34130b;
+/* 흰 바탕에 맞춘 난이도 표시 */
+.colorblock-page .diff-0 { background: #dcf5e3; color: #17703a; }
+.colorblock-page .diff-1 { background: #fdedcb; color: #875300; }
+.colorblock-page .diff-2 { background: #fde0e2; color: #ad2330; }
+.colorblock-page .diff-3 { background: #ebe0fb; color: #6630ab; }
+
+.colorblock-page .modal-card {
+  box-shadow: 0 10px 40px rgba(35, 40, 58, 0.3);
+}
+
+.colorblock-page .modal-backdrop {
+  background: rgba(35, 40, 58, 0.5);
+}
+
+.colorblock-page .reward-banner {
+  background: #fff4d6;
+  color: #7a5200;
 }
 
 /* ---------- ② 스테이지 고르기 ---------- */
@@ -71,7 +92,7 @@
   padding-bottom: 14px;
   min-height: 0;
   scrollbar-width: thin;
-  scrollbar-color: #83452f transparent;
+  scrollbar-color: #c6cddd transparent;
 }
 
 .cb-level-section {
@@ -123,18 +144,18 @@
 
 .cb-level.next {
   border-color: var(--cb-accent);
-  background: #8a4526;
+  background: #fff0e3;
   box-shadow: 0 0 0 3px var(--cb-accent-soft);
 }
 
 .cb-level.cleared {
-  background: #5d3a1c;
-  border-color: #d59a3a;
+  background: #eaf8ee;
+  border-color: #8fd0a4;
 }
 
 .cb-level.locked {
   background: var(--recess);
-  color: #a87560;
+  color: #8f97ad;
   cursor: default;
 }
 
@@ -163,7 +184,7 @@
 }
 
 .cb-board-wrap.frozen {
-  background: rgba(90, 190, 240, 0.12);
+  background: rgba(90, 190, 240, 0.16);
   box-shadow: inset 0 0 0 2px rgba(140, 215, 255, 0.5);
 }
 
@@ -182,11 +203,6 @@
   cursor: grab;
 }
 
-.cb-shadow {
-  fill: #2a100a;
-  opacity: 0.45;
-}
-
 .cb-in {
   transition: transform 0.16s ease;
   transform-box: fill-box;
@@ -198,8 +214,7 @@
 }
 
 .cb-block.held .cb-in {
-  transform: translateY(-5px);
-  filter: brightness(1.07);
+  filter: brightness(1.08);
 }
 
 .cb-board-wrap.picking .cb-block {
@@ -293,7 +308,7 @@
   bottom: 6px;
   height: 4px;
   border-radius: 4px;
-  background: #34130b;
+  background: #d9deea;
   overflow: hidden;
 }
 
@@ -310,7 +325,7 @@
 }
 
 .cb-time.low .hud-v {
-  color: #ff8f89;
+  color: #d3222b;
 }
 
 .cb-time.low .cb-bar b {
@@ -323,7 +338,7 @@
 
 .cb-time.frozen .hud-k,
 .cb-time.frozen .hud-v {
-  color: #a9e2ff;
+  color: #1273a3;
 }
 
 .cb-time.frozen .cb-bar b {
@@ -331,7 +346,7 @@
 }
 
 @keyframes cbLow {
-  50% { background: #8a2320; }
+  50% { background: #ffdcdc; }
 }
 
 .cb-items {
@@ -348,13 +363,14 @@
   padding: 0 14px;
   border-radius: 13px;
   z-index: 4;
-  background: #a5491f;
+  background: #3d445c;
+  color: #fff;
 }
 
 .cb-item {
   position: relative;
-  border: 2px solid #e29a78;
-  background: #b9573a;
+  border: 2px solid #c6cddd;
+  background: #ffffff;
   color: var(--text);
   border-radius: 14px;
   padding: 9px 4px 8px;
@@ -369,7 +385,7 @@
 .cb-item span {
   font-size: 11.5px;
   font-weight: 800;
-  color: #ffe9da;
+  color: var(--muted);
 }
 
 .cb-item:active {
@@ -382,8 +398,8 @@
 
 .cb-item[aria-pressed="true"] {
   border-color: var(--cb-accent);
-  background: #8a4526;
-  color: #ffe3c8;
+  background: #fff0e3;
+  color: #b04e08;
 }
 
 .cb-count {

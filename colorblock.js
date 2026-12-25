@@ -211,6 +211,7 @@
   ========================================================= */
   function renderStart() {
     const t = totals();
+    $('start-chip').textContent = `${t.total}개의 블록 퍼즐`;
     $('start-cleared').textContent = `${t.cleared} / ${t.total}`;
     $('start-stars').textContent = `★ ${t.stars} / ${t.maxStars}`;
     const n = firstOpenIdx();
@@ -231,7 +232,7 @@
         const cls = !open ? ' locked' : isCleared(s.id) ? ' cleared' : i === next ? ' next' : '';
         const stars = isCleared(s.id) ? record(s.id).bestStars || 0 : 0;
         const inner = open
-          ? `<b>${s.id}</b><span class="mini-stars">${[1, 2, 3].map(n => `<svg fill="${n <= stars ? '#f4c430' : '#5b3022'}"><use href="#ico-star" /></svg>`).join('')}</span>`
+          ? `<b>${s.id}</b><span class="mini-stars">${[1, 2, 3].map(n => `<svg fill="${n <= stars ? '#f4c430' : '#d3d9e6'}"><use href="#ico-star" /></svg>`).join('')}</span>`
           : `<svg><use href="#ico-lock" /></svg><b>${s.id}</b>`;
         return `<button type="button" class="cb-level${cls}" data-idx="${i}" aria-label="스테이지 ${s.id} ${label}${open ? '' : ' 잠김'}">${inner}</button>`;
       }).join('');
@@ -254,7 +255,7 @@
      5. 판 그리기 (SVG, 한 칸 = 100)
   ========================================================= */
   const U = 100;
-  const FRAME = 46;
+  const FRAME = 40;
   const svg = $('board');
   const NS = 'http://www.w3.org/2000/svg';
   const mk = (tag, attrs, html) => {
@@ -264,8 +265,10 @@
     return el;
   };
 
-  /* 칸 묶음의 테두리를 따라가는 둥근 모서리 path. inset 만큼 안쪽으로 줄여요. */
-  function outline(cells, inset, radius) {
+  /* 칸 묶음의 테두리를 따라가는 둥근 모서리 path. inset 만큼 안쪽으로 줄여요.
+     bottom 을 따로 주면 아랫변만 그만큼 더 줄임 (블록 앞면이 칸 안에 들어가게) */
+  function outline(cells, inset, radius, bottom) {
+    const low = bottom == null ? inset : bottom;
     const has = new Set(cells.map(c => c.join()));
     const edges = new Map(); // 시작점 → 끝점들 (시계 방향)
     const add = (a, b) => {
@@ -301,8 +304,9 @@
         .map((e, i) => ({ p: e.p, a: loop[(i + loop.length - 1) % loop.length].d, b: e.d }))
         .filter(v => v.a[0] !== v.b[0] || v.a[1] !== v.b[1]);
       pts.forEach((v, i) => {
+        const h = v.a[0] + v.b[0]; // 가로 변의 방향: 1 윗변, -1 아랫변
         const x = v.p[0] * U + (-v.a[1] - v.b[1]) * inset;
-        const y = v.p[1] * U + (v.a[0] + v.b[0]) * inset;
+        const y = v.p[1] * U + (h > 0 ? inset : -low);
         d += `${i ? 'L' : 'M'}${x - v.a[0] * radius} ${y - v.a[1] * radius}Q${x} ${y} ${x + v.b[0] * radius} ${y + v.b[1] * radius}`;
       });
       d += 'Z';
@@ -314,36 +318,38 @@
   function seams(cells) {
     const has = new Set(cells.map(c => c.join()));
     return cells.map(([x, y]) =>
-      (has.has([x + 1, y].join()) ? `M${(x + 1) * U} ${y * U + 5}v90` : '') +
+      (has.has([x + 1, y].join()) ? `M${(x + 1) * U} ${y * U + 5}v${has.has([x, y + 1].join()) ? 95 : 82}` : '') +
       (has.has([x, y + 1].join()) ? `M${x * U + 5} ${(y + 1) * U}h90` : '')).join('');
   }
 
-  /* 블록 하나의 그림 (왼쪽 위 칸이 0,0): 무늬 없는 평평한 윗면 + 얇은 두께 */
+  /* 블록 하나의 그림 (왼쪽 위 칸이 0,0): 무늬 없는 평평한 윗면 + 얇은 앞면.
+     그림 전체가 자기 칸 안에 들어가서 옆 블록이나 틀을 덮지 않습니다. */
   function blockArt(b) {
     const sh = E.SHAPES[b.s];
     const col = COLORS[b.c];
-    const body = outline(sh.cells, 3, 11);
+    const face = outline(sh.cells, 3, 11, 13);
     const seam = seams(sh.cells);
     let h =
-      `<path class="cb-shadow" d="${body}" transform="translate(0 11)"/>` +
-      `<path d="${body}" transform="translate(0 5)" fill="${col.side}"/>` +
-      `<path d="${body}" transform="translate(0 -5)" fill="${col.hi}"/>` +
-      `<path d="${outline(sh.cells, 6, 9)}" transform="translate(0 -4)" fill="${col.top}"/>`;
-    if (seam) h += `<path d="${seam}" transform="translate(0 -5)" stroke="${col.side}" stroke-width="3" opacity=".55" fill="none"/>`;
+      `<path d="${outline(sh.cells, 3, 11)}" fill="${col.side}"/>` +
+      `<path d="${face}" fill="${col.hi}"/>` +
+      `<path d="${outline(sh.cells, 6, 9, 15)}" fill="${col.top}"/>`;
+    if (seam) h += `<path d="${seam}" stroke="${col.side}" stroke-width="3" opacity=".5" fill="none"/>`;
     if (b.c2 != null) {
       const inn = COLORS[b.c2];
-      h += `<path d="${outline(sh.cells, 27, 7)}" transform="translate(0 -4)" fill="${inn.top}" stroke="${col.side}" stroke-width="5"/>`;
+      h += `<path d="${outline(sh.cells, 27, 7, 35)}" fill="${inn.top}" stroke="${col.side}" stroke-width="5"/>`;
     }
     if (b.ice > 0) {
       // 얼음은 윗면만 덮어서 앞면 색으로 어떤 색 블록인지 알 수 있음
-      h += `<path class="cb-ice" d="${body}" transform="translate(0 -5)"/>` +
-        (seam ? `<path d="${seam}" transform="translate(0 -5)" stroke="#fff" stroke-width="3" opacity=".6" fill="none"/>` : '') +
-        `<path d="${sh.cells.filter(([x, y]) => x * U + 50 !== centerCell(sh)[0] || y * U + 47 !== centerCell(sh)[1]).map(([x, y]) => `M${x * U + 14} ${y * U + 32}l20-12 12 8M${x * U + 62} ${y * U + 84}l14-10 14 5`).join('')}" stroke="#fff" stroke-width="3.5" fill="none" opacity=".75" stroke-linecap="round"/>`;
+      const [nx, ny] = centerCell(sh);
+      const cracks = sh.cells.filter(([x, y]) => x * U + 50 !== nx || y * U + 45 !== ny);
+      h += `<path class="cb-ice" d="${face}"/>` +
+        (seam ? `<path d="${seam}" stroke="#fff" stroke-width="3" opacity=".6" fill="none"/>` : '') +
+        `<path d="${cracks.map(([x, y]) => `M${x * U + 16} ${y * U + 32}l20-12 12 8M${x * U + 60} ${y * U + 76}l14-10 12 5`).join('')}" stroke="#fff" stroke-width="3.5" fill="none" opacity=".75" stroke-linecap="round"/>`;
     }
     if (b.ax) h += arrowArt(b, sh);
     if (b.ice > 0) {
       const [cx, cy] = centerCell(sh);
-      h += `<text class="cb-ice-n" x="${cx}" y="${cy + 18}">${b.ice}</text>`;
+      h += `<text class="cb-ice-n" x="${cx}" y="${cy + 19}">${b.ice}</text>`;
     }
     return h;
   }
@@ -354,7 +360,7 @@
     function dist(p) {
       return Math.abs(p[0] + 0.5 - sh.w / 2) + Math.abs(p[1] + 0.5 - sh.h / 2);
     }
-    return [c[0] * U + 50, c[1] * U + 47];
+    return [c[0] * U + 50, c[1] * U + 45];
   }
 
   /* 한 방향으로만 움직이는 블록: 그 방향으로 가장 긴 줄에 흰 화살표 */
@@ -369,10 +375,10 @@
       if (!best || len > best.len) best = { x, y, len };
     });
     const cx = (best.x + (v ? 0.5 : best.len / 2)) * U;
-    const cy = (best.y + (v ? best.len / 2 : 0.5)) * U - 4;
-    const L = best.len * 50 - 16;
+    const cy = (best.y + (v ? best.len / 2 : 0.5)) * U - 5;
+    const L = best.len * 50 - 18;
     return `<path transform="translate(${cx} ${cy}) rotate(${v ? 90 : 0})" d="M${-L} 0L${-L + 22}-20V-8H${L - 22}V-20L${L} 0 ${L - 22} 20V8H${-L + 22}V20Z" ` +
-      'fill="#fdf6ea" stroke="#3b1a10" stroke-opacity=".35" stroke-width="4" stroke-linejoin="round"/>';
+      'fill="#ffffff" stroke="#23283a" stroke-opacity=".35" stroke-width="4" stroke-linejoin="round"/>';
   }
 
   function doorRect(d) {
@@ -395,42 +401,47 @@
   function buildBoard() {
     const W = level.w * U;
     const H = level.h * U;
-    const M = FRAME + 16;
-    svg.setAttribute('viewBox', `${-M} ${-M} ${W + M * 2} ${H + M * 2 + 8}`);
+    const M = FRAME + 8;
+    svg.setAttribute('viewBox', `${-M} ${-M} ${W + M * 2} ${H + M * 2 + 14}`);
     // 작은 판이 PC에서 너무 커지지 않게 한 칸을 최대 104px 로
     svg.style.maxWidth = `${((W + M * 2) / U) * 104}px`;
     svg.style.maxHeight = `${((H + M * 2) / U) * 104}px`;
     svg.innerHTML = '';
-    svg.appendChild(mk('defs', {}, `<clipPath id="cb-clip"><rect x="${-FRAME + 8}" y="${-FRAME + 8}" width="${W + FRAME * 2 - 16}" height="${H + FRAME * 2 - 16}" rx="30"/></clipPath>`));
 
-    const outer = `M${-FRAME + 34} ${-FRAME}H${W + FRAME - 34}Q${W + FRAME} ${-FRAME} ${W + FRAME} ${-FRAME + 34}V${H + FRAME - 34}Q${W + FRAME} ${H + FRAME} ${W + FRAME - 34} ${H + FRAME}H${-FRAME + 34}Q${-FRAME} ${H + FRAME} ${-FRAME} ${H + FRAME - 34}V${-FRAME + 34}Q${-FRAME} ${-FRAME} ${-FRAME + 34} ${-FRAME}Z`;
-    let floor = `<path d="${outer}" transform="translate(0 12)" fill="#2a100a" opacity=".5"/><rect x="-6" y="-6" width="${W + 12}" height="${H + 12}" fill="#4a2016"/>`;
-    for (let y = 0; y < level.h; y++) {
-      for (let x = 0; x < level.w; x++) floor += `<rect x="${x * U + 1.5}" y="${y * U + 1.5}" width="97" height="97" rx="3" fill="${(x + y) % 2 ? '#602c1e' : '#653021'}"/>`;
-    }
-    svg.appendChild(mk('g', {}, floor));
+    // 벽이 아닌 칸들의 테두리를 그대로 따라가는 틀. 모서리나 가운데가 파인 판은 틀도 같이 꺾여요.
+    const wall = new Set(level.walls.map(c => c.join()));
+    const cells = [];
+    for (let y = 0; y < level.h; y++) for (let x = 0; x < level.w; x++) if (!wall.has([x, y].join())) cells.push([x, y]);
+    const edge = outline(cells, 0, 4);
+    const band = (w, color, dy, extra) => `<path d="${edge}" transform="translate(0 ${dy})" fill="none" stroke="${color}" stroke-width="${w}" stroke-linejoin="round" ${extra || ''}/>`;
+    svg.appendChild(mk('defs', {}, `<clipPath id="cb-clip"><path d="${edge}"/></clipPath>`));
+    svg.appendChild(mk('g', { class: 'cb-frame' },
+      band(FRAME * 2, '#b9c1d4', 15, 'opacity=".55"') + // 바닥 그림자
+      band(FRAME * 2, '#23283a', 9) + // 앞면
+      band(FRAME * 2, '#59627f', 0) + // 윗면 가장자리 빛
+      band(FRAME * 2 - 8, '#3d445c', 1) +
+      band(FRAME * 2, '#23283a', 0, 'stroke-dasharray="5 295" stroke-dashoffset="-150"') + // 틀 조각 이음새
+      `<path d="${edge}" fill="#6d7594"/>` +
+      cells.map(([x, y]) => `<rect x="${x * U + 1.5}" y="${y * U + 1.5}" width="97" height="97" rx="4" fill="${(x + y) % 2 ? '#838cab' : '#8a93b2'}"/>`).join('')));
 
     layerBlocks = mk('g', { 'clip-path': 'url(#cb-clip)' });
     svg.appendChild(layerBlocks);
-
-    // 나무 테두리: 바깥 면, 가운데 홈, 안쪽 그늘
-    let frame = `<path fill-rule="evenodd" d="${outer}M0 0V${H}H${W}V0Z" fill="#9a4f38"/>` +
-      `<rect x="-30" y="-30" width="${W + 60}" height="${H + 60}" rx="22" fill="none" stroke="#7a3a28" stroke-width="5"/>` +
-      `<path fill-rule="evenodd" d="M-5-5V${H + 5}H${W + 5}V-5ZM2 2V${H - 2}H${W - 2}V2Z" fill="#3d180f"/>`;
-    if (level.walls.length) {
-      frame += `<path d="${outline(level.walls, 2, 14)}" transform="translate(0 5)" fill="#5a2819"/><path d="${outline(level.walls, 2, 14)}" transform="translate(0 -4)" fill="#9a4f38"/>` +
-        `<path d="${outline(level.walls, 17, 9)}" transform="translate(0 -4)" fill="#8b4430" stroke="#7a3a28" stroke-width="5"/>`;
-    }
-    svg.appendChild(mk('g', { class: 'cb-frame' }, frame));
 
     doorEls = level.doors.map(d => {
       const r = doorRect(d);
       const col = COLORS[d.c];
       const cx = r.x + r.w / 2;
       const cy = r.y + r.h / 2;
-      const h = `<rect x="${r.x + 1}" y="${r.y + 1}" width="${r.w - 2}" height="${r.h - 2}" rx="6" fill="${col.side}"/>` +
-        `<rect x="${r.x + 1}" y="${r.y + 1}" width="${r.w - 2}" height="${r.h - 9}" rx="6" fill="${col.top}"/>` +
-        `<path transform="translate(${cx} ${cy - 3}) rotate(${r.r})" d="M-8-11L10 0-8 11Z" fill="#fdf6ea" stroke="#fdf6ea" stroke-width="3" stroke-linejoin="round"/>`;
+      // 문은 틀보다 살짝 도드라진 색 조각 (두께까지 틀 안에 들어가서 판 위 블록을 덮지 않음)
+      const vert = d.side === 'T' || d.side === 'B';
+      const x = r.x + (vert ? 2 : d.side === 'L' ? -4 : 0);
+      const y = r.y + (vert ? (d.side === 'T' ? -10 : 1) : 2);
+      const w = r.w + (vert ? -4 : 4);
+      const hh = r.h + (vert ? 0 : -13);
+      const h = `<rect x="${x}" y="${y + 9}" width="${w}" height="${hh}" rx="9" fill="${col.side}"/>` +
+        `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="9" fill="${col.hi}"/>` +
+        `<rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${hh - 5}" rx="7" fill="${col.top}"/>` +
+        `<path transform="translate(${cx + (vert ? 0 : d.side === 'L' ? -2 : 2)} ${y + hh / 2}) rotate(${r.r})" d="M-7-10L9 0-7 10Z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
       const g = mk('g', { class: 'cb-door' }, h);
       svg.appendChild(g);
       return g;
@@ -493,7 +504,7 @@
      블록이 갈 수 있는 칸(free)을 잡는 순간 한 번만 계산해 두고,
      소수 위치가 걸치는 칸이 모두 free 일 때만 움직입니다. */
   let drag = null;
-  const TOL = 0.1;
+  const EPS = 1e-6; // 계산 오차만 허용 (블록끼리 조금도 겹치지 않게)
 
   function pointAt(e) {
     const m = svg.getScreenCTM();
@@ -501,8 +512,8 @@
   }
 
   function valid(d, x, y) {
-    for (let gy = Math.floor(y + TOL); gy <= Math.ceil(y - TOL); gy++) {
-      for (let gx = Math.floor(x + TOL); gx <= Math.ceil(x - TOL); gx++) {
+    for (let gy = Math.floor(y + EPS); gy <= Math.ceil(y - EPS); gy++) {
+      for (let gx = Math.floor(x + EPS); gx <= Math.ceil(x - EPS); gx++) {
         if (!d.free.has(gy * 32 + gx)) return false;
       }
     }
@@ -519,9 +530,19 @@
       v[axis] = pos[axis];
       return 'moved';
     }
+    // 막혔으면 바로 앞 칸 경계까지만 딱 붙임
+    const edge = step > 0 ? Math.ceil(v[axis] - EPS) : Math.floor(v[axis] + EPS);
+    if (Math.abs(edge - v[axis]) > EPS && Math.abs(edge - v[axis]) <= Math.abs(step)) {
+      const p = { x: v.x, y: v.y };
+      p[axis] = edge;
+      if (valid(d, p.x, p.y)) {
+        v[axis] = edge;
+        return 'moved';
+      }
+    }
     const near = Math.round(v[other]);
     const off = near - v[other];
-    if (Math.abs(off) > 0.02) {
+    if (Math.abs(off) > EPS) {
       pos[other] = near;
       if (valid(d, pos.x, pos.y)) {
         const s = { x: v.x, y: v.y };
@@ -593,6 +614,14 @@
     if (mode) return useOn(i);
     startClock();
     hideHand();
+    // 방금 놓은 블록이 아직 제자리로 미끄러지는 중이면 바로 자리에 앉힘 (다음 블록과 겹쳐 보이지 않게)
+    views.forEach((v, k) => {
+      if (state[k].out || (v.x === state[k].x && v.y === state[k].y)) return;
+      v.settling = (v.settling || 0) + 1;
+      v.x = state[k].x;
+      v.y = state[k].y;
+      place(v);
+    });
     if (state[i].ice > 0) {
       pulse(i, 'shake');
       play('no');
@@ -858,7 +887,7 @@
     }
     $('clear-stars').innerHTML = [1, 2, 3].map(n => {
       const sz = n === 2 ? 42 : 34;
-      return `<svg width="${sz}" height="${sz}"${n === 2 ? ' class="mid"' : ''} fill="${n <= stars ? '#f4c430' : '#5b3022'}"><use href="#ico-star" /></svg>`;
+      return `<svg width="${sz}" height="${sz}"${n === 2 ? ' class="mid"' : ''} fill="${n <= stars ? '#f4c430' : '#d3d9e6'}"><use href="#ico-star" /></svg>`;
     }).join('');
     $('clear-time').textContent = fmtTime(used);
     $('clear-left').textContent = fmtTime(Math.floor(left));
@@ -962,7 +991,7 @@
   ========================================================= */
   const demo = (blocks, extra) => `<svg viewBox="-20 ${extra ? '20 340 200' : '35 340 140'}">${blocks.map(b => `<g transform="translate(${b.x * U} ${b.y * U})">${blockArt(b)}</g>`).join('')}${extra || ''}</svg>`;
   const INTROS = {
-    1: { key: 'rules', pill: '놀이 방법', title: '같은 색 문으로 내보내요', text: '블록을 끌어서 같은 색 문으로 밀면 빠져나가요. 시간 안에 모두 내보내면 클리어! 시간은 첫 블록을 만질 때부터 흘러요.', art: () => demo([{ s: 'h2', x: 0, y: 0.5, c: 5 }], `<g transform="translate(228 50)"><rect width="50" height="100" rx="6" fill="${COLORS[5].top}"/><path d="M17 38L35 50 17 62Z" fill="#fdf6ea"/></g><path d="M60 185H215M195 168L215 185 195 202" fill="none" stroke="#eceaf4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`) },
+    1: { key: 'rules', pill: '놀이 방법', title: '같은 색 문으로 내보내요', text: '블록을 끌어서 같은 색 문으로 밀면 빠져나가요. 시간 안에 모두 내보내면 클리어! 시간은 첫 블록을 만질 때부터 흘러요.', art: () => demo([{ s: 'h2', x: 0, y: 0.5, c: 5 }], `<g transform="translate(228 50)"><rect width="50" height="100" rx="6" fill="${COLORS[5].top}"/><path d="M17 38L35 50 17 62Z" fill="#ffffff"/></g><path d="M60 185H215M195 168L215 185 195 202" fill="none" stroke="#4a5270" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`) },
     3: { key: 'items', pill: '아이템', title: '막히면 아이템을 써 보세요', text: '얼음 시계는 시간을 15초 멈추고, 망치는 블록 하나를 부수고, 자석은 같은 색 블록을 한꺼번에 빼내요. 아이템을 쓰면 별은 2개까지예요.', art: () => '' },
     5: { key: 'arrow', pill: '새 블록', title: '화살표 블록', text: '화살표가 그려진 블록은 그 방향으로만 움직여요. 다른 블록을 비켜 길을 내 주세요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 3, ax: 'h' }]) },
     9: { key: 'ice', pill: '새 블록', title: '얼음 블록', text: '얼어 있는 블록은 움직일 수 없어요. 적힌 숫자만큼 다른 블록이 나가면 얼음이 녹아요.', art: () => demo([{ s: 'h3', x: 0, y: 0.5, c: 1, ice: 2 }]) },
@@ -1006,7 +1035,7 @@
         const vert = door.side === 'T' || door.side === 'B';
         const mid = vert ? [to[0], from[1]] : [from[0], to[1]];
         hand = mk('g', { class: 'cb-hand' },
-          '<g><circle r="30" fill="#fff" opacity=".3"/><path d="M-4 2V-22a9 9 0 0 1 18 0V-2L36 4q8 3 6 12L36 42q-2 8-10 8H4q-6 0-9-5L-20 20q-4-7 3-11 5-3 9 2Z" fill="#fff" stroke="#3b1a10" stroke-width="5" stroke-linejoin="round" transform="translate(-4 20)"/>' +
+          '<g><circle r="30" fill="#fff" opacity=".3"/><path d="M-4 2V-22a9 9 0 0 1 18 0V-2L36 4q8 3 6 12L36 42q-2 8-10 8H4q-6 0-9-5L-20 20q-4-7 3-11 5-3 9 2Z" fill="#fff" stroke="#23283a" stroke-width="5" stroke-linejoin="round" transform="translate(-4 20)"/>' +
           `<animateMotion dur="2.6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;.15;.8;1" path="M${from}L${mid}L${to}"/></g>`);
         layerFx.appendChild(hand);
         return;
