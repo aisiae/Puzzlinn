@@ -190,6 +190,98 @@
       .kinds td { padding: 0; border: 0; }
       .kinds td:nth-child(n + 3) { grid-column: 1 / -1; min-width: 0; }
     }
+
+
+    /* Security dashboard */
+    :root { --bg:#0c111b; --panel:#131c29; --card:#172334; --line:#263548; --border:#35465e; --text:#edf3fa; --muted:#a0b1c6; --blue:#67a8ff; --bar:#5a9cf5; --bar-hover:#b1d5ff; --bar-soft:#25364d; --grid:#263548; --good:#54d5a0; --gold:#f5be61; --berry:#ff7785; }
+    header { background:#111925; padding:13px 24px; }
+    header h1 span { color:#9fb3ce; font-weight:600; margin-left:4px; }
+    main { max-width:1320px; gap:16px; padding:27px 24px 56px; }
+    .dashboard-head { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+    .dashboard-head h2 { font-size:26px; letter-spacing:-.8px; font-weight:850; }
+    .dashboard-head p { margin-top:5px; color:var(--muted); font-size:13px; }
+    .toolbar { justify-content:flex-end; }
+    .seg { border:1px solid var(--line); padding:3px; border-radius:10px; background:var(--panel); }
+    .seg button { border:0; background:none; color:var(--muted); padding:8px 11px; }
+    .seg button.on { background:#283e5a; color:#cee3ff; }
+    button:hover, a.btn:hover { filter:brightness(1.15); }
+    .reload { display:inline-flex; align-items:center; gap:6px; }
+    .banner { flex-wrap:nowrap; justify-content:space-between; background:#142332; padding:16px 18px; border:1px solid var(--line); }
+    .banner.ok { border-color:#2c6b59; }
+    .banner.bad { border-color:#824453; background:#281d2a; }
+    .banner.warn { border-color:#78603c; background:#25251f; }
+    .banner-content { display:flex; align-items:center; gap:12px; min-width:0; }
+    .banner-mark { flex:0 0 39px; width:39px; height:39px; display:grid; place-items:center; border-radius:12px; font-size:23px!important; background:#20384b; color:var(--blue)!important; }
+    .banner.ok .banner-mark { color:var(--good)!important; background:#183e35; }
+    .banner.warn .banner-mark { color:var(--gold)!important; background:#453621; }
+    .banner.bad .banner-mark { color:var(--berry)!important; background:#4b2734; }
+    .banner b { display:block; margin-bottom:3px; }
+    .banner a { color:var(--text); font-size:12px; font-weight:700; text-decoration:none; white-space:nowrap; }
+    .tiles { grid-template-columns:repeat(4,minmax(0,1fr)); gap:13px; }
+    .tile { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+    .tile .k { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; font-weight:650; }
+    .tile-icon { color:var(--blue); font-size:17px; background:#21354f; width:29px; height:29px; border-radius:8px; display:grid; place-items:center; flex:none; }
+    .tile .v { font-size:34px; line-height:1.15; margin-top:10px; }
+    .tile .s { line-height:1.5; margin-top:7px; }
+    .card { border:1px solid var(--line); border-radius:14px; padding:19px; min-width:0; }
+    .card-head { align-items:baseline; margin-bottom:20px; }
+    .card-head h2 { font-size:16px; }
+    .card-head .sub { margin-left:auto; }
+    .primary-grid { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:16px; align-items:stretch; }
+    .grid2 { gap:16px; }
+    .vchart { margin-top:12px; height:205px; }
+    .vchart.short { height:160px; }
+    .vchart .bar { border-radius:3px 3px 0 0; }
+    .chart-footer { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:15px; }
+    .legend-dot { display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--bar-hover);margin-right:5px; }
+    .check-meter { display:flex; align-items:center; gap:17px; margin:0 0 16px; }
+    .ring { flex:none; width:94px; height:94px; border-radius:50%; background:var(--ring); display:grid; place-items:center; }
+    .ring-inner { width:70px; height:70px; background:var(--panel); border-radius:50%; display:grid; place-content:center; text-align:center; }
+    .ring-inner strong { font-size:23px; font-variant-numeric:tabular-nums; }
+    .ring-inner small { font-size:10px; color:var(--muted); }
+    .status-legend { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 13px; flex:1; }
+    .status-legend div { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); white-space:nowrap; }
+    .status-legend b { color:var(--text); margin-left:auto; }
+    .status-dot { width:8px;height:8px;border-radius:50%;background:var(--status);flex:none; }
+    .check-list { display:grid; grid-template-columns:1fr; gap:5px; }
+    .check-item { border-top:1px solid var(--line); }
+    .check-item summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:9px 0; color:var(--text); font-weight:650; }
+    .check-item summary::-webkit-details-marker { display:none; }
+    .check-item summary::after { content:"›"; color:var(--muted); font-size:18px; margin-left:3px; line-height:1; }
+    .check-item[open] summary::after { transform:rotate(90deg); }
+    .check-item summary .check-title { flex:1; }
+    .check-item p { color:var(--muted); font-size:12px; line-height:1.65; padding:0 0 10px; }
+    .check-item a { color:#9ac5ff; }
+    .badge { border:0; padding:4px 7px; border-radius:5px; font-size:11px; background:#2b3747; }
+    .badge.ok { color:#82e1b9; background:#1c3d35; }
+    .badge.bad { color:#ffabb4; background:#472a37; }
+    .badge.warn { color:#ffd38b; background:#463921; }
+    .types-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+    .type-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px 12px; padding:7px 0; font-size:12px; }
+    .type-row .label { font-weight:650; line-height:1.4; }
+    .type-row .value { color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .type-row .value b { color:var(--text); font-size:13px; }
+    .type-row .track { grid-column:1/-1; height:7px; background:var(--bar-soft); border-radius:5px; overflow:hidden; }
+    .type-row .fill { display:block; height:100%; background:var(--bar); border-radius:5px; }
+    .hrow { grid-template-columns:minmax(70px,110px) minmax(30px,1fr) 90px; }
+    .hrow .track { height:8px; border-radius:5px; }
+    .hrow .fill { border-radius:5px; }
+    .fold { margin-top:17px; border-top:1px solid var(--line); padding-top:12px; }
+    .fold summary { color:#b5c9e1; font-size:12px; }
+    .collapse-card > summary { display:flex; justify-content:space-between; align-items:center; gap:10px; list-style:none; color:var(--text); font-size:14px; }
+    .collapse-card > summary::-webkit-details-marker { display:none; }
+    .collapse-card > summary .summary-meta { color:var(--muted); font-size:12px; font-weight:500; margin-left:auto; }
+    .collapse-card > summary:after { content:"+"; color:var(--muted); font-size:20px; }
+    .collapse-card[open] > summary:after { content:"−"; }
+    .collapse-card[open] > summary { margin-bottom:15px; }
+    .updated { white-space:nowrap; }
+    .notice { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+    .empty-state { display:grid; place-content:center; text-align:center; gap:8px; min-height:120px; color:var(--muted); font-size:13px; }
+    .empty-state strong { color:var(--text); font-size:15px; }
+    @media(max-width:960px) { .primary-grid { grid-template-columns:1fr; } .check-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 20px; } }
+    @media(max-width:760px) { main { padding:20px 14px 48px; } .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } .types-grid { grid-template-columns:1fr; } .dashboard-head { align-items:flex-start; } .toolbar { justify-content:flex-start; } .check-list { grid-template-columns:1fr; } }
+    @media(max-width:460px) { header { padding:10px 12px; } .dashboard-head h2 { font-size:23px; } .tile { padding:12px; } .tile .v { font-size:27px; } .tile .k { font-size:12px; } .tile-icon { display:none; } .card { padding:15px; } .banner { padding:12px; align-items:flex-start; } .banner a { display:none; } .card-head .sub { margin-left:0; } .toolbar { gap:6px; } .hrow { grid-template-columns:minmax(55px,85px) minmax(18px,1fr) 74px; gap:6px; } }
+
   </style>
 </head>
 <body>
@@ -250,6 +342,8 @@
 
       let pref = { days: 30, done: {} };
       try { pref = Object.assign(pref, JSON.parse(localStorage.getItem(PREF_KEY)) || {}); } catch (_) {}
+      if (![7,30,90].includes(pref.days)) pref.days = 30;
+      if (!pref.done || typeof pref.done !== 'object') pref.done = {};
       function savePref() { try { localStorage.setItem(PREF_KEY, JSON.stringify(pref)); } catch (_) {} }
 
       let rows = []; // [{ day, n, k:{}, c:{}, h:{}, last }] 오래된 날 → 오늘
@@ -257,6 +351,7 @@
       let demo = /[?&]demo=1/.test(location.search);
       let loadError = '';
       let lastLoaded = null;
+      let loadSequence = 0;
 
       /* ---------- 날짜 도우미 (한국 시간) ---------- */
       function kstDay(date) {
@@ -277,11 +372,11 @@
         return '일월화수목금토'[new Date(d + 'T12:00:00+09:00').getDay()];
       }
 
-      const num = v => (Number.isFinite(+v) && +v > 0 ? +v : 0);
+      const num = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
       const fmt = n => Math.round(n).toLocaleString('ko-KR');
       function sumMap(list, key) {
-        const out = {};
-        list.forEach(r => Object.entries(r[key] || {}).forEach(([k, v]) => (out[k] = (out[k] || 0) + (+v || 0))));
+        const out = Object.create(null);
+        list.forEach(r => Object.entries(r[key] || {}).forEach(([k, v]) => (out[k] = (out[k] || 0) + num(v))));
         return out;
       }
       function esc(s) {
@@ -295,7 +390,7 @@
       }
 
       function countryNames(map) {
-        const out = { ZZ: '알 수 없음' };
+        const out = { ZZ: '국가 확인 불가', OTHER: '그 외 국가' };
         let dn = null;
         try { dn = new Intl.DisplayNames(['ko'], { type: 'region' }); } catch (_) {}
         Object.keys(map).forEach(c => {
@@ -305,8 +400,11 @@
         return out;
       }
       function topOnly(map, n) {
-        const e = Object.entries(map).sort((a, b) => b[1] - a[1]);
-        return Object.fromEntries(e.slice(0, n));
+        const e = Object.entries(map).filter(([k,v]) => /^[A-Z]{2}$/.test(k) && num(v)).sort((a, b) => b[1] - a[1]);
+        const out = Object.fromEntries(e.slice(0, n));
+        const rest = e.slice(n).reduce((a,[,v])=>a+num(v),0);
+        if (rest) out.OTHER = rest;
+        return out;
       }
 
       /* ---------- 해킹 시도 기록 불러오기 ---------- */
@@ -351,7 +449,7 @@
             `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${collection}?pageSize=1`,
             { cache: 'no-store' }
           );
-          if (res.status === 403) return { status: 'ok', title, html: '로그인 없이 읽어 봤더니 거절됐어요.' };
+          if (res.status === 403) return { status: 'ok', title, html: '비로그인 목록 조회가 거절됐어요. 개별 문서나 회원 간 권한까지 검사한 것은 아니에요.' };
           if (res.ok) return { status: 'bad', title, html: `<b>로그인하지 않아도 읽혀요.</b> 바로 고쳐야 해요. ${RULES_FIX}` };
           return { status: 'unknown', title, html: `확인하지 못했어요 (응답 ${res.status}).` };
         } catch (_) {
@@ -376,18 +474,18 @@
       }
 
       async function checkTrap() {
-        const title = '해킹 시도 기록 기능';
+        const title = '의심 요청 기록 기능';
         try {
           const res = await fetch('/api/trap?k=ping', { cache: 'no-store' });
           const body = res.ok ? await res.json() : {};
-          if (body.ok) return { status: 'ok', title, html: '기록하는 함수가 배포돼 있고 응답해요.' };
+          if (body.ok) return { status: 'ok', title, html: '기록 함수가 응답해요. 저장 성공이나 모든 의심 요청 탐지까지 보장하지 않아요.' };
         } catch (_) {}
         return { status: 'bad', title, html: '기록하는 함수(api/trap.js)가 응답하지 않아요. 지금은 시도가 있어도 세지 못해요. Vercel 배포 상태를 확인해 주세요.' };
       }
 
       // 방문 통계 숫자가 앞뒤가 맞는지 검사해요. 정상 기록이라면 항상 맞아야 하는 식이에요.
       function checkStats(byDay) {
-        const title = '방문 통계 조작 흔적';
+        const title = '방문 통계 이상 징후';
         const total = m => Object.values(m || {}).reduce((a, v) => a + num(v), 0);
         const odd = [];
         const past = [];
@@ -414,35 +512,37 @@
       }
 
       async function load() {
-        loadError = '';
+        const sequence = ++loadSequence;
+        let nextRows = [], nextChecks = [], nextError = '';
+        hideTip();
+        app.setAttribute('aria-busy', 'true');
+        app.innerHTML = '<div class="card empty-state" role="status"><strong>보안 상태 확인 중…</strong><span>의심 요청과 자동 점검 결과를 불러오고 있어요.</span></div>';
         const days = dayList(90);
         if (demo) {
-          rows = makeDemo();
-          checks = [
-            { status: 'ok', title: '회원 정보 잠금', html: '로그인 없이 읽어 봤더니 거절됐어요.' },
-            { status: 'ok', title: '방문 통계 잠금', html: '로그인 없이 읽어 봤더니 거절됐어요.' },
-            { status: 'warn', title: '방문 통계 조작 흔적', html: '앞뒤가 안 맞는 날이 1일 있어요. 12/3: 방문자가 페이지뷰보다 많음' }
+          nextRows = makeDemo();
+          nextChecks = [
+            { status: 'ok', title: '회원 정보 잠금', html: '비로그인 목록 조회가 거절됐어요. 개별 문서나 회원 간 권한까지 검사한 것은 아니에요.' },
+            { status: 'ok', title: '방문 통계 잠금', html: '비로그인 목록 조회가 거절됐어요. 개별 문서나 회원 간 권한까지 검사한 것은 아니에요.' },
+            { status: 'warn', title: '방문 통계 이상 징후', html: '앞뒤가 안 맞는 날이 1일 있어요. 12/3: 방문자가 페이지뷰보다 많음' }
           ];
         } else {
-          app.setAttribute('aria-busy', 'true');
-          if (!rows.length) app.innerHTML = '<p class="empty">점검하고 있어요…</p>';
           const attempts = readDaily('security_daily', days).then(
             byDay => {
-              rows = days.map(d => Object.assign(emptyRow(d), byDay[d]));
-              return { status: 'ok', title: 'Firebase 보안 규칙', html: '해킹 시도 기록이 포함된 새 규칙이 게시돼 있어요.' };
+              nextRows = days.map(d => Object.assign(emptyRow(d), byDay[d]));
+              return { status: 'ok', title: '의심 요청 기록 조회', html: '관리자 계정으로 의심 요청 기록을 읽었어요.' };
             },
             err => {
               console.error(err);
-              rows = days.map(emptyRow);
+              nextRows = days.map(emptyRow);
               const denied = err && err.code === 'permission-denied';
-              loadError = denied ? 'rules' : 'error';
+              nextError = denied ? 'rules' : 'error';
               return denied
-                ? { status: 'bad', title: 'Firebase 보안 규칙', html: `<b>새 규칙이 아직 게시되지 않았어요.</b> 게시하기 전에는 해킹 시도가 저장되지 않고, 방문 통계 숫자를 부풀릴 수 있는 빈틈도 남아 있어요. ${RULES_FIX}` }
-                : { status: 'unknown', title: 'Firebase 보안 규칙', html: '기록을 불러오지 못해서 확인하지 못했어요. 새로고침해 보세요.' };
+                ? { status: 'bad', title: '의심 요청 기록 조회', html: `<b>의심 요청 기록에 접근할 수 없어요.</b> 관리자 권한과 Firebase 규칙 게시 상태를 확인해 주세요. ${RULES_FIX}` }
+                : { status: 'unknown', title: '의심 요청 기록 조회', html: '기록을 불러오지 못해서 확인하지 못했어요. 새로고침해 보세요.' };
             }
           );
-          const stats = readDaily('stats_daily', days).then(checkStats, () => ({ status: 'unknown', title: '방문 통계 조작 흔적', html: '방문 통계를 읽지 못했어요.' }));
-          checks = await Promise.all([
+          const stats = readDaily('stats_daily', days).then(checkStats, () => ({ status: 'unknown', title: '방문 통계 이상 징후', html: '방문 통계를 읽지 못했어요.' }));
+          nextChecks = await Promise.all([
             attempts,
             checkLocked('회원 정보 잠금', 'users'),
             checkLocked('방문 통계 잠금', 'stats_daily'),
@@ -451,8 +551,10 @@
             checkHeaders(),
             stats
           ]);
-          app.removeAttribute('aria-busy');
         }
+        if (sequence !== loadSequence || !started) return;
+        rows = nextRows; checks = nextChecks; loadError = nextError;
+        app.removeAttribute('aria-busy');
         lastLoaded = new Date();
         render();
       }
@@ -503,111 +605,99 @@
 
       const BADGE = { ok: '✓ 정상', bad: '✕ 고쳐야 함', warn: '! 확인 필요', unknown: '? 확인 못 함' };
 
+      const STATUS_COLORS = { ok: 'var(--good)', bad: 'var(--berry)', warn: 'var(--gold)', unknown: '#8193ab' };
+      const STATUS_NAMES = { ok: '정상', bad: '조치 필요', warn: '확인 필요', unknown: '미확인' };
+      const statusCount = status => checks.filter(c => c.status === status).length;
+
       function banner() {
-        const count = s => checks.filter(c => c.status === s).length;
-        const bad = count('bad');
-        const warn = count('warn');
-        const unknown = count('unknown');
-        if (bad) return `<section class="banner bad"><b>고쳐야 할 것이 ${bad}개 있어요</b><span>아래 자동 점검에서 방법을 확인해 주세요.</span></section>`;
-        if (warn) return `<section class="banner warn"><b>확인할 것이 ${warn}개 있어요</b><span>급하지는 않지만 아래 자동 점검을 한번 봐 주세요.</span></section>`;
-        if (unknown) return `<section class="banner warn"><b>${unknown}개 항목은 확인하지 못했어요</b><span>나머지 점검은 모두 정상이에요.</span></section>`;
-        return '<section class="banner ok"><b>자동 점검이 모두 정상이에요</b><span>해킹 시도 숫자가 있어도 대부분 인터넷 전체를 훑는 로봇이라 걱정하지 않아도 돼요.</span></section>';
+        const bad = statusCount('bad'), warn = statusCount('warn'), unknown = statusCount('unknown');
+        const state = bad ? 'bad' : warn || unknown ? 'warn' : 'ok';
+        const title = bad ? '조치가 필요한 점검 항목 ' + bad + '개' : warn ? '확인이 필요한 점검 항목 ' + warn + '개' : unknown ? '미확인 점검 항목 ' + unknown + '개' : '자동 점검 항목 정상';
+        return `<section class="banner ${state}" role="status"><div class="banner-content"><span class="banner-mark" aria-hidden="true">${state === 'ok' ? '✓' : '!'}</span><div><b>${title}</b><span>자동 점검 결과이며, 실제 침해 여부나 모든 공격의 탐지를 보장하지 않아요.</span></div></div><a href="#checks-panel">점검 상세 보기 ›</a></section>`;
+      }
+
+      function checkPanel() {
+        const keys = ['ok', 'bad', 'warn', 'unknown'];
+        let angle = 0;
+        const slices = keys.map(key => {
+          const end = angle + statusCount(key) / Math.max(1, checks.length) * 360;
+          const slice = `${STATUS_COLORS[key]} ${angle}deg ${end}deg`;
+          angle = end;
+          return slice;
+        });
+        const priority = { bad:0,warn:1,unknown:2,ok:3 };
+        const ordered = checks.slice().sort((a,b) => priority[a.status] - priority[b.status]);
+        return `<section class="card" id="checks-panel"><div class="card-head"><h2>자동 보안 점검</h2><span class="sub">최근 점검 기준</span></div>
+          <div class="check-meter"><div class="ring" style="--ring:conic-gradient(${slices.join(',')})" aria-hidden="true"><div class="ring-inner"><strong>${statusCount('ok')}/${checks.length}</strong><small>정상</small></div></div>
+          <div class="status-legend">${keys.map(key => `<div><i class="status-dot" style="--status:${STATUS_COLORS[key]}"></i>${STATUS_NAMES[key]}<b>${statusCount(key)}</b></div>`).join('')}</div></div>
+          <div class="check-list">${ordered.map(c => `<details class="check-item"><summary><span class="check-title">${esc(c.title)}</span><span class="badge ${c.status}">${BADGE[c.status]}</span></summary><p>${c.html}</p></details>`).join('')}</div></section>`;
       }
 
       function render() {
+        hideTip();
         const period = rows.slice(-pref.days);
-        const today = rows[rows.length - 1];
-        const yesterday = rows[rows.length - 2];
+        const today = rows[rows.length - 1] || emptyRow(kstDay(new Date()));
+        const yesterday = rows[rows.length - 2] || emptyRow('');
         const total = period.reduce((a, r) => a + num(r.n), 0);
         const kinds = sumMap(period, 'k');
         const adminTries = num(kinds.admin_guest) + num(kinds.admin_member);
-        const okCount = checks.filter(c => c.status === 'ok').length;
         const lastRow = rows.slice().reverse().find(r => r.last && r.last.toDate);
-        const lastText = lastRow
-          ? lastRow.last.toDate().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-          : '';
-
-        let html = '';
-        if (demo) {
-          html += '<div class="notice demo"><b>예시 데이터</b>로 보고 있어요. 실제 해킹 시도 기록이 아니에요. ' +
-            '<button type="button" id="btn-real">실제 기록 보기</button></div>';
-        }
+        const lastText = lastRow ? lastRow.last.toDate().toLocaleString('ko-KR', { timeZone:'Asia/Seoul', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+        const n = v => loadError ? '–' : fmt(v) + '<small>회</small>';
+        const tile = (title, icon, value, sub) => `<div class="tile"><div class="k">${title}<span class="tile-icon" aria-hidden="true">${icon}</span></div><div class="v">${value}</div><div class="s">${sub}</div></div>`;
+        let html = `<div class="dashboard-head"><div><h2>보안 대시보드</h2><p>의심 요청 기록 및 사이트 보안 점검</p></div><div class="toolbar"><div class="seg" aria-label="조회 기간">
+          ${[7,30,90].map(d => `<button type="button" data-days="${d}" class="${pref.days === d ? 'on' : ''}" aria-pressed="${pref.days === d}">최근 ${d}일</button>`).join('')}
+          </div><button class="reload" type="button" id="btn-reload"><span aria-hidden="true">↻</span> 다시 점검</button></div></div>`;
+        if (demo) html += '<div class="notice demo"><span><b>예시 데이터</b> · 실제 의심 요청 기록이 아니에요.</span><button type="button" id="btn-real">실제 기록 보기</button></div>';
         html += banner();
-
-        html += '<div class="toolbar"><span class="label">기간</span><div class="seg">' +
-          [7, 30, 90].map(n => `<button type="button" data-days="${n}" class="${pref.days === n ? 'on' : ''}" aria-pressed="${pref.days === n}">최근 ${n}일</button>`).join('') +
-          '</div><span class="spacer"></span>' +
-          `<span class="updated">점검한 시각 ${lastLoaded.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>` +
-          '<button type="button" id="btn-reload">다시 점검</button></div>';
-
-        // 기록을 못 읽었을 때 0으로 보이면 "공격이 없다"로 오해할 수 있어서 '–'로 보여 줘요
-        const n = v => (loadError ? '–' : fmt(v) + '<small>회</small>');
-        html += '<section class="tiles" aria-label="핵심 숫자">' +
-          `<div class="tile"><div class="k">오늘 해킹 시도</div><div class="v">${n(num(today.n))}</div><div class="s">${loadError ? '기록을 읽을 수 없어요' : `어제 ${fmt(num(yesterday.n))}회`}</div></div>` +
-          `<div class="tile"><div class="k">최근 ${pref.days}일 합계</div><div class="v">${n(total)}</div><div class="s">${lastText ? '마지막 ' + esc(lastText) : '하루 평균 ' + (loadError ? '–' : fmt(total / pref.days) + '회')}</div></div>` +
-          `<div class="tile"><div class="k">관리자 화면 접근</div><div class="v">${n(adminTries)}</div><div class="s">다른 계정으로 로그인 ${loadError ? '–' : fmt(num(kinds.admin_member)) + '회'}</div></div>` +
-          `<div class="tile"><div class="k">자동 점검</div><div class="v">${okCount}<small>/ ${checks.length} 정상</small></div><div class="s">이 화면을 열 때마다 다시 확인해요</div></div>` +
-          '</section>';
-
-        html += '<section class="card"><div class="card-head"><h2>자동 점검</h2><span class="sub">고칠 것이 있으면 방법까지 알려 드려요</span></div><ul class="checks">' +
-          checks.map(c => `<li><span class="badge ${c.status}">${BADGE[c.status]}</span><div><strong>${esc(c.title)}</strong><p>${c.html}</p></div></li>`).join('') +
-          '</ul></section>';
+        html += '<section class="tiles" aria-label="핵심 지표">' +
+          tile('오늘 의심 요청','↗',n(num(today.n)),loadError ? '기록 조회 불가' : `어제 ${fmt(num(yesterday.n))}회 · 한국 시간`) +
+          tile(`최근 ${pref.days}일 의심 요청`,'≋',n(total),loadError ? '기록 조회 불가' : `일평균 ${fmt(total/pref.days)}회`) +
+          tile('관리자 화면 접근','⌁',n(adminTries),loadError ? '기록 조회 불가' : `다른 계정 ${fmt(num(kinds.admin_member))}회`) +
+          tile('조치 필요 항목','!',`<span style="color:${statusCount('bad') ? 'var(--berry)' : 'var(--good)'}">${statusCount('bad')}</span><small>개</small>`,`확인 필요 ${statusCount('warn')}개 · 미확인 ${statusCount('unknown')}개`) + '</section>';
+        const chartItems = period.map(r => ({
+          label:shortDay(r.day), value:num(r.n), today:r.day === today.day,
+          tip:`${shortDay(r.day)} (${weekday(r.day)})${r.day===today.day?' 오늘':''}|${fmt(num(r.n))}회` +
+            Object.entries(r.k || {}).filter(([k,v]) => KINDS[k] && num(v)).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`|${KINDS[k].name} ${fmt(num(v))}회`).join('')
+        }));
+        html += `<div class="primary-grid"><section class="card"><div class="card-head"><h2>일별 의심 요청 추이</h2><span class="sub">최근 ${pref.days}일 · 한국 시간</span></div>` +
+          (loadError ? '<div class="empty-state"><strong>기록을 불러오지 못했어요</strong><span>자동 보안 점검의 결과를 확인해 주세요.</span></div>' :
+            vchart(chartItems,{aria:`최근 ${pref.days}일 의심 요청 추이`,maxLabels:pref.days===7?7:8}) +
+            `<div class="chart-footer"><span><i class="legend-dot"></i>오늘 · 막대 선택 시 상세</span><span>${lastText ? '최근 기록 '+esc(lastText) : '마지막 기록 시각 없음'}</span></div>` +
+            (!total && !demo ? '<div class="empty-state"><strong>기록된 의심 요청 없음</strong><span>감지 범위 내 기록만 표시됩니다.</span><button type="button" id="btn-demo">예시 데이터 보기</button></div>' : '')) +
+          '</section>' + checkPanel() + '</div>';
 
         if (!loadError) {
-          html += '<section class="card"><div class="card-head"><h2>일별 해킹 시도</h2><span class="sub">막대에 마우스를 올리거나 눌러 보세요 · 밝은 막대 = 오늘</span></div>' +
-            vchart(
-              period.map(r => ({
-                label: shortDay(r.day),
-                value: num(r.n),
-                today: r.day === today.day,
-                tip: `${shortDay(r.day)} (${weekday(r.day)})${r.day === today.day ? ' 오늘' : ''}|${fmt(num(r.n))}회` +
-                  Object.entries(r.k || {}).filter(([k, v]) => KINDS[k] && num(v)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `|${KINDS[k].name} ${fmt(num(v))}회`).join('')
-              })),
-              { aria: `최근 ${pref.days}일 일별 해킹 시도 막대 차트`, maxLabels: pref.days === 7 ? 7 : 8 }
-            ) + '</section>';
-
-          const list = Object.entries(kinds).filter(([k, v]) => KINDS[k] && num(v)).sort((a, b) => b[1] - a[1]);
-          html += `<section class="card"><div class="card-head"><h2>무엇을 노렸나</h2><span class="sub">최근 ${pref.days}일</span></div>` +
-            (list.length
-              ? '<div class="table-wrap" style="margin-top:0"><table class="kinds"><thead><tr><th>종류</th><th>횟수</th><th>어떤 시도인가</th><th>우리 사이트는</th></tr></thead><tbody>' +
-                list.map(([k, v]) => `<tr><td>${esc(KINDS[k].name)}</td><td>${fmt(num(v))}회</td><td>${esc(KINDS[k].what)}</td><td>${esc(KINDS[k].safe)}</td></tr>`).join('') +
-                '</tbody></table></div>'
-              : '<p class="empty">아직 기록된 시도가 없어요. 배포한 뒤부터 쌓여요.' + (demo ? '' : ' <button type="button" id="btn-demo">예시 데이터로 화면 보기</button>') + '</p>') +
-            '</section>';
-
-          const countries = topOnly(sumMap(period, 'c'), 8);
-          const hourMap = sumMap(period, 'h');
-          const hourItems = [];
-          for (let h = 0; h < 24; h++) {
-            const v = num(hourMap[String(h).padStart(2, '0')]);
-            hourItems.push({ label: String(h), value: v, tip: `${h}시~${h + 1}시|${fmt(v)}회 (${pref.days}일 합계)` });
-          }
-          html += '<div class="grid2">' +
-            `<section class="card"><div class="card-head"><h2>어느 나라에서</h2><span class="sub">많은 순 8곳 · 실제 위치와 다를 수 있어요</span></div>${hbars(countries, countryNames(countries), '회')}</section>` +
-            `<section class="card"><div class="card-head"><h2>시간대</h2><span class="sub">한국 시간 · 최근 ${pref.days}일 합계</span></div>` +
-            vchart(hourItems, { aria: '시간대별 해킹 시도 막대 차트', short: true, maxLabels: 8 }) + '</section></div>';
+          const list=Object.entries(kinds).filter(([k,v]) => Object.hasOwn(KINDS,k) && num(v)).sort((a,b)=>b[1]-a[1]);
+          const kindTotal=list.reduce((a,[,v])=>a+num(v),0);
+          const countries=topOnly(sumMap(period,'c'),8);
+          html += `<div class="types-grid"><section class="card"><div class="card-head"><h2>의심 요청 유형</h2><span class="sub">최근 ${pref.days}일</span></div>` +
+            (list.length ? list.map(([k,v])=>`<div class="type-row"><span class="label">${esc(KINDS[k].name)}</span><span class="value"><b>${fmt(v)}</b>회 · ${Math.round(v/kindTotal*100)}%</span><span class="track"><span class="fill" style="width:${v/kindTotal*100}%"></span></span></div>`).join('') +
+            '<details class="fold"><summary>유형별 설명 및 대응 참고</summary><div class="table-wrap"><table class="kinds"><thead><tr><th>종류</th><th>횟수</th><th>어떤 시도인가</th><th>우리 사이트는</th></tr></thead><tbody>' +
+            list.map(([k,v])=>`<tr><td>${esc(KINDS[k].name)}</td><td>${fmt(num(v))}회</td><td>${esc(KINDS[k].what)}</td><td>${esc(KINDS[k].safe)}</td></tr>`).join('') + '</tbody></table></div></details>' : '<p class="empty">아직 기록된 유형이 없어요.</p>') +
+            `</section><section class="card"><div class="card-head"><h2>국가별 의심 요청</h2><span class="sub">상위 8개 및 기타 · 추정 위치</span></div>${hbars(countries,countryNames(countries),'회')}<div class="chart-footer"><span>VPN·프록시 사용 시 실제 위치와 다를 수 있어요.</span></div></section></div>`;
+          const hourMap=sumMap(period,'h');
+          const hourItems=Array.from({length:24},(_,h)=>{const v=num(hourMap[String(h).padStart(2,'0')]);return {label:String(h),value:v,tip:`${h}시~${h+1}시|${fmt(v)}회 (${pref.days}일 합계)`};});
+          html += '<section class="card"><div class="card-head"><h2>시간대별 의심 요청</h2><span class="sub">한국 시간 · 선택 기간 합계</span></div>' + vchart(hourItems,{aria:'시간대별 의심 요청',short:true,maxLabels:8}) + '</section>';
         }
-
-        html += '<section class="card"><div class="card-head"><h2>직접 챙길 것</h2><span class="sub">이 화면이 대신 확인할 수 없는 항목이에요. 체크는 이 브라우저에만 저장돼요</span></div><ul class="checks">' +
-          TODOS.map(t => `<li class="todo"><input type="checkbox" id="todo-${t.id}" data-todo="${t.id}"${pref.done[t.id] ? ' checked' : ''} /><div><label for="todo-${t.id}"><strong>${esc(t.title)}</strong></label><p>${esc(t.text)} <a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.link)} 열기</a></p></div></li>`).join('') +
-          '</ul></section>';
-
-        html += '<section class="card"><div class="card-head"><h2>이 화면이 못 보는 것</h2></div><ul class="plain">' +
+        html += '<details class="card collapse-card"><summary>직접 확인할 보안 체크리스트 <span class="summary-meta" id="todo-progress">' +
+          TODOS.filter(t=>pref.done[t.id]).length + '/' + TODOS.length + ' 완료</span></summary><p class="empty">체크는 이 브라우저에만 저장돼요.</p><ul class="checks">' +
+          TODOS.map(t=>`<li class="todo"><input type="checkbox" id="todo-${t.id}" data-todo="${t.id}"${pref.done[t.id]?' checked':''}/><div><label for="todo-${t.id}"><strong>${esc(t.title)}</strong></label><p>${esc(t.text)} <a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.link)} 열기</a></p></div></li>`).join('') + '</ul></details>';
+        html += '<details class="card collapse-card"><summary>탐지 범위 및 한계 <span class="summary-meta">5개 안내</span></summary><ul class="plain">' +
           '<li><b>목록에 없는 주소</b>로 온 요청과 대량 접속(디도스)은 여기서 세지 않아요. Vercel 방화벽 화면에서 봐요.</li>' +
-          '<li><b>구글 로그인 실패</b>나 계정 도용 시도는 구글만 알 수 있어요.</li>' +
-          '<li><b>Firebase에 직접 보낸 요청</b>은 규칙이 막지만 횟수는 남지 않아요.</li>' +
-          '<li><b>게임 기록을 스스로 고치는 회원</b>은 찾아내지 못해요. 자기 기록만 바뀌고 다른 회원에게는 영향이 없어요.</li>' +
-          '<li>횟수는 <b>대략적인 값</b>이에요. 요청이 몰리면 덜 셀 수 있고, 방법을 아는 사람이 숫자를 부풀릴 수도 있어요. 누구인지(IP)는 저장하지 않아요.</li>' +
-          '</ul></section>';
-
-        app.innerHTML = html;
+          '<li><b>구글 로그인 실패</b>나 계정 도용 시도는 구글에서 확인해야 해요.</li>' +
+          '<li><b>Firebase에 직접 보낸 요청</b>은 이 화면에 횟수가 남지 않아요.</li>' +
+          '<li><b>게임 기록을 스스로 고치는 회원</b>은 이 화면에서 찾아내지 못해요.</li>' +
+          '<li>횟수는 <b>대략적인 값</b>이에요. 일부 기록이 누락되거나 부풀려질 수 있으며 IP는 저장하지 않아요.</li></ul></details>';
+        html += `<div class="updated">마지막 점검: ${lastLoaded.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} (한국 시간)</div>`;
+        app.innerHTML=html;
         bind();
       }
 
       function bind() {
         const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
         app.querySelectorAll('[data-days]').forEach(b => b.addEventListener('click', () => { pref.days = +b.dataset.days; savePref(); render(); }));
-        app.querySelectorAll('[data-todo]').forEach(c => c.addEventListener('change', () => { pref.done[c.dataset.todo] = c.checked; savePref(); }));
+        app.querySelectorAll('[data-todo]').forEach(c => c.addEventListener('change', () => { pref.done[c.dataset.todo] = c.checked; savePref(); document.getElementById('todo-progress').textContent = TODOS.filter(t => pref.done[t.id]).length + '/' + TODOS.length + ' 완료'; }));
         on('btn-reload', load);
         on('btn-demo', () => { demo = true; load(); });
         on('btn-real', () => { demo = false; load(); });
@@ -658,6 +748,10 @@
 
       /* ---------- 관리자 확인 ---------- */
       function showGate(title, text, withLogin) {
+        ++loadSequence;
+        rows = []; checks = [];
+        hideTip();
+        app.removeAttribute('aria-busy');
         app.innerHTML = '';
         const g = document.createElement('div');
         g.className = 'gate';
@@ -680,6 +774,7 @@
       let started = false;
       PuzzlinnAuth.onChange(st => {
         if (!st.configured) {
+          started = false;
           // 관리자 확인을 할 수 없으면 아무것도 보여 주지 않아요
           whoEl.textContent = '';
           showGate('관리자 확인 불가', 'Firebase 설정이 없어서 관리자 확인을 할 수 없어요.', false);
