@@ -8,11 +8,16 @@ service cloud.firestore {
         && request.auth.token.email.lower() in ['jjunge1013@gmail.com'];
     }
 
-    // 각 회원은 자기 정보와 자기 게임 기록만 읽고 쓸 수 있어요
+    // 회원은 자신의 기록을 관리하고, 관리자는 진행도 집계를 위해 읽을 수 있어요.
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if isOwner(uid);
       match /games/{gameId} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if isOwner(uid);
       }
     }
 

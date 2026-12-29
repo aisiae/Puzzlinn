@@ -43,7 +43,8 @@ window.PUZZLINN_ADMIN_EMAILS = ['내이메일@gmail.com'];
 
 1. 왼쪽 메뉴 **빌드 → Firestore Database** → **데이터베이스 만들기**.
 2. 위치는 **asia-northeast3 (서울)** 추천 → **프로덕션 모드**로 시작.
-3. **규칙** 탭에 아래 내용을 붙여 넣고 **게시**.
+3. [firestore.rules](../firestore.rules) 파일을 열어 첫 줄 `rules_version = '2';`부터 마지막 닫는 중괄호 `}`까지 전체를 복사해요.
+4. Firebase 콘솔의 **Firestore Database → 규칙**에서 기존 내용을 전체 선택해 붙여 넣고 **게시**해요. 복사할 때 아래 코드 블록을 사용해도 돼요. `Unexpected '<EOF>'`가 표시되면 파일 끝까지 복사되었는지 확인해요. 전체 규칙에는 `stats_daily`와 `security_daily` 블록이 모두 들어 있어요.
 
 ```
 rules_version = '2';
@@ -56,11 +57,16 @@ service cloud.firestore {
         && request.auth.token.email.lower() in ['jjunge1013@gmail.com'];
     }
 
-    // 각 회원은 자기 정보와 자기 게임 기록만 읽고 쓸 수 있어요
+    // 회원은 자신의 기록을 관리하고, 관리자는 진행도 집계를 위해 읽을 수 있어요.
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if isOwner(uid);
       match /games/{gameId} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if isOwner(uid);
       }
     }
 

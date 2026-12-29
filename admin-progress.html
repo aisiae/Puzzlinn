@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#14161f" />
+  <meta name="apple-mobile-web-app-title" content="퍼즐린" />
+  <meta name="robots" content="noindex" />
+  <title>Puzzlinn 관리자 · 게임 진행도</title>
+  <style>
+    :root {
+      --bg: #0b0c11;
+      --panel: #161925;
+      --card: #1e2130;
+      --line: #2c3045;
+      --border: #454b68;
+      --text: #eceaf4;
+      --muted: #9a9db2;
+      --gold: #e6ae33;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    header h1 { font-size: 16px; font-weight: 900; }
+    header h1 span { color: var(--gold); }
+    .tabs { display: flex; gap: 4px; background: var(--bg); border-radius: 12px; padding: 3px; }
+    .tabs a {
+      font-size: 13px; font-weight: 800; color: var(--muted); text-decoration: none;
+      padding: 6px 12px; border-radius: 9px;
+    }
+    .tabs a.on { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--border); }
+    .spacer { flex: 1; }
+    .who { font-size: 12px; color: var(--muted); }
+    button, a.btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    .tabs { flex-wrap: wrap; }
+    main { max-width: 1080px; margin: auto; padding: 24px 16px; }
+    section { margin: 22px 0; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+    h2 { font-size: 20px; }
+    h3 { font-size: 16px; margin-bottom: 8px; }
+    p { color: var(--muted); margin: 10px 0; line-height: 1.5; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    select { color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font: inherit; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 14px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--line); }
+    td:first-child { white-space: normal; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Puzzlinn <span>관리자 모드</span></h1>
+    <nav class="tabs" aria-label="관리자 메뉴">
+      <a href="admin-stats.html">방문 통계</a>
+      <a href="admin.html">모바일 미리보기</a>
+      <a href="admin-progress.html" class="on" aria-current="page">게임 진행도</a>
+      <a href="admin-security.html">보안</a>
+    </nav>
+    <span class="spacer"></span>
+    <span id="who" class="who"></span>
+    <a class="btn" href="index.html">게임으로</a>
+  </header>
+
+  <main>
+    <h2>게임 진행도</h2>
+    <p id="status" role="status">관리자 권한을 확인하는 중이에요.</p>
+    <button id="login" hidden type="button">Google 계정으로 로그인</button>
+    <button id="refresh" hidden type="button">새로고침</button>
+
+    <div id="report" hidden>
+      <section>
+        <h3>최근 30일 게임별 진행도</h3>
+        <p>최근 30일 안에 해당 게임의 진행 기록을 저장한 로그인 회원 기준이에요. 남은 1~5개에는 전체를 완료한 회원이 포함되지 않아요.</p>
+        <div class="table-wrap">
+          <table aria-label="최근 30일 게임별 진행도">
+            <thead><tr><th scope="col">게임</th><th scope="col">기록을 저장한 회원</th><th scope="col">마지막 스테이지 클리어</th><th scope="col">남은 1~5개</th></tr></thead>
+            <tbody id="summary"></tbody>
+          </table>
+        </div>
+      </section>
+      <section>
+        <div class="controls">
+          <h3>회원별 진행 기록</h3>
+          <label for="game">게임</label>
+          <select id="game"></select>
+        </div>
+        <p id="member-count" role="status"></p>
+        <div class="table-wrap">
+          <table aria-label="회원별 진행 기록">
+            <thead><tr><th scope="col">닉네임</th><th scope="col">클리어</th><th scope="col">가장 높은 클리어 스테이지</th><th scope="col">남은 스테이지</th><th scope="col">마지막 저장</th></tr></thead>
+            <tbody id="members"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="admin-guard.js"></script>
+  <script src="stages.js"></script>
+  <script src="sudoku-stages.js"></script>
+  <script src="honeycomb-stages.js"></script>
+  <script src="mushroom-stages.js"></script>
+  <script src="colorblock-stages.js"></script>
+  <script src="admin-progress.js"></script>
+</body>
+</html>
