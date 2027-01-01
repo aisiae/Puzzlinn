@@ -1,7 +1,7 @@
 /* =========================================================
    버섯 숲 — 스테이지 데이터 (mushroom-stages.js)
    ---------------------------------------------------------
-   tools/gen_mushroom.py 로 만든 60개 스테이지입니다. 직접 고치지 말고 생성기를 고쳐 주세요.
+   tools/gen_mushroom.py 로 만든 70개 스테이지입니다. 직접 고치지 말고 생성기를 고쳐 주세요.
    n       : 판 크기 (n×n, 색 구역도 n개)
    regions : 줄마다 칸의 구역 글자 (A, B, C…)
    rocks   : 바위 칸 [줄, 칸, 숫자] · 숫자 = 바위 주변 8칸(대각선 포함)의 버섯 수
@@ -69,5 +69,15 @@ window.MUSHROOM_STAGES = [
   {"id":57,"diff":4,"boss":false,"n":7,"regions":["AAAAAAA","BBCADDA","CCCFDDD","CEFFFDG","EEEFDDG","EFFFGGG","EFFGGGG"],"rocks":[],"sol":[4,0,2,5,1,3,6],"level":5},
   {"id":58,"diff":4,"boss":false,"n":7,"regions":["CCABBBB","CCAAABB","CCCAABD","CCEFDBD","ECEFDDD","ECEFFFG","EEEEEEG"],"rocks":[],"sol":[2,5,1,4,0,3,6],"level":5},
   {"id":59,"diff":4,"boss":false,"n":9,"regions":["ABBBBBCCC","BBBBEEECC","DDDBBECCE","DDEEEEEEE","DEEFEFGEG","DFFFFFGGG","DFFFFFHHG","IIFHFHHGG","IIIHHHHHG"],"rocks":[],"sol":[0,3,6,1,7,4,8,5,2],"level":5},
-  {"id":60,"diff":4,"boss":true,"n":10,"regions":["AACCCBBBEE","ACCCBBBBEE","CCCCEEEEEE","CCCCCEEEED","FFFCHEHEEE","FFHHHHHIII","FGGHHHHIII","GGJJHHIIII","GGJJHHIIII","GJJJJHIIII"],"rocks":[],"sol":[1,6,3,9,7,0,2,5,8,4],"level":4}
+  {"id":60,"diff":4,"boss":true,"n":10,"regions":["AACCCBBBEE","ACCCBBBBEE","CCCCEEEEEE","CCCCCEEEED","FFFCHEHEEE","FFHHHHHIII","FGGHHHHIII","GGJJHHIIII","GGJJHHIIII","GJJJJHIIII"],"rocks":[],"sol":[1,6,3,9,7,0,2,5,8,4],"level":4},
+  {"id":61,"diff":4,"boss":false,"n":10,"regions":["AAAAABCCDD","AEACABCCDD","EEACCCCCDD","EECCCCDDDD","EECCFFDFGG","EEECFFFFFG","HHEEEEFGGG","IHHJEEGGGG","IJJJJJGGGG","JJJJJJGGGG"],"rocks":[],"sol":[3,5,7,9,1,6,8,2,0,4],"level":5},
+  {"id":62,"diff":4,"boss":false,"n":8,"regions":["AAAAACCC","ABBAAAAC","ABAAADCC","BBBDDDCF","BEBBFFFF","GGGBFHHF","GGGHFFHH","GGHHHHHH"],"rocks":[],"sol":[4,2,6,3,1,7,0,5],"level":5},
+  {"id":63,"diff":4,"boss":false,"n":8,"regions":["BBBBAAAA","FFBBBBAA","FBBBAAAC","FBFDDCCC","FFFHDCEE","HFFHHGGE","HFFHHGEE","HHHHGGGE"],"rocks":[],"sol":[4,2,7,3,6,1,5,0],"level":5},
+  {"id":64,"diff":4,"boss":false,"n":9,"regions":["BBBBBADDD","EBEBBBDDD","EBECCCDFF","EEEECCDDF","EEHHCCFFF","EEHHIGFFF","HHHHIGGFF","HHHIIIIII","HHIIIIIII"],"rocks":[],"sol":[5,1,3,7,0,8,6,2,4],"level":5},
+  {"id":65,"diff":4,"boss":false,"n":9,"regions":["BBBAAAACC","BBBBAAACC","EBBDAACCC","EEBDADCCC","EEEDDDFCC","EEEEDFFFC","GEEEDFFFC","IIEEHHFHH","IIHHHHHHH"],"rocks":[],"sol":[6,3,8,5,2,7,0,4,1],"level":4},
+  {"id":66,"diff":4,"boss":false,"n":6,"regions":["BBBAAA","CCBBDA","CEEEDA","FEEDDD","FFEEED","FFFFFD"],"rocks":[],"sol":[4,2,0,5,3,1],"level":4},
+  {"id":67,"diff":4,"boss":false,"n":7,"regions":["BBBBAAA","BBDBBAA","BEDBBAC","EEDDDDF","EGDFDFF","GGDFDFF","GGGFFFF"],"rocks":[],"sol":[4,1,6,3,0,5,2],"level":5},
+  {"id":68,"diff":4,"boss":false,"n":7,"regions":["BBBAAAA","CBBBAAA","CBBEAAF","CEEEDFF","CEEEEEF","CGEFFEF","GGEFFFF"],"rocks":[],"sol":[5,3,0,4,2,6,1],"level":5},
+  {"id":69,"diff":4,"boss":false,"n":8,"regions":["BBBBCCAD","EEBBBCCD","EBBCCCDD","EBECFDDD","EEEEFDDF","EGGGFFFF","EEEGGGFF","HGGGGGFF"],"rocks":[],"sol":[6,2,4,7,1,5,3,0],"level":5},
+  {"id":70,"diff":4,"boss":true,"n":10,"regions":["CAAAAAAAAB","CCCCCAABBB","CCCCAADDBF","CCCEAADFFF","ECCEEDDDDF","EEEEDDHDFF","JJJGHHHFFF","JJJJHFFFHF","IJJJHHHHHH","JJJJHHHHHH"],"rocks":[],"sol":[5,7,1,6,4,9,3,8,0,2],"level":5}
 ];

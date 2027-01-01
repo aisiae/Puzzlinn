@@ -4,5 +4,12 @@
     "sudoku": 70,
     "honeycomb": 60,
     "mushroom": 60
+  },
+  "2026-W53": {
+    "arrow-escape": 70,
+    "sudoku": 80,
+    "honeycomb": 70,
+    "mushroom": 70,
+    "color-block": 120
   }
 }
